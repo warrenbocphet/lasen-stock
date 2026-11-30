@@ -1,0 +1,24 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_thin_chilli_powder",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_chicken_powder",
+      "qty": 0.12
+    },
+    {
+      "item": "boh_i_paprika_powder",
+      "qty": 0.1
+    }
+  ],
+  "name": "Chilli Salt",
+  "note": "",
+  "ord": 24,
+  "out": "boh_i_chilli_salt",
+  "outEst": false,
+  "outQty": 0.4,
+  "section": "BOH",
+  "yield": ""
+}

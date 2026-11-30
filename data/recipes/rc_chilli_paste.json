@@ -1,0 +1,48 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_salt",
+      "qty": 0.03
+    },
+    {
+      "item": "boh_i_sugar",
+      "qty": 1
+    },
+    {
+      "item": "s_frozen_chilli",
+      "qty": 2
+    },
+    {
+      "item": "boh_i_long_red_chilli",
+      "qty": 1
+    },
+    {
+      "item": "boh_i_fresh_garlic",
+      "qty": 0.5
+    },
+    {
+      "item": "s_vegan_fish_sauce",
+      "qty": 0.5
+    },
+    {
+      "item": "boh_i_msg",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_annatto_oil",
+      "qty": 0.3
+    },
+    {
+      "item": "boh_i_fried_garlic",
+      "qty": 0.5
+    }
+  ],
+  "name": "Chilli Paste",
+  "note": "",
+  "ord": 12,
+  "out": "boh_chilli_paste",
+  "outEst": false,
+  "outQty": 5,
+  "section": "BOH",
+  "yield": ""
+}

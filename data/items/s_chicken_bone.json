@@ -1,0 +1,9 @@
+{
+  "cat": "boh_proteins",
+  "name": "Chicken Bone",
+  "off": true,
+  "ord": 30,
+  "par": 0,
+  "section": "BOH",
+  "unit": "kg"
+}

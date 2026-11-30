@@ -1,0 +1,28 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_hoisin_sauce",
+      "qty": 4.5
+    },
+    {
+      "item": "boh_i_peanut_butter",
+      "qty": 2.25
+    },
+    {
+      "item": "boh_i_coconut_cream",
+      "qty": 2
+    },
+    {
+      "item": "boh_i_palm_sugar_syrup",
+      "qty": 0.9
+    }
+  ],
+  "name": "Hoisin Peanut Sauce",
+  "note": "",
+  "ord": 22,
+  "out": "boh_hoisin_peanut_sauce",
+  "outEst": false,
+  "outQty": 12,
+  "section": "BOH",
+  "yield": ""
+}

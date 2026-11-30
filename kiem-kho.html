@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Restaurant Stock Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<style>
+:root{--bg:#EEF1EC;--sf:#fff;--ink:#1E2B28;--mu:#66736F;--ln:#D9DFD8;--foh:#2F6F8F;--fohs:#DCEBF2;--boh:#A8651A;--bohs:#F4E5CE;--on:#fff;--bad:#B3402F;--ok:#2E7D5B;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151C1A;--sf:#1F2826;--ink:#E8EFEC;--mu:#9AA8A3;--ln:#2F3A37;--foh:#6BB3D3;--fohs:#1E3440;--boh:#E0A15A;--bohs:#3A2C1A;--on:#10201C;--bad:#E58A78;--ok:#6FCB9F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151C1A;--sf:#1F2826;--ink:#E8EFEC;--mu:#9AA8A3;--ln:#2F3A37;--foh:#6BB3D3;--fohs:#1E3440;--boh:#E0A15A;--bohs:#3A2C1A;--on:#10201C;--bad:#E58A78;--ok:#6FCB9F;color-scheme:dark}
+html[data-sec=FOH]{--acc:var(--foh);--accs:var(--fohs)}
+html[data-sec=BOH]{--acc:var(--boh);--accs:var(--bohs)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:92px}
+#app{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.top small{color:var(--mu);display:block;font-size:13px}
+input[type=date]{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--ink)}
+.secs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.secs button{font:inherit;font-weight:600;padding:14px 8px;border-radius:14px;border:2px solid var(--ln);background:var(--sf);color:var(--mu);cursor:pointer;text-align:center;line-height:1.2}
+.secs button small{display:block;font-weight:400;font-size:12px;margin-top:2px}
+.secs button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.hd{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 8px}
+.hd h2{font-size:17px;margin:0}
+.hd span{font-size:13px;color:var(--mu)}
+.bar{height:6px;border-radius:3px;background:var(--ln);overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.nm{min-width:0;flex:1}
+.nm b{display:block;font-weight:600;overflow-wrap:anywhere}
+.nm small{color:var(--mu);font-size:12.5px}
+.step{display:flex;align-items:center;gap:6px}
+.step button,.btn{font:inherit;cursor:pointer}
+.step button{width:40px;height:40px;border-radius:12px;border:1px solid var(--ln);background:var(--accs);color:var(--ink);font-size:20px;font-weight:600}
+.step input,.fld input{font:inherit;font-weight:600;text-align:center;width:64px;height:40px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
+.step input:focus,.fld input:focus,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.u{width:34px;font-size:12.5px;color:var(--mu)}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;border:0;background:var(--acc);color:var(--on);font-weight:600;margin:10px 0}
+.btn.ghost{background:var(--accs);color:var(--ink)}
+.need{text-align:right;font-weight:700;font-size:18px;color:var(--acc);white-space:nowrap}
+.need.z{color:var(--ok);font-size:14px;font-weight:500}
+.need.na{color:var(--mu);font-size:13px;font-weight:400}
+.low{border-left:5px solid var(--acc)}
+.sum{background:var(--accs);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.sum b{font-size:18px}
+.empty{text-align:center;color:var(--mu);padding:28px 12px}
+.add{background:var(--sf);border:1px dashed var(--acc);border-radius:14px;padding:12px;margin-top:14px}
+.add h3{margin:0 0 8px;font-size:15px}
+.add .g{display:grid;grid-template-columns:1fr 70px 70px;gap:8px}
+.add input{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0;width:100%}
+.del{background:none;border:0;color:var(--mu);font:inherit;font-size:13px;padding:8px 4px;cursor:pointer}
+.del.sure{color:var(--bad);font-weight:600}
+.gh{font-size:13px;font-weight:700;color:var(--acc);margin:18px 2px 6px}
+.cs{font:inherit;font-size:12.5px;margin-top:4px;padding:4px 6px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);max-width:100%}
+.add select.cs{width:100%;margin-top:8px;padding:10px;font-size:14px;border-radius:10px}
+.cn{font:inherit;font-weight:600;width:100%;border:1px solid transparent;background:transparent;color:var(--ink);padding:2px 4px;border-radius:8px}
+.cn:focus{border-color:var(--ln);background:var(--bg)}
+.g2{display:grid;grid-template-columns:1fr auto;gap:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.seg button{font:inherit;font-size:14px;font-weight:600;padding:10px 6px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--mu);cursor:pointer}
+.seg button.on{background:var(--accs);color:var(--ink);border-color:var(--acc)}
+.bdg{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;line-height:18px;margin-left:3px}
+.chk{cursor:pointer}
+.chk input{width:26px;height:26px;accent-color:var(--acc);flex:none;margin:0}
+.chk.dn .nm b{text-decoration:line-through;color:var(--mu)}
+.rc{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:12px}
+.ing{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--ln)}
+.ing>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.ing .step input{width:64px;height:36px}
+.ring{display:flex;gap:6px;align-items:center;margin-top:8px}
+.ring select{flex:1;min-width:0;margin:0}
+.dh{flex:none;width:36px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;letter-spacing:-3px;color:var(--mu);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;margin-left:-6px}
+.sl .row{touch-action:manipulation}
+.sortable-ghost{opacity:.35}
+.sortable-chosen{box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.mv{display:flex;gap:6px}
+.mv button{width:44px;height:40px;border-radius:12px;border:1px solid var(--ln);background:var(--accs);color:var(--ink);font-size:15px;cursor:pointer}
+.mv button:disabled{opacity:.3;cursor:default}
+.hint{font-size:12.5px;color:var(--mu);margin:-2px 2px 10px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--sf);border-top:1px solid var(--ln);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav div{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;width:100%;max-width:560px}
+.nav button{font:inherit;font-size:12px;font-weight:500;border:0;background:none;color:var(--mu);padding:10px 0;border-radius:12px;cursor:pointer}
+.nav button.on{background:var(--accs);color:var(--ink);font-weight:700}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:5}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="nav"><div id="nav"></div></nav>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return fmt(d)};
+const r2=x=>Math.round(x*10000)/10000;
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)||n<0?null:r2(n)};
+const S={openCat:null,adding:null,q:'',owner:false,team:{},plog:[],scan:null,mgr:false,price:{},fin:{},ct:'day',sec:'FOH',tab:'open',date:fmt(new Date()),items:[],cats:[],recipes:[],prep:{},pt:'plan',counts:{},ready:false,del:null,err:''};
+const TABS=[['open','Open'],['close','Close'],['order','Order'],['prep','Prep'],['rec','Recipes'],['cat','Items']];
+const SEED={FOH:{'Soft Drink':[],'Packaging':[],'Syrup':[],'Powder Ingredients':[]},BOH:{'Veggies':[],'Meat':[],'Frozen Ingredients':[],'Sauce':[],'Soup base':[],'Dry Ingredients':[]}};
+let db=null,unsubC=null,unsubP=null,pending=false;
+
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+const fail=e=>{toast('Could not save: '+((e&&e.message)||'connection error'))};
+const key=(d,id)=>d+'_'+id;
+const cnt=(d,id)=>S.counts[key(d,id)]||{};
+const lastClose=(id,d)=>{for(let k=1;k<=7;k++){const v=cnt(addDays(d,-k),id).close;if(v!=null)return v}return null};
+const prevClose=id=>lastClose(id,S.date);
+const byName=(a,b)=>String(a.name).localeCompare(String(b.name),'en');
+const ordCmp=(a,b)=>((a.ord??1e9)-(b.ord??1e9))||byName(a,b);
+const secCats=()=>S.cats.filter(c=>c.section===S.sec).sort(ordCmp);
+const catName=i=>{const c=S.cats.find(c=>c.id===i.cat&&c.section===S.sec);return c?c.name:'Uncategorised'};
+const catRank=i=>{const k=secCats().findIndex(c=>c.id===i.cat);return k<0?9999:k};
+const secAll=()=>S.items.filter(i=>i.section===S.sec).sort((a,b)=>catRank(a)-catRank(b)||ordCmp(a,b));
+const secItems=()=>secAll().filter(i=>!i.off);
+const match=i=>!S.q||String(i.name).toLowerCase().includes(S.q.trim().toLowerCase());
+const tabs=()=>S.mgr?[...TABS,['cost','Cost']]:TABS;
+const gh=(l,n)=>n&&catName(l[n])===catName(l[n-1])?'':'<h3 class="gh">'+esc(catName(l[n]))+'</h3>';
+const catOpts=(attr,sel)=>'<select class="cs" '+attr+'><option value="">Uncategorised</option>'+secCats().map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)}</option>`).join('')+'</select>';
+const plusBtn=k=>`<button data-a="plus" data-k="${k}" aria-label="Add item" style="width:32px;height:32px;border-radius:50%;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:20px;line-height:1;flex:none">${S.adding===k?'×':'+'}</button>`;
+const addForm=(k,cid)=>S.adding!==k?'':`<div class="add"><div class="g"><input id="an" placeholder="Name"><input id="au" placeholder="Unit"><input id="ap" inputmode="decimal" placeholder="Par"></div><button class="btn" data-a="addin" data-cat="${cid}">Add item</button></div>`;
+const hdr=(cid,name)=>`<h3 class="gh" style="display:flex;justify-content:space-between;align-items:center">${esc(name)}${plusBtn('h:'+cid)}</h3>${addForm('h:'+cid,cid)}`;
+function catMgr(){
+  const cs=secCats();
+  return `<div class="hd"><h2>${S.sec} categories</h2><span>${cs.length}</span></div>`+cs.map(c=>`<div class="row"><div class="nm"><input class="cn" data-cname="${c.id}" value="${esc(c.name)}"><small>&nbsp;${S.items.filter(i=>i.cat===c.id).length} items</small></div>${plusBtn('c:'+c.id)}<button class="del ${S.del===c.id?'sure':''}" data-a="delcat" data-id="${c.id}">${S.del===c.id?'Delete?':'Delete'}</button></div>${addForm('c:'+c.id,c.id)}`).join('')+`<div class="add"><h3>Add category</h3><div class="g2"><input id="ncn" placeholder="e.g. Meat, Beer &amp; Wine"><button class="btn" data-a="addcat" style="margin:0;width:auto;padding:0 18px">Add</button></div></div>`;
+}
+
+function setVal(id,f,v){
+  const k=key(S.date,id),cur=S.counts[k]||{};
+  const nv={...cur,date:S.date,itemId:id,[f]:v};
+  S.counts[k]=nv;
+  db.collection('counts').doc(k).set(nv).catch(fail);
+}
+
+function render(force){
+  if(!force&&S.dragging){pending=true;return}
+  const a=document.activeElement;
+  if(!force&&a&&((a.tagName==='INPUT'&&a.type!=='date')||a.tagName==='TEXTAREA')){pending=true;return}
+  pending=false;
+  document.documentElement.dataset.sec=S.sec;
+  const fl=a=>S.reorder?a:a.filter(match);
+  const its=fl(secItems());
+  let body;
+  if(S.err)body='<div class="empty">'+esc(S.err)+'</div>';
+  else if(!S.ready)body='<div class="empty">Loading data…</div>';
+  else if(S.tab==='open'||S.tab==='close')body=countView(its,S.tab);
+  else if(S.tab==='order')body=orderView(its);
+  else if(S.tab==='prep')body=prepView();
+  else if(S.tab==='rec')body=recView();
+  else if(S.tab==='deliv')body='<button class="btn ghost" data-a="tab" data-v="close">← Back to stock count</button>'+scanView();
+  else if(S.tab==='cost'&&S.mgr)body=costView();
+  else body=catView(fl(secAll()));
+  $('#app').innerHTML=`<div class="top"><div><h1>Stock Control</h1><small>Restaurant · ${S.date===fmt(new Date())?'Today':'Selected date'}</small></div><input type="date" id="dt" value="${S.date}"></div>
+  <div class="secs" ${S.tab==='cost'||S.tab==='deliv'?'style="display:none"':''}><button data-a="sec" data-v="FOH" class="${S.sec==='FOH'?'on':''}">FOH<small>Floor · Bar</small></button><button data-a="sec" data-v="BOH" class="${S.sec==='BOH'?'on':''}">BOH<small>Kitchen · Storeroom</small></button></div>${S.ready&&(['open','close','order','prep','rec','cat'].includes(S.tab)||(S.tab==='cost'&&S.ct==='price'))?`<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search…" value="${esc(S.q)}" style="width:100%;height:42px;border-radius:12px;border:1px solid var(--ln);padding:0 14px;margin:8px 0;font:inherit;background:var(--sf);color:var(--ink)">`:''}${S.tab==='open'&&S.ready?banner():''}${body}`;
+  if((S.reorder||S.tab==='cat')&&window.Sortable)initSort();
+  const pn=S.ready?prepDocs(S.date).filter(p=>!p.done).length:0;
+  const TT=tabs();$('#nav').style.gridTemplateColumns='repeat('+TT.length+',1fr)';$('#nav').innerHTML=TT.map(t=>`<button data-a="tab" data-v="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}${t[0]==='prep'&&pn?'<span class="bdg">'+pn+'</span>':''}</button>`).join('');
+}
+
+function emptyBox(){
+  if(S.q)return '<div class="empty">No items match “'+esc(S.q)+'”.</div>';
+  return `<div class="empty">No ingredients for ${S.sec} yet.<br>Add them in the Items tab. You can also create the standard ${S.sec} categories first.</div><button class="btn ghost" data-a="seed">Create ${S.sec} categories</button>`;
+}
+
+function lowSection(){
+  const L=secAll().filter(i=>i.off&&match(i));
+  if(!L.length)return '';
+  const open=S.showOff||!!S.q,nl=L.filter(i=>i.low).length;
+  L.sort((a,b)=>(b.low?1:0)-(a.low?1:0)||catRank(a)-catRank(b)||ordCmp(a,b));
+  let h=`<div class="hd" data-a="showoff" style="cursor:pointer;margin-top:18px"><h2>Not counted items</h2><span>${nl?nl+' low · ':''}${L.length} ${open?'▾':'▸'}</span></div>`;
+  if(open)h+='<div class="hint">For items you don’t count. Tap if one is running low and it goes on the Order list.</div>'+L.map((i,n)=>gh(L,n)+`<div class="row ${i.low?'low':''}"><div class="nm"><b>${esc(i.name)}</b><small>${i.low?'Marked low · will be ordered':'Not counted'}</small></div><button class="btn ${i.low?'':'ghost'}" data-a="lowtog" data-id="${i.id}" style="margin:0;width:auto;padding:8px 14px">${i.low?'Low ✓':'Mark low'}</button></div>`).join('');
+  return h;
+}
+function countView(its,f){
+  if(!its.length)return emptyBox()+lowSection();
+  let done=0,canFill=false;
+  const rows=its.map((i,n)=>{
+    const v=cnt(S.date,i.id)[f];
+    if(v!=null)done++;
+    const ph=f==='open'?prevClose(i.id):null;
+    if(f==='open'&&v==null&&ph!=null)canFill=true;
+    return gh(its,n)+`<div class="row"><div class="nm"><b>${esc(i.name)}</b><small>Par ${esc(i.par)} ${esc(i.unit)}</small></div>
+    <div class="step"><button data-a="dec" data-id="${i.id}" data-f="${f}" aria-label="Decrease">−</button><input inputmode="decimal" data-id="${i.id}" data-f="${f}" value="${v==null?'':v}" placeholder="${ph==null?'0':ph}"><button data-a="inc" data-id="${i.id}" data-f="${f}" aria-label="Increase">+</button><span class="u">${esc(i.unit)}</span></div>${f==='close'?`<div class="step" style="margin-top:6px"><small style="color:var(--mu)">Received today</small><input inputmode="decimal" style="width:64px" data-id="${i.id}" data-f="recv" value="${cnt(S.date,i.id).recv==null?'':cnt(S.date,i.id).recv}" placeholder="0"></div>`:''}</div>`;
+  }).join('');
+  return `<div class="hd"><h2>${f==='open'?'Opening stock':'Closing stock'}</h2><span>Counted ${done}/${its.length}</span></div>
+  <div class="bar"><i style="width:${done/its.length*100}%"></i></div>
+  ${canFill?'<button class="btn ghost" data-a="fill">Use yesterday’s closing counts</button>':''}<button class="btn ghost" data-a="deliv">📷 Scan delivery invoice</button>${rows}${lowSection()}`;
+}
+
+function orderView(its){
+  const lows=secAll().filter(i=>i.off&&i.low&&match(i));
+  if(!its.length&&!lows.length)return emptyBox();
+  const L=its.map(i=>{
+    const c=cnt(S.date,i.id),par=num(i.par)||0;
+    const need=c.close==null?null:Math.max(0,r2(par-c.close));
+    const used=(c.open!=null&&c.close!=null)?r2(c.open-c.close):null;
+    return {i,c,par,need,used};
+  });
+  const todo=L.filter(x=>x.need>0),miss=L.filter(x=>x.need==null).length;
+  L.sort((a,b)=>catRank(a.i)-catRank(b.i)||(b.need>0)-(a.need>0)||(a.need==null)-(b.need==null));const LI=L.map(y=>y.i);
+  const rows=L.map((x,n)=>gh(LI,n)+`<div class="row ${x.need>0?'low':''}"><div class="nm"><b>${esc(x.i.name)}</b><small>${x.c.close==null?'Closing count not entered':'On hand '+x.c.close+' / Par '+x.par+' '+esc(x.i.unit)+(x.used!=null?' · Used '+x.used:'')}</small></div>
+  <div class="need ${x.need==null?'na':x.need===0?'z':''}">${x.need==null?'—':x.need===0?'OK':'Order '+x.need+' '+esc(x.i.unit)}</div></div>`).join('');
+  return `<div class="sum"><b>${todo.length+lows.length}</b> items to order${miss?' · '+miss+' not counted yet':''}<br><small style="color:var(--mu)">Order qty = Par − closing stock</small></div>
+  ${todo.length||lows.length?'<button class="btn" data-a="share">Share / Copy order list</button>':''}${lows.length?'<h3 class="gh">Marked low (not counted)</h3>'+lows.map(i=>`<div class="row low"><div class="nm"><b>${esc(i.name)}</b><small>Marked low by staff</small></div><div class="need">Order</div><button class="del" data-a="lowtog" data-id="${i.id}" style="width:auto;border:0;background:none">Clear</button></div>`).join(''):''}${rows}`;
+}
+
+const prepDate=()=>S.pt==='plan'?addDays(S.date,1):S.date;
+const prepDocs=d=>Object.keys(S.prep).map(id=>({id,...S.prep[id]})).filter(p=>p.date===d&&p.section===S.sec);
+const haveQty=(id,d)=>{const o=cnt(d,id).open;if(o!=null)return o;return lastClose(id,d)};
+
+function banner(){
+  const n=prepDocs(S.date).filter(p=>!p.done).length;
+  return n?`<button class="btn ghost" data-a="gotoprep">${n} prep task${n>1?'s':''} waiting for today · open Prep list</button>`:'';
+}
+
+function setBatch(rid,v){
+  const D=prepDate(),id=D+'_'+rid,r=S.recipes.find(x=>x.id===rid);
+  if(!r)return;
+  if(v<=0){delete S.prep[id];db.collection('prep').doc(id).delete().catch(fail);return}
+  const nv={date:D,section:S.sec,recipe:rid,title:r.name,batches:v,done:(S.prep[id]||{}).done||false};
+  S.prep[id]=nv;
+  db.collection('prep').doc(id).set(nv).catch(fail);
+}
+
+const outItem=r=>S.items.find(i=>i.id===r.out);
+const yieldTxt=r=>{const it=outItem(r),q=num(r.outQty);if(it&&q>0)return q+' '+it.unit+' '+it.name+(r.outEst?' (est.)':'');return r.yield||''};
+const makerOf=id=>S.recipes.find(r=>r.section===S.sec&&r.out===id);
+
+/* Works out raw demand for a day's plan. A recipe's output can be an ingredient of another recipe:
+   if stock + planned batches don't cover it, extra batches of the producing recipe are added and
+   their own ingredients are included, level by level. */
+function calcPlan(d){
+  const prod={},planned={},extra={};
+  S.recipes.forEach(r=>{
+    if(r.section!==S.sec||!r.out)return;
+    const y=num(r.outQty);
+    if(y>0&&!prod[r.out])prod[r.out]={r,y,est:!!r.outEst};
+  });
+  prepDocs(d).forEach(p=>{if(p.recipe)planned[p.recipe]=(planned[p.recipe]||0)+(num(p.batches)||0)});
+  let demand={},supply={};
+  for(let n=0;n<30;n++){
+    demand={};supply={};
+    S.recipes.forEach(r=>{
+      if(r.section!==S.sec)return;
+      const b=(planned[r.id]||0)+(extra[r.id]||0);if(!b)return;
+      (r.ings||[]).forEach(g=>{demand[g.item]=(demand[g.item]||0)+(num(g.qty)||0)*b});
+      if(r.out&&prod[r.out]&&prod[r.out].r.id===r.id)supply[r.out]=(supply[r.out]||0)+prod[r.out].y*b;
+    });
+    let changed=false;
+    Object.keys(prod).forEach(id=>{
+      const P=prod[id],short=(demand[id]||0)-(haveQty(id,d)||0)-(supply[id]||0);
+      if(short>1e-6){extra[P.r.id]=(extra[P.r.id]||0)+short/P.y;changed=true}
+    });
+    if(!changed)break;
+  }
+  return {demand,supply,extra,prod,planned};
+}
+
+function midRows(P,d){
+  const {demand,extra,prod,planned}=P;
+  const L=Object.keys(prod).map(id=>{
+    const R=prod[id];
+    if(!(demand[id]>1e-9)&&!(extra[R.r.id]>1e-9))return null;
+    const it=S.items.find(i=>i.id===id);if(!it)return null;
+    return {it,R,need:r2(demand[id]||0),have:haveQty(id,d),ex:Math.ceil((extra[R.r.id]||0)*100)/100,pl:r2((planned[R.r.id]||0)*R.y)};
+  }).filter(Boolean).sort((a,b)=>(b.ex>0)-(a.ex>0)||byName(a.it,b.it));
+  if(!L.length)return '';
+  const todo=L.filter(x=>x.ex>0).length;
+  const rows=L.map(x=>`<div class="row ${x.ex>0?'low':''}"><div class="nm"><b>${esc(x.it.name)}</b><small>Need ${x.need} · Have ${x.have==null?'not counted':x.have}${x.pl?' · Planned '+x.pl:''} ${esc(x.it.unit)}<br>Made by ${esc(x.R.r.name)}${x.R.est?' (estimated yield)':''}</small></div>${x.ex>0?`<div style="text-align:right"><div class="need" style="font-size:15px">Make ${x.ex} batch</div><small style="color:var(--mu)">≈ ${r2(x.ex*x.R.y)} ${esc(x.it.unit)}</small><button class="btn" data-a="addsub" data-id="${x.R.r.id}" data-n="${x.ex}" style="margin:4px 0 0;padding:8px 12px;font-size:13px">Add to plan</button></div>`:'<div class="need z">OK</div>'}</div>`).join('');
+  return `<div class="hd" style="margin-top:18px"><h2>Made in-house</h2><span>${todo?todo+' to make':'covered'}</span></div><div class="hint">These feed other recipes. Make them first.</div>${rows}`;
+}
+
+function stockCheck(d){
+  const P=calcPlan(d),m={};
+  Object.keys(P.demand).forEach(id=>{if(!P.prod[id])m[id]=r2(P.demand[id])});
+  const midHtml=midRows(P,d);
+  const L=Object.keys(m).map(id=>{
+    const it=S.items.find(i=>i.id===id);if(!it)return null;
+    const have=haveQty(id,d),need=m[id];
+    return {it,need,have,st:have==null?1:have>=need?2:0};
+  }).filter(Boolean).sort((a,b)=>a.st-b.st||byName(a.it,b.it));
+  if(!L.length&&!midHtml)return '';
+  const short=L.filter(x=>x.st===0).length,unk=L.filter(x=>x.st===1).length;
+  const rows=L.map(x=>`<div class="row ${x.st===0?'low':''}"><div class="nm"><b>${esc(x.it.name)}</b><small>Need ${x.need} · Have ${x.have==null?'not counted':x.have} ${esc(x.it.unit)}</small></div><div class="need ${x.st===0?'':x.st===1?'na':'z'}">${x.st===0?'Short '+r2(x.need-x.have)+' '+esc(x.it.unit):x.st===1?'No count':'OK'}</div></div>`).join('');
+  return midHtml+(!L.length?'':`<div class="hd" style="margin-top:18px"><h2>Ingredient check</h2><span>${short?short+' short':unk?unk+' not counted':'all enough'}</span></div>
+  <div class="hint">Includes ingredients for sub-recipes. Have = opening count for that day, or the closing count the day before.</div>${rows}`);
+}
+
+/* Suggests batches so that each in-house item reaches its par level (par − have, rounded up to ¼ batch). */
+function suggestions(D){
+  const L=[];
+  S.recipes.filter(r=>r.section===S.sec&&r.out).sort(ordCmp).forEach(r=>{
+    const it=S.items.find(i=>i.id===r.out);if(!it)return;
+    const par=num(it.par)||0;if(!(par>0))return;
+    const y=num(r.outQty),have=haveQty(it.id,D),pl=(S.prep[D+'_'+r.id]||{}).batches||0;
+    if(!(y>0)){L.push({r,it,par,st:'noyield'});return}
+    if(have==null){L.push({r,it,par,st:'nocount'});return}
+    const short=par-have;
+    if(short<=1e-9){L.push({r,it,par,have,st:'ok'});return}
+    const b=Math.ceil(short/y*4-1e-9)/4;
+    L.push({r,it,par,have,short:r2(short),b,st:pl>=b?'planned':'make'});
+  });
+  return L;
+}
+function sugView(D){
+  const L=suggestions(D).filter(x=>match(x.r));
+  if(!L.length)return `<div class="sum"><b>Suggested by par level</b><br><small style="color:var(--mu)">Set a par level on items you make in-house (Items tab) and link each recipe to its item (Recipes tab). Suggested batches will appear here.</small></div>`;
+  const todo=L.filter(x=>x.st==='make');
+  const rows=L.map(x=>{
+    const u=esc(x.it.unit);
+    const info=x.st==='noyield'?'Set what 1 batch makes in Recipes':x.st==='nocount'?'No closing count yet':`Have ${x.have} / Par ${x.par} ${u}`+(x.st==='make'?' · short '+x.short:'');
+    const act=x.st==='make'?`<div style="text-align:right"><div class="need" style="font-size:15px">Make ${x.b} batch</div><button class="btn" data-a="sugadd" data-id="${x.r.id}" data-n="${x.b}" style="margin:4px 0 0;padding:8px 12px;font-size:13px">Add</button></div>`:x.st==='planned'?'<div class="need z">Planned</div>':x.st==='ok'?'<div class="need z">OK</div>':'<div class="need na">—</div>';
+    return `<div class="row ${x.st==='make'?'low':''}"><div class="nm"><b>${esc(x.r.name)}</b><small>${info}</small></div>${act}</div>`;
+  }).join('');
+  return `<div class="hd"><h2>Suggested by par level</h2><span>${todo.length?todo.length+' to make':'all covered'}</span></div>${todo.length?'<button class="btn" data-a="sugall">Add all suggestions to plan</button>':''}<div class="hint">Par minus closing count, rounded up to ¼ batch.</div>${rows}`;
+}
+
+function prepView(){
+  const D=prepDate(),plan=S.pt==='plan',docs=prepDocs(D);
+  const seg=`<div class="seg"><button data-a="pt" data-v="plan" class="${plan?'on':''}">Plan for tomorrow</button><button data-a="pt" data-v="today" class="${plan?'':'on'}">Today’s prep</button></div>`;
+  if(plan){
+    const recs=S.recipes.filter(r=>r.section===S.sec&&match(r)).sort(ordCmp);
+    const rrows=recs.map(r=>{
+      const b=(S.prep[D+'_'+r.id]||{}).batches;
+      return `<div class="row"><div class="nm"><b>${esc(r.name)}</b><small>${yieldTxt(r)?'1 batch = '+esc(yieldTxt(r)):'Batches to prep'}</small></div><div class="step"><button data-a="pdec" data-id="${r.id}" aria-label="Fewer batches">−</button><input inputmode="decimal" data-pb="${r.id}" value="${b==null?'':b}" placeholder="0"><button data-a="pinc" data-id="${r.id}" aria-label="More batches">+</button><span class="u">batch</span></div></div>`;
+    }).join('');
+    const cus=docs.filter(p=>!p.recipe&&match({name:p.title})).map(p=>`<div class="row"><div class="nm"><b>${esc(p.title)}</b><small>Custom task</small></div><button class="del ${S.del===p.id?'sure':''}" data-a="deltask" data-id="${p.id}">${S.del===p.id?'Remove?':'Remove'}</button></div>`).join('');
+    return seg+`<div class="sum">Planning prep for <b>${D}</b><br><small style="color:var(--mu)">Opening staff will see this list as their to-do for that morning.</small></div>`
+      +sugView(D)
+      +(rrows?`<div class="hd" style="margin-top:18px"><h2>Recipes to prep</h2><span>${docs.filter(p=>p.recipe).length} selected</span></div>`+rrows:'<div class="empty">No recipes yet. Add them in the Recipes tab to plan batches.</div>')
+      +(cus?`<div class="hd"><h2>Other tasks</h2></div>`+cus:'')
+      +`<div class="add"><h3>Add a custom task</h3><div class="g2"><input id="ptk" placeholder="e.g. Defrost beef brisket"><button class="btn" data-a="addtask" style="margin:0;width:auto;padding:0 18px">Add</button></div></div>`
+      +stockCheck(D);
+  }
+  const list=docs.filter(p=>match({name:p.title})).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||String(a.title).localeCompare(String(b.title),'en'));
+  const done=list.filter(p=>p.done).length;
+  const rows=list.map(p=>{
+    const r=S.recipes.find(x=>x.id===p.recipe);
+    const sub=p.recipe?esc(p.batches)+(p.batches==1?' batch':' batches')+(r&&yieldTxt(r)?' · 1 batch = '+esc(yieldTxt(r)):''):'Custom task';
+    return `<label class="row chk ${p.done?'dn':''}"><input type="checkbox" data-pd="${p.id}" ${p.done?'checked':''}><div class="nm"><b>${esc(p.title)}</b><small>${sub}</small>${r&&r.note?'<small style="display:block;margin-top:2px">'+esc(r.note)+'</small>':''}</div></label>`;
+  }).join('');
+  return seg+(list.length
+    ?`<div class="hd"><h2>Prep for today</h2><span>Done ${done}/${list.length}</span></div><div class="bar"><i style="width:${done/list.length*100}%"></i></div>${rows}`
+    :'<div class="empty">Nothing planned for today.<br>Closing staff plan the next day’s prep in “Plan for tomorrow”.</div>')
+    +stockCheck(D);
+}
+
+function recView(){
+  const its=secAll(),recs=S.recipes.filter(r=>r.section===S.sec&&(S.reorder||match(r))).sort(ordCmp);
+  if(S.reorder)return reorderRecipes(recs);
+  const cards=recs.map(r=>{
+    const irows=(r.ings||[]).map((g,k)=>{
+      const it=S.items.find(i=>i.id===g.item);
+      return `<div class="ing"><span>${it?esc(it.name):'(removed item)'}${(m=>m&&m.id!==r.id?'<small style="display:block;color:var(--mu)">made by '+esc(m.name)+'</small>':'')(it&&makerOf(it.id))}</span><span class="step"><input inputmode="decimal" data-gq="${r.id}" data-k="${k}" value="${esc(g.qty)}"><span class="u">${it?esc(it.unit):''}</span></span><button class="del" data-a="rmring" data-id="${r.id}" data-k="${k}" aria-label="Remove ingredient">✕</button></div>`;
+    }).join('');
+    const opts=its.map(i=>`<option value="${i.id}">${esc(i.name)} (${esc(i.unit)})</option>`).join('');
+    return `<div class="rc"><input class="cn" style="font-size:16px" data-rn="${r.id}" value="${esc(r.name)}"><div class="hint" style="margin:6px 0 2px">1 batch makes</div>
+    <div class="ring" style="margin:0 0 4px"><select class="cs" data-ro="${r.id}"><option value="">Not linked to an item</option>${its.map(i=>`<option value="${i.id}" ${i.id===r.out?'selected':''}>${esc(i.name)} (${esc(i.unit)})</option>`).join('')}</select><input class="cs" inputmode="decimal" data-rqo="${r.id}" placeholder="Qty" value="${r.outQty==null?'':esc(r.outQty)}" style="width:70px;margin:0"></div>
+    ${r.out&&!(num(r.outQty)>0)?'<div class="hint">Enter the quantity so other recipes can use this one.</div>':r.outEst?'<div class="hint">Estimated from the ingredients. Edit to confirm.</div>':''}<div style="margin-bottom:8px"></div>
+    <textarea class="cs" data-rt="${r.id}" rows="2" placeholder="Notes (cook time, water, tips…)" style="width:100%;margin:0 0 10px;font-size:13px">${esc(r.note||'')}</textarea>
+    <div class="hint" style="margin:0 0 2px">Ingredients for 1 batch</div>${irows||'<div class="empty" style="padding:8px">No ingredients yet</div>'}
+    <div class="ring"><select class="cs" data-ri="${r.id}"><option value="">Choose ingredient…</option>${opts}</select><input class="cs" inputmode="decimal" data-rq="${r.id}" placeholder="Qty" style="width:70px;margin:0"><button class="btn ghost" data-a="addring" data-id="${r.id}" style="margin:0;width:auto;padding:8px 14px">Add</button></div>
+    <button class="del ${S.del===r.id?'sure':''}" data-a="delrec" data-id="${r.id}">${S.del===r.id?'Delete recipe?':'Delete recipe'}</button></div>`;
+  }).join('');
+  return `<button class="btn ghost" data-a="reorder">Reorder recipes</button><div class="hd"><h2>${S.sec} recipes</h2><span>${recs.length}</span></div>
+  <div class="sum"><small style="color:var(--mu)">Enter what 1 batch uses. In the Prep tab, the app multiplies it by the batches you plan and checks your stock.</small></div>
+  ${cards||'<div class="empty">No recipes yet.</div>'}
+  <div class="add"><h3>Add recipe</h3><div class="g2"><input id="nrn" placeholder="e.g. Pho stock"><button class="btn" data-a="addrec" style="margin:0;width:auto;padding:0 18px">Add</button></div></div>`;
+}
+
+function mvBtns(kind,id,first,last){
+  return `<div class="mv"><button data-a="mv" data-k="${kind}" data-id="${id}" data-d="-1" ${first?'disabled':''} aria-label="Move up">▲</button><button data-a="mv" data-k="${kind}" data-id="${id}" data-d="1" ${last?'disabled':''} aria-label="Move down">▼</button></div>`;
+}
+function moveItem(kind,id,dir){
+  let list,col;
+  if(kind==='cat'){list=secCats();col='cats'}
+  else if(kind==='rec'){list=S.recipes.filter(r=>r.section===S.sec).sort(ordCmp);col='recipes'}
+  else{const it=S.items.find(i=>i.id===id);if(!it)return;list=secAll().filter(i=>catName(i)===catName(it));col='items'}
+  const k=list.findIndex(x=>x.id===id),j=k+dir;
+  if(k<0||j<0||j>=list.length)return;
+  [list[k],list[j]]=[list[j],list[k]];
+  list.forEach((x,n)=>{if(x.ord!==n*10){x.ord=n*10;db.collection(col).doc(x.id).update({ord:n*10}).catch(fail)}});
+}
+/* Drag and drop (SortableJS). If the library can't load, ▲ ▼ buttons are shown instead. */
+const dragRow=(kind,id,name,first,last)=>`<div class="row" data-id="${id}">${window.Sortable?'<span class="dh" aria-label="Drag to reorder">⋮⋮</span>':''}<div class="nm"><input class="cn" data-ename="${kind}|${id}" value="${esc(name)}" aria-label="Name"></div>${kind==='item'?(it=>it?`<input class="cs" data-unit="${id}" value="${esc(it.unit)}" placeholder="Unit" aria-label="Unit" style="width:54px;margin:0 4px"><input class="cs" inputmode="decimal" data-par="${id}" value="${esc(it.par)}" placeholder="Par" aria-label="Par" style="width:54px;margin:0 4px">`:'')(S.items.find(x=>x.id===id)):''}${window.Sortable?'':mvBtns(kind,id,first,last)}<button class="del ${S.del===id?'sure':''}" data-a="${kind==='cat'?'delcat':kind==='rec'?'delrec':'del'}" data-id="${id}" style="width:auto;border:0;background:none">${S.del===id?'Delete?':'Delete'}</button></div>`;
+function applyOrder(kind,ids){
+  if(!db)return;
+  const src=kind==='cat'?S.cats:kind==='rec'?S.recipes:S.items,col=kind==='cat'?'cats':kind==='rec'?'recipes':'items';
+  ids.forEach((id,n)=>{const x=src.find(o=>o.id===id);if(x&&x.ord!==n*10){x.ord=n*10;db.collection(col).doc(id).update({ord:n*10}).catch(fail)}});
+}
+function initSort(){
+  document.querySelectorAll('.sl').forEach(el=>{
+    Sortable.create(el,{handle:'.dh',animation:150,fallbackTolerance:3,
+      onStart:()=>{S.dragging=true},
+      onEnd:()=>{S.dragging=false;applyOrder(el.dataset.kind,[...el.children].map(c=>c.dataset.id));render(true)}});
+  });
+}
+function reorderItems(its){
+  const cs=secCats();
+  const crow=cs.map((c,n)=>dragRow('cat',c.id,c.name,n===0,n===cs.length-1)).join('');
+  let irow='';
+  its.forEach((i,n)=>{
+    const first=n===0||catName(its[n-1])!==catName(i),last=n===its.length-1||catName(its[n+1])!==catName(i);
+    if(first)irow+=hdr(i.cat||'',catName(i))+`<div class="sl" data-kind="item">`;
+    irow+=dragRow('item',i.id,i.name,first,last);
+    if(last)irow+='</div>';
+  });
+  return `<button class="btn" data-a="reorder">Done reordering</button><div class="hint">${window.Sortable?'Hold ⋮⋮ and drag a row. ':''}Put the most used first. Tap a name, unit or par to edit it. The order applies to Open, Close, Order and Prep.</div>
+  <h3 class="gh">Categories</h3><div class="sl" data-kind="cat">${crow}</div>${irow||'<div class="empty">No items yet.</div>'}`;
+}
+function reorderRecipes(recs){
+  return `<button class="btn" data-a="reorder">Done reordering</button><div class="hint">${window.Sortable?'Hold ⋮⋮ and drag a row. ':''}Put the most used first. Tap a name to rename it. This is also the order in the Prep plan.</div>`
+    +(recs.length?`<div class="sl" data-kind="rec">${recs.map((r,n)=>dragRow('rec',r.id,r.name,n===0,n===recs.length-1)).join('')}</div>`:'<div class="empty">No recipes yet.</div>');
+}
+
+const unitCost=(id,seen={})=>{
+  if(S.price[id]!=null)return S.price[id];
+  if(seen[id])return null;
+  const r=S.recipes.find(r=>r.out===id&&num(r.outQty)>0);if(!r)return null;
+  seen={...seen,[id]:1};let t=0;
+  for(const g of r.ings||[]){const p=unitCost(g.item,seen);if(p==null)return null;t+=p*g.qty}
+  return t/r.outQty;
+};
+const money=v=>(v<0?'-':'')+'$'+Math.abs(v).toFixed(2);
+const PKG='kil68wmitdmndhqwthdi';
+function costTabs(){const T=[['day','Daily cost'],['price','Prices'],['scan','Scan invoice']];if(S.owner)T.push(['team','Team']);return `<div class="secs" style="margin-top:0;grid-template-columns:repeat(${T.length},1fr)">${T.map(t=>`<button data-a="ct" data-v="${t[0]}" class="${S.ct===t[0]?'on':''}" style="font-size:13px">${t[1]}</button>`).join('')}</div>`}
+function costView(){
+  if(S.ct==='price')return costTabs()+priceView();
+  if(S.ct==='scan')return costTabs()+scanView();
+  if(S.ct==='team'&&S.owner)return costTabs()+teamView();
+  const D=S.date,rows=[],unp=[];let nc=0;
+  S.items.forEach(i=>{
+    const c=cnt(D,i.id),o=haveQty(i.id,D);
+    if(c.close==null||o==null){if(!i.off&&S.price[i.id]!=null)nc++;return}
+    const u=r2(o+(c.recv||0)-c.close);if(u===0)return;
+    const p=unitCost(i.id);
+    if(p==null){unp.push(i.name);return}
+    rows.push({i,u,p,v:u*p});
+  });
+  const pk=rows.filter(r=>r.i.cat===PKG),fd=rows.filter(r=>r.i.cat!==PKG);
+  const sum=a=>a.reduce((t,r)=>t+r.v,0);
+  const tot=sum(fd),foh=sum(fd.filter(r=>r.i.section==='FOH')),boh=sum(fd.filter(r=>r.i.section==='BOH'));
+  const sales=(S.fin[D]||{}).sales,pc=v=>sales>0?(v/sales*100).toFixed(1)+'%':'—';
+  const neg=rows.filter(r=>r.u<0);
+  const list=[...rows].sort((a,b)=>b.v-a.v).map(r=>`<div class="row ${r.u<0?'low':''}"><div class="nm"><b>${esc(r.i.name)}</b><small>${r.i.section} · ${r.u} ${esc(r.i.unit)} × ${money(r.p)}${r.u<0?' · check counts / received':''}</small></div><div class="need ${r.u<0?'':'z'}">${money(r.v)}</div></div>`).join('');
+  return costTabs()+`<div class="hd"><h2>Food cost · ${D}</h2><span>Managers only</span></div>
+  <div class="sum"><b style="font-size:26px">${money(tot)}</b> food &amp; drink cost${sales>0?' · <b>'+pc(tot)+'</b> of sales':''}<br><small style="color:var(--mu)">Kitchen ${money(boh)} (${pc(boh)}) · Bar/FOH ${money(foh)} (${pc(foh)}) · Packaging ${money(sum(pk))} · Incl. packaging ${pc(tot+sum(pk))}</small></div>
+  <div class="row"><div class="nm"><b>Sales today (ex GST)</b><small>Needed for food cost %</small></div><div class="step"><input inputmode="decimal" data-sales="1" value="${sales==null?'':sales}" placeholder="$0"></div></div>
+  ${nc?`<div class="empty" style="padding:10px">${nc} priced items have no opening/closing count for this date, so they are not included.</div>`:''}
+  ${neg.length?`<div class="empty" style="padding:10px">${neg.length} item(s) show negative usage – stock went up. Enter Received on the Close tab.</div>`:''}
+  ${unp.length?`<div class="empty" style="padding:10px">No price for: ${esc(unp.slice(0,8).join(', '))}${unp.length>8?'…':''}. Add in Prices.</div>`:''}
+  <div class="hd"><h2>Usage × price</h2><span>${rows.length} items</span></div>${list||'<div class="empty">Enter opening and closing counts to see usage cost.</div>'}`;
+}
+const SCAN_PROMPT='This is a photo of a supplier invoice for a restaurant in Australia. Read every product line. Match each line to ONE item from the list below (format id|name|unit|section) when it is clearly the same product, otherwise item_id is null. For matched lines give price_per_unit = the price of ONE of that item\'s unit, in AUD excluding GST (for example item unit kg and invoice says 10kg carton $150 gives 15; unit L and 4.5L for $30 gives 6.67; unit pcs gives price per piece). If a taxable line only shows GST-inclusive prices divide by 1.1 and say so in note. Also give qty = the total quantity received, in that item\'s unit (for example 2 cartons of 10kg and item unit kg gives 20; 3 x 4.5L and unit L gives 13.5; 5 boxes of 30 cans and unit can gives 150). Reply with JSON only: {"supplier":string|null,"date":"YYYY-MM-DD"|null,"lines":[{"text":string,"item_id":string|null,"qty":number|null,"price_per_unit":number|null,"note":string}]}. Do not invent lines. Items:\n';
+async function shrink(f){const b=await createImageBitmap(f);const k=Math.min(1,1800/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+async function scanFile(f){
+  if(!f)return;
+  S.scan={busy:true};render(true);
+  try{
+    const sample=await window.claude.use('sample');
+    if(!sample)throw {code:'unavailable'};
+    const blob=await shrink(f);
+    const list=S.items.map(i=>i.id+'|'+i.name+'|'+i.unit+'|'+i.section).join('\n');
+    const out=await sample.json(SCAN_PROMPT+list,{images:blob,modelTier:'default',cache:false});
+    const res=(out&&out.lines||[]).map(l=>{
+      const it=S.items.find(i=>i.id===l.item_id),pr=num(l.price_per_unit),q=num(l.qty);
+      return {text:String(l.text||''),note:String(l.note||''),item:it?it.id:'',price:pr==null?'':pr,qty:q==null?'':q,apply:!!(it&&(q>0||(S.mgr&&pr>0)))};
+    });
+    S.scan={res,supplier:out&&out.supplier||'',date:out&&out.date||S.date};
+    if(!res.length)S.scan={err:'No product lines were found. Try a clearer, flatter photo.'};
+  }catch(e){
+    const c=e&&e.code;
+    S.scan={err:c==='not_granted'?'Permission to use Claude was declined for this page.':c==='unavailable'||c==='images_unavailable'?'Invoice reading is not available on this device.':c==='rate_limited'?'Too many requests. Wait a moment and try again.':'Could not read the invoice ('+((e&&e.message)||'error')+'). Try again with a clearer photo.'};
+  }
+  render(true);
+}
+function scanView(){
+  const sc=S.scan;
+  let h=`<div class="add"><h3>Scan invoice</h3><small style="color:var(--mu)">Photograph a delivery invoice. Claude reads the quantities${S.mgr?' and prices':''} and matches them to your items. Nothing changes until you confirm. Quantities are added to “Received today” on the Close tab — scan after the opening count so it is not counted twice.</small><label class="btn" style="display:block;text-align:center;margin-top:10px">Take / choose photo<input type="file" id="invf" accept="image/*" capture="environment" hidden></label></div>`;
+  if(sc&&sc.busy)h+='<div class="empty">Reading invoice… this can take up to a minute.</div>';
+  else if(sc&&sc.err)h+='<div class="empty">'+esc(sc.err)+'</div>';
+  else if(sc&&sc.res){
+    const opts=[...S.items].sort(byName).map(i=>`<option value="${i.id}">${esc(i.name)} (${esc(i.unit)}) · ${i.section}</option>`).join('');
+    const n=sc.res.filter(r=>r.apply&&r.item&&(num(r.qty)>0||(S.mgr&&num(r.price)>0))).length;
+    h+=`<div class="hd"><h2>${esc(sc.supplier||'Invoice')} · ${esc(sc.date)}</h2><span>${sc.res.length} lines</span></div>`+sc.res.map((r,k)=>{
+      const old=r.item&&S.mgr?(S.price[r.item]!=null?S.price[r.item]:unitCost(r.item)):null,pn=S.mgr?num(r.price):null,iu=(S.items.find(i=>i.id===r.item)||{}).unit||'';
+      const ch=old>0&&pn>0?Math.round((pn/old-1)*100):null;
+      return `<div class="row ${ch!=null&&Math.abs(ch)>=25?'low':''}"><div class="nm"><b>${esc(r.text)}</b><small>${num(r.qty)>0?'Received '+esc(r.qty)+' '+esc(iu):''}${old!=null?' · Now '+money(old)+' → ':''}${pn>0?money(pn):''}${ch!=null?' ('+(ch>0?'+':'')+ch+'%)':''}${r.note?' · '+esc(r.note):''}</small><select class="cs" data-sm="${k}"><option value="">— not matched —</option>${opts.replace('value="'+r.item+'"','value="'+r.item+'" selected')}</select></div><div class="step"><input type="checkbox" data-sa="${k}" ${r.apply?'checked':''} style="width:22px;height:22px"><input inputmode="decimal" data-sq="${k}" value="${r.qty}" placeholder="Qty" style="width:64px">${S.mgr?`<input inputmode="decimal" data-sp="${k}" value="${r.price}" placeholder="$/unit" style="width:64px">`:''}</div></div>`;
+    }).join('')+`<button class="btn" data-a="scanapply" ${n?'':'disabled'}>Confirm ${n} line${n===1?'':'s'}</button>`;
+  }
+  if(S.plog.length)h+=`<div class="hd"><h2>Recent price updates</h2></div>`+S.plog.slice(0,8).map(l=>`<div class="row"><div class="nm"><b>${esc(l.supplier||'Invoice')}</b><small>${esc(l.date)} · ${(l.lines||[]).length} prices updated</small></div></div>`).join('');
+  return h;
+}
+function teamView(){
+  const L=Object.keys(S.team).map(id=>({id,...S.team[id]})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  return `<div class="hd"><h2>Team access</h2><span>Owner only</span></div>
+  <div class="empty" style="padding:10px;text-align:left">To let someone open the app, add their email in this artifact’s <b>Share</b> menu: <b>Contributor</b> for staff (counts, prep, recipes), <b>Editor</b> for managers (also sees Cost). Prices and sales are hidden from Contributors. This list is your own record of who has access.</div>
+  ${L.map(m=>`<div class="row"><div class="nm"><b>${esc(m.name)}</b><small>${esc(m.contact)}</small><select class="cs" data-trole="${m.id}"><option ${m.role==='Staff'?'selected':''}>Staff</option><option ${m.role==='Manager'?'selected':''}>Manager</option></select></div><button class="del ${S.del===m.id?'sure':''}" data-a="delteam" data-id="${m.id}">${S.del===m.id?'Remove?':'Remove'}</button></div>`).join('')||'<div class="empty">No team members yet.</div>'}
+  <div class="add"><h3>Add team member</h3><div class="g2"><input id="tn" placeholder="Name"><input id="tc" placeholder="Email or phone"></div><select class="cs" id="tr"><option>Staff</option><option>Manager</option></select><button class="btn" data-a="addteam">Add</button></div>`;
+}
+function priceView(){
+  const L=S.items.filter(match).sort((a,b)=>(a.section<b.section?1:a.section>b.section?-1:0)||String(catLbl(a)).localeCompare(catLbl(b))||byName(a,b));
+  let last='';
+  return `<div class="hd"><h2>Cost per unit</h2><span>${Object.keys(S.price).length} priced</span></div><div class="empty" style="padding:10px">Price per item unit (kg, L, pcs…). Grey figure = calculated from the recipe when no price is set.</div>`+L.map(i=>{
+    const h=i.section+' · '+catLbl(i),hd=h!==last?(last=h,'<h3 class="gh">'+esc(h)+'</h3>'):'';
+    const dp=S.price[i.id]==null?unitCost(i.id):null;
+    return hd+`<div class="row"><div class="nm"><b>${esc(i.name)}</b><small>per ${esc(i.unit)}</small></div><div class="step"><input inputmode="decimal" data-pr="${i.id}" value="${S.price[i.id]==null?'':S.price[i.id]}" placeholder="${dp==null?'$':dp.toFixed(2)}"></div></div>`}).join('');
+}
+const catLbl=i=>{const c=S.cats.find(c=>c.id===i.cat);return c?c.name:'Uncategorised'};
+
+function catView(its){
+  const dh=window.Sortable&&!S.q,handle=dh?'<span class="dh" data-a="noop" aria-label="Drag to reorder">⋮⋮</span>':'';
+  const itemRow=(i,n,list)=>`<div class="row" data-id="${i.id}">${handle}<div class="nm"><input class="cn" data-ename="item|${i.id}" value="${esc(i.name)}" aria-label="Name"><small><label style="margin-right:8px"><input type="checkbox" data-cnt="${i.id}" ${i.off?'':'checked'}> Count stock</label>Unit <input class="cs" style="width:72px;margin:0 0 0 4px" data-unit="${i.id}" value="${esc(i.unit)}"></small>${i.off?'<small style="display:block;color:var(--mu)">Not counted · staff just mark it low</small>':''}${catOpts('data-icat="'+i.id+'"',i.cat)}</div>
+  <div class="step"><input inputmode="decimal" data-par="${i.id}" value="${esc(i.par)}" aria-label="Par" placeholder="Par"><button class="del ${S.del===i.id?'sure':''}" data-a="del" data-id="${i.id}" style="width:auto;border:0;background:none">${S.del===i.id?'Delete?':'Delete'}</button></div>${dh||S.q?'':mvBtns('item',i.id,n===0,n===list.length-1)}</div>`;
+  const cs=secCats(),ids=new Set(cs.map(c=>c.id));
+  const groups=cs.map(c=>({id:c.id,name:c.name,real:true,items:its.filter(i=>i.cat===c.id)}));
+  const un=its.filter(i=>!ids.has(i.cat));
+  const groupHtml=(g,gi)=>{
+    const open=S.openCat===g.id||!!S.q;
+    const all=g.real?S.items.filter(i=>i.cat===g.id).length:g.items.length;
+    let h=`<div data-id="${g.id}"><div class="row" data-a="opencat" data-id="${g.id}" style="cursor:pointer">${g.real?handle:''}<div class="nm"><b>${esc(g.name)}</b><small>${all} item${all===1?'':'s'}</small></div>${g.real&&!dh&&!S.q?mvBtns('cat',g.id,gi===0,gi===groups.length-1):''}<span style="font-size:18px;color:var(--mu);padding:0 6px">${open?'▾':'▸'}</span></div>`;
+    if(open){
+      h+=`<div style="margin:0 0 10px 10px;padding-left:10px;border-left:3px solid var(--ln)">`;
+      if(g.real)h+=`<div class="row"><div class="nm"><small>Category name</small><input class="cn" data-cname="${g.id}" value="${esc(g.name)}"></div>${plusBtn('i:'+g.id)}<button class="del ${S.del===g.id?'sure':''}" data-a="delcat" data-id="${g.id}">${S.del===g.id?'Delete category?':'Delete category'}</button></div>${addForm('i:'+g.id,g.id)}`;
+      h+=g.items.length?`<div class="sl" data-kind="item">${g.items.map((i,n)=>itemRow(i,n,g.items)).join('')}</div>`:'<div class="empty">No items yet. Tap + to add one.</div>';
+      h+='</div>';
+    }
+    return h+'</div>';
+  };
+  const vis=groups.filter(g=>!S.q||g.items.length);
+  const body=`<div class="sl" data-kind="cat">${vis.map((g,n)=>groupHtml(g,n)).join('')}</div>`+(un.length?groupHtml({id:'',name:'Uncategorised',real:false,items:un},0):'');
+  return `<div class="hd"><h2>${S.sec} categories</h2><div style="display:flex;align-items:center;gap:8px"><span>${cs.length}</span>${plusBtn('newcat')}</div></div>
+  ${S.adding==='newcat'?'<div class="add"><div class="g2"><input id="ncn" placeholder="New category name"><button class="btn" data-a="addcat" style="margin:0;width:auto;padding:0 18px">Add</button></div></div>':''}
+  <div class="hint">${window.Sortable?'Hold ⋮⋮ and drag to reorder categories and items. ':''}Put the most used first — the order applies to Open, Close, Order and Prep. Tap a name to rename it.</div>
+  ${vis.length||un.length?body:(S.q?emptyBox():'<div class="empty">No categories yet. Tap + to create one.</div>')}`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id;
+  if(a==='sec'){S.adding=null;S.q='';S.sec=b.dataset.v;S.del=null;S.reorder=false}
+  else if(a==='tab'){S.adding=null;S.q='';S.tab=b.dataset.v;S.del=null;S.reorder=false}
+  else if(a==='reorder'){S.reorder=!S.reorder}
+  else if(a==='noop'){}
+  else if(a==='showoff'){S.showOff=!S.showOff}
+  else if(a==='lowtog'){const it=S.items.find(i=>i.id===id);if(!db||!it)return;it.low=!it.low;db.collection('items').doc(id).update({low:it.low}).catch(fail)}
+  else if(a==='opencat'){S.openCat=S.openCat===id?null:id;S.adding=null;S.del=null}
+  else if(a==='plus'){S.adding=S.adding===b.dataset.k?null:b.dataset.k}
+  else if(a==='addin'){
+    const n=$('#an').value.trim(),u=$('#au').value.trim()||'pcs',pr=num($('#ap').value);
+    if(!n){toast('Enter a name');return}
+    try{await db.collection('items').add({name:n,unit:u,par:pr==null?0:pr,section:S.sec,cat:b.dataset.cat||null});toast('Added '+n)}catch(x){fail(x)}
+  }
+  else if(a==='ct'){S.q='';S.ct=b.dataset.v}
+  else if(a==='scanapply'){
+    if(!db||!S.scan||!S.scan.res)return;
+    const p={...S.price},log=[];let nr=0;
+    S.scan.res.forEach(r=>{
+      if(!r.apply||!r.item)return;
+      const q=num(r.qty),v=num(r.price);
+      if(q>0){setVal(r.item,'recv',r2((cnt(S.date,r.item).recv||0)+q));nr++;const li=S.items.find(i=>i.id===r.item);if(li&&li.low){li.low=false;db.collection('items').doc(li.id).update({low:false}).catch(fail)}}
+      if(S.mgr&&v>0){log.push({item:r.item,old:S.price[r.item]!=null?S.price[r.item]:null,new:v});p[r.item]=v}
+    });
+    if(log.length){S.price=p;db.collection('prices').doc('all').set({p}).catch(fail);db.collection('pricelog').add({date:S.scan.date||S.date,supplier:S.scan.supplier||'',lines:log,at:Date.now()}).catch(fail)}
+    toast((nr?nr+' items added to received':'')+(nr&&log.length?' · ':'')+(log.length?log.length+' prices updated':'')||'Nothing to update');
+    S.scan=null;
+  }
+  else if(a==='deliv'){S.q='';S.tab='deliv'}
+  else if(a==='addteam'){
+    const n=$('#tn').value.trim(),c=$('#tc').value.trim();if(!n||!c){toast('Enter a name and an email or phone');return}
+    try{await db.collection('team').add({name:n,contact:c,role:$('#tr').value,at:Date.now()});toast('Added '+n)}catch(x){fail(x)}
+  }
+  else if(a==='delteam'){if(S.del===id){S.del=null;db.collection('team').doc(id).delete().catch(fail)}else S.del=id}
+  else if(a==='mv'){if(!db)return;moveItem(b.dataset.k,id,+b.dataset.d)}
+  else if(a==='sugadd'){if(!db)return;setBatch(id,+b.dataset.n)}
+  else if(a==='sugall'){if(!db)return;suggestions(prepDate()).filter(x=>x.st==='make').forEach(x=>setBatch(x.r.id,x.b))}
+  else if(a==='pt'){S.pt=b.dataset.v;S.del=null}
+  else if(a==='gotoprep'){S.tab='prep';S.pt='today'}
+  else if(a==='pinc'||a==='pdec'){
+    if(!db)return;
+    const base=(S.prep[prepDate()+'_'+id]||{}).batches||0;
+    setBatch(id,Math.max(0,r2(base+(a==='pinc'?1:-1))));
+  }
+  else if(a==='addsub'){
+    if(!db)return;
+    const base=(S.prep[prepDate()+'_'+id]||{}).batches||0;
+    setBatch(id,r2(base+(+b.dataset.n)));
+  }
+  else if(a==='addtask'){
+    const t=$('#ptk').value.trim();if(!t){toast('Enter a task');return}
+    try{await db.collection('prep').add({date:prepDate(),section:S.sec,recipe:null,title:t,batches:1,done:false});toast('Task added')}catch(x){fail(x)}
+  }
+  else if(a==='deltask'){if(S.del===id){S.del=null;delete S.prep[id];db.collection('prep').doc(id).delete().catch(fail)}else S.del=id}
+  else if(a==='addrec'){
+    const n=$('#nrn').value.trim();if(!n){toast('Enter a recipe name');return}
+    try{await db.collection('recipes').add({name:n,section:S.sec,yield:'',ings:[]});toast('Recipe added')}catch(x){fail(x)}
+  }
+  else if(a==='delrec'){if(S.del===id){S.del=null;db.collection('recipes').doc(id).delete().catch(fail)}else S.del=id}
+  else if(a==='addring'){
+    const r=S.recipes.find(x=>x.id===id),it=document.querySelector('[data-ri="'+id+'"]').value,q=num(document.querySelector('[data-rq="'+id+'"]').value);
+    if(!r)return;
+    if(!it||!q){toast('Choose an ingredient and enter a quantity');return}
+    const ings=[...(r.ings||[])],k=ings.findIndex(g=>g.item===it);
+    if(k>=0)ings[k]={item:it,qty:q};else ings.push({item:it,qty:q});
+    try{await db.collection('recipes').doc(id).update({ings})}catch(x){fail(x)}
+  }
+  else if(a==='rmring'){
+    const r=S.recipes.find(x=>x.id===id);if(!r)return;
+    const ings=(r.ings||[]).filter((g,k)=>k!==+b.dataset.k);
+    db.collection('recipes').doc(id).update({ings}).catch(fail);
+  }
+  else if(a==='inc'||a==='dec'){
+    if(!db)return;
+    const cur=cnt(S.date,id)[b.dataset.f],base=cur!=null?cur:(b.dataset.f==='open'&&prevClose(id)!=null?prevClose(id):0);
+    setVal(id,b.dataset.f,Math.max(0,r2(base+(a==='inc'?1:-1))));
+  }
+  else if(a==='fill'){secItems().forEach(i=>{if(cnt(S.date,i.id).open==null&&prevClose(i.id)!=null)setVal(i.id,'open',prevClose(i.id))})}
+  else if(a==='seed'){
+    try{const gr=SEED[S.sec];await Promise.all(Object.keys(gr).filter(cn=>!secCats().some(c=>c.name===cn)).map(cn=>db.collection('cats').add({name:cn,section:S.sec})));toast('Categories created')}catch(x){fail(x)}
+  }
+  else if(a==='add'){
+    const n=$('#nn').value.trim(),u=$('#nu').value.trim()||'pcs',p=num($('#np').value);
+    if(!n||p==null){toast('Enter a name and a par level (number)');return}
+    try{await db.collection('items').add({name:n,unit:u,par:p,section:S.sec,cat:$('#nc').value||null});toast('Added '+n)}catch(x){fail(x)}
+  }
+  else if(a==='addcat'){const n=$('#ncn').value.trim();if(!n){toast('Enter a category name');return}try{const r=await db.collection('cats').add({name:n,section:S.sec});S.adding=null;if(r&&r.id)S.openCat=r.id;toast('Added '+n)}catch(x){fail(x)}}
+  else if(a==='delcat'){if(S.del===id){S.del=null;db.collection('cats').doc(id).delete().catch(fail)}else S.del=id}
+  else if(a==='del'){
+    if(S.del===id){S.del=null;db.collection('items').doc(id).delete().catch(fail)}else S.del=id;
+  }
+  else if(a==='share'){
+    let last='';const t='Order list '+S.sec+' – '+S.date+secItems().map(i=>{const c=cnt(S.date,i.id);const n=c.close==null?0:Math.max(0,r2((num(i.par)||0)-c.close));if(n<=0)return '';const cn=catName(i);const h=cn!==last?(last=cn,'\n\n'+cn+':'):'';return h+'\n- '+i.name+': '+n+' '+i.unit}).join('')+(lw=>lw.length?'\n\nMarked low:'+lw.map(i=>'\n- '+i.name).join(''):'')(secAll().filter(i=>i.off&&i.low));
+    try{if(navigator.share){await navigator.share({text:t})}else{await navigator.clipboard.writeText(t);toast('Order list copied')}}
+    catch(x){if(!x||x.name!=='AbortError'){try{await navigator.clipboard.writeText(t);toast('Order list copied')}catch(y){toast('Sharing is not allowed on this device')}}}
+  }
+  render(true);
+});
+
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='dt'){if(t.value){S.date=t.value;subC();render(true)}return}
+  if(t.id==='invf'){const f=t.files&&t.files[0];t.value='';scanFile(f);return}
+  if(!db)return;
+  if(t.dataset.sm!==undefined){S.scan.res[+t.dataset.sm].item=t.value;const r=S.scan.res[+t.dataset.sm];r.apply=!!(r.item&&(num(r.qty)>0||(S.mgr&&num(r.price)>0)));render(true)}
+  else if(t.dataset.sa!==undefined){S.scan.res[+t.dataset.sa].apply=t.checked;render(true)}
+  else if(t.dataset.sp!==undefined){const r=S.scan.res[+t.dataset.sp];r.price=t.value.trim();r.apply=!!(r.item&&(num(r.qty)>0||(S.mgr&&num(r.price)>0)));render(true)}
+  else if(t.dataset.sq!==undefined){const r=S.scan.res[+t.dataset.sq];r.qty=t.value.trim();r.apply=!!(r.item&&(num(r.qty)>0||(S.mgr&&num(r.price)>0)));render(true)}
+  else if(t.dataset.ename){const [k,id]=t.dataset.ename.split('|'),nm=t.value.trim();if(nm)db.collection(k==='cat'?'cats':k==='rec'?'recipes':'items').doc(id).update({name:nm}).catch(fail)}
+  else if(t.dataset.trole){db.collection('team').doc(t.dataset.trole).update({role:t.value}).catch(fail)}
+  else if(t.dataset.cnt){db.collection('items').doc(t.dataset.cnt).update({off:!t.checked}).catch(fail)}
+  else if(t.dataset.sales!==undefined){const v=t.value.trim()===''?null:num(t.value);db.collection('fin').doc(S.date).set({date:S.date,sales:v}).catch(fail)}
+  else if(t.dataset.pr){const v=t.value.trim()===''?null:num(t.value);const p={...S.price};if(v==null)delete p[t.dataset.pr];else p[t.dataset.pr]=v;S.price=p;db.collection('prices').doc('all').set({p}).catch(fail)}
+  else if(t.dataset.f){const v=t.value.trim()===''?null:num(t.value);setVal(t.dataset.id,t.dataset.f,v)}
+  else if(t.dataset.pb){const v=t.value.trim()===''?0:num(t.value);if(v!=null)setBatch(t.dataset.pb,v)}
+  else if(t.dataset.pd){const id=t.dataset.pd;S.prep[id]={...S.prep[id],done:t.checked};db.collection('prep').doc(id).update({done:t.checked}).catch(fail);render(true)}
+  else if(t.dataset.rn){const nm=t.value.trim();if(nm)db.collection('recipes').doc(t.dataset.rn).update({name:nm}).catch(fail)}
+  else if(t.dataset.ry){db.collection('recipes').doc(t.dataset.ry).update({yield:t.value.trim()}).catch(fail)}
+  else if(t.dataset.ro!==undefined){db.collection('recipes').doc(t.dataset.ro).update({out:t.value||null}).catch(fail)}
+  else if(t.dataset.rqo!==undefined){const q=t.value.trim()===''?null:num(t.value);if(q!==undefined)db.collection('recipes').doc(t.dataset.rqo).update({outQty:q,outEst:false}).catch(fail)}
+  else if(t.dataset.rt){db.collection('recipes').doc(t.dataset.rt).update({note:t.value.trim()}).catch(fail)}
+  else if(t.dataset.gq){
+    const r=S.recipes.find(x=>x.id===t.dataset.gq),q=num(t.value);
+    if(r&&q!=null){const ings=[...(r.ings||[])],k=+t.dataset.k;ings[k]={...ings[k],qty:q};db.collection('recipes').doc(r.id).update({ings}).catch(fail)}
+  }
+  else if(t.dataset.unit){const u=t.value.trim();if(u)db.collection('items').doc(t.dataset.unit).update({unit:u}).catch(fail)}
+  else if(t.dataset.icat){db.collection('items').doc(t.dataset.icat).update({cat:t.value||null}).catch(fail)}
+  else if(t.dataset.cname){const nm=t.value.trim();if(nm)db.collection('cats').doc(t.dataset.cname).update({name:nm}).catch(fail)}
+  else if(t.dataset.par){const p=num(t.value);if(p!=null)db.collection('items').doc(t.dataset.par).update({par:p}).catch(fail)}
+});
+document.addEventListener('input',e=>{if(e.target.id!=='q')return;S.q=e.target.value;const pos=e.target.selectionStart;render(true);const q=$('#q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render(true)},80));
+
+function autoOpen(){
+  if(!db||!S.ready||!S.cl||S.auto===S.date||S.date>fmt(new Date()))return;
+  S.auto=S.date;
+  S.items.forEach(i=>{if(i.off||cnt(S.date,i.id).open!=null)return;const p=prevClose(i.id);if(p!=null)setVal(i.id,'open',p)});
+}
+function subC(){
+  if(!db)return;
+  S.cl=false;
+  if(unsubC)unsubC();
+  if(unsubP)unsubP();
+  unsubP=db.collection('prep').where('date','>=',S.date).onSnapshot(s=>{S.prep={};s.docs.forEach(d=>{S.prep[d.id]=d.data()});render()},()=>{});
+  unsubC=db.collection('counts').where('date','>=',addDays(S.date,-7)).onSnapshot(s=>{
+    S.counts={};s.docs.forEach(d=>{S.counts[d.id]=d.data()});S.cl=true;autoOpen();render();
+  },e=>{S.err='Could not load stock counts.';render(true)});
+}
+
+async function init(){
+  render(true);
+  try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db){S.err='Cannot connect to the data. Open the app from the shared link and sign in.';render(true);return}
+  const timer=setTimeout(()=>{if(!S.ready){S.err='Loading took too long. Please reopen the app.';render(true)}},10000);
+  db.collection('items').onSnapshot(s=>{
+    clearTimeout(timer);S.ready=true;S.err='';
+    S.items=s.docs.map(d=>({id:d.id,...d.data()}));autoOpen();render();
+  },e=>{clearTimeout(timer);S.err='Could not load the item list.';render(true)});
+  db.collection('cats').onSnapshot(s=>{S.cats=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  db.collection('recipes').onSnapshot(s=>{S.recipes=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  subC();
+  try{const u=await window.claude.use('user');S.owner=!!u&&!!(await u.isOwner());S.mgr=!!u&&!!(S.owner||(await u.canEdit()))}catch(e){}
+  if(S.mgr){
+    db.collection('prices').doc('all').onSnapshot(d=>{const x=d&&d.data&&d.data();S.price=(x&&x.p)||{};render()},()=>{});
+    db.collection('pricelog').onSnapshot(q=>{S.plog=q.docs.map(d=>d.data()).sort((a,b)=>(b.at||0)-(a.at||0));render()},()=>{});
+    if(S.owner)db.collection('team').onSnapshot(q=>{S.team={};q.docs.forEach(d=>{S.team[d.id]=d.data()});render()},()=>{});
+    db.collection('fin').onSnapshot(q=>{S.fin={};q.docs.forEach(d=>{S.fin[d.id]=d.data()});render()},()=>{});
+  }
+  render(true);
+}
+init();
+</script>
+</body>
+</html>

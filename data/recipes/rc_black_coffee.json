@@ -1,0 +1,20 @@
+{
+  "ings": [
+    {
+      "item": "foh_i_coffee_ground",
+      "qty": 0.5
+    },
+    {
+      "item": "foh_i_sea_salt_flake",
+      "qty": 0.005
+    }
+  ],
+  "name": "Black coffee",
+  "note": "",
+  "ord": 0,
+  "out": "s_black_coffee",
+  "outEst": false,
+  "outQty": 1.1,
+  "section": "FOH",
+  "yield": ""
+}

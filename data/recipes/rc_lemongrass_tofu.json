@@ -1,0 +1,36 @@
+{
+  "ings": [
+    {
+      "item": "boh_tofu",
+      "qty": 1
+    },
+    {
+      "item": "boh_i_soy_marinate",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_sesame_oil",
+      "qty": 0.03
+    },
+    {
+      "item": "boh_i_oil",
+      "qty": 0.03
+    },
+    {
+      "item": "boh_i_fresh_garlic",
+      "qty": 0.03
+    },
+    {
+      "item": "s_minced_lemongrass",
+      "qty": 0.03
+    }
+  ],
+  "name": "Lemongrass Tofu",
+  "note": "",
+  "ord": 26,
+  "out": "s_lemongrass_tofu",
+  "outEst": false,
+  "outQty": 66,
+  "section": "BOH",
+  "yield": ""
+}

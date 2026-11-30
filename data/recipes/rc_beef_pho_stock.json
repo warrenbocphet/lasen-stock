@@ -1,0 +1,52 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_salt_flake",
+      "qty": 0.156
+    },
+    {
+      "item": "boh_i_rock_sugar",
+      "qty": 0.3
+    },
+    {
+      "item": "boh_i_msg",
+      "qty": 0.02
+    },
+    {
+      "item": "boh_i_fish_sauce",
+      "qty": 0.2
+    },
+    {
+      "item": "boh_i_chicken_powder",
+      "qty": 0.2
+    },
+    {
+      "item": "boh_i_onion",
+      "qty": 1.5
+    },
+    {
+      "item": "boh_i_shallots",
+      "qty": 0.5
+    },
+    {
+      "item": "boh_i_ginger",
+      "qty": 0.3
+    },
+    {
+      "item": "boh_i_pho_spice",
+      "qty": 1
+    },
+    {
+      "item": "boh_i_marrow_bone",
+      "qty": 4
+    }
+  ],
+  "name": "Beef Pho stock",
+  "note": "",
+  "ord": 14,
+  "out": "boh_pho_stock",
+  "outEst": false,
+  "outQty": 49,
+  "section": "BOH",
+  "yield": ""
+}

@@ -1,0 +1,56 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_soy_sauce",
+      "qty": 2.7
+    },
+    {
+      "item": "boh_i_sugar",
+      "qty": 0.8
+    },
+    {
+      "item": "boh_i_mushroom_powder",
+      "qty": 0.24
+    },
+    {
+      "item": "boh_i_pepper",
+      "qty": 0.003
+    },
+    {
+      "item": "boh_i_corn_syrup",
+      "qty": 0.6
+    },
+    {
+      "item": "s_pepsi_can",
+      "qty": 2
+    },
+    {
+      "item": "boh_i_sesame_oil",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_ginger_powder",
+      "qty": 0.015
+    },
+    {
+      "item": "boh_i_onion_powder",
+      "qty": 0.015
+    },
+    {
+      "item": "boh_i_garlic_powder",
+      "qty": 0.015
+    },
+    {
+      "item": "boh_i_fresh_garlic",
+      "qty": 0.45
+    }
+  ],
+  "name": "Soy Marinate",
+  "note": "",
+  "ord": 6,
+  "out": "boh_i_soy_marinate",
+  "outEst": false,
+  "outQty": 4,
+  "section": "BOH",
+  "yield": ""
+}

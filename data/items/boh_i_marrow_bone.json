@@ -1,0 +1,9 @@
+{
+  "cat": "boh_proteins",
+  "name": "Marrow bone",
+  "off": true,
+  "ord": 80,
+  "par": 0,
+  "section": "BOH",
+  "unit": "kg"
+}

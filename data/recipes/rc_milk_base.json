@@ -1,0 +1,20 @@
+{
+  "ings": [
+    {
+      "item": "foh_i_milklab_oatmilk",
+      "qty": 0.1
+    },
+    {
+      "item": "foh_i_condensed_milk",
+      "qty": 0.02
+    }
+  ],
+  "name": "Milk Base",
+  "note": "",
+  "ord": 5,
+  "out": "s_milk_base",
+  "outEst": false,
+  "outQty": 1,
+  "section": "FOH",
+  "yield": ""
+}

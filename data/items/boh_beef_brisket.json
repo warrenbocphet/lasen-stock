@@ -1,0 +1,9 @@
+{
+  "cat": "boh_proteins",
+  "name": "Beef Brisket",
+  "off": true,
+  "ord": 10,
+  "par": 0,
+  "section": "BOH",
+  "unit": "kg"
+}

@@ -1,0 +1,36 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_chicken_powder",
+      "qty": 0.5
+    },
+    {
+      "item": "boh_i_icing_sugar",
+      "qty": 0.25
+    },
+    {
+      "item": "boh_i_onion_powder",
+      "qty": 0.25
+    },
+    {
+      "item": "boh_i_garlic_powder",
+      "qty": 0.25
+    },
+    {
+      "item": "boh_i_pepper",
+      "qty": 0.05
+    },
+    {
+      "item": "boh_i_five_spice",
+      "qty": 0.05
+    }
+  ],
+  "name": "Crispy Pork Powder",
+  "note": "",
+  "ord": 7,
+  "out": "boh_i_crispy_pork_powder",
+  "outEst": false,
+  "outQty": 1.35,
+  "section": "BOH",
+  "yield": ""
+}

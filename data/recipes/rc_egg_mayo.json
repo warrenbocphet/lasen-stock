@@ -1,0 +1,32 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_salt",
+      "qty": 0.003
+    },
+    {
+      "item": "boh_i_icing_sugar",
+      "qty": 0.06
+    },
+    {
+      "item": "boh_i_oil",
+      "qty": 0.6
+    },
+    {
+      "item": "boh_i_eggs",
+      "qty": 5
+    },
+    {
+      "item": "s_lime_juice",
+      "qty": 0.005
+    }
+  ],
+  "name": "Egg Mayo",
+  "note": "",
+  "ord": 11,
+  "out": "s_egg_mayo",
+  "outEst": false,
+  "outQty": 0.7,
+  "section": "BOH",
+  "yield": ""
+}

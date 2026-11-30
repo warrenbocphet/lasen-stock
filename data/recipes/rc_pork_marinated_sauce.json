@@ -1,0 +1,88 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_fish_sauce",
+      "qty": 0.18
+    },
+    {
+      "item": "boh_i_soy_sauce",
+      "qty": 0.18
+    },
+    {
+      "item": "boh_i_oyster_sauce",
+      "qty": 0.27
+    },
+    {
+      "item": "boh_i_five_spice",
+      "qty": 0.03
+    },
+    {
+      "item": "boh_i_corn_syrup",
+      "qty": 0.9
+    },
+    {
+      "item": "boh_i_oil",
+      "qty": 0.135
+    },
+    {
+      "item": "boh_i_cooking_wine",
+      "qty": 0.12
+    },
+    {
+      "item": "boh_i_honey",
+      "qty": 0.3
+    },
+    {
+      "item": "boh_i_milk",
+      "qty": 0.3
+    },
+    {
+      "item": "boh_i_chicken_powder",
+      "qty": 0.4
+    },
+    {
+      "item": "boh_i_pepper",
+      "qty": 0.03
+    },
+    {
+      "item": "boh_i_rice_maple_syrup",
+      "qty": 0.15
+    },
+    {
+      "item": "boh_i_condensed_milk",
+      "qty": 0.3
+    },
+    {
+      "item": "boh_i_msg",
+      "qty": 0.09
+    },
+    {
+      "item": "boh_i_sesame_oil",
+      "qty": 0.135
+    },
+    {
+      "item": "boh_i_annatto_oil",
+      "qty": 0.135
+    },
+    {
+      "item": "boh_i_lemongrass",
+      "qty": 0.24
+    },
+    {
+      "item": "boh_i_shallots",
+      "qty": 0.24
+    },
+    {
+      "item": "boh_i_spring_onion",
+      "qty": 0.24
+    }
+  ],
+  "name": "Pork Marinated Sauce",
+  "note": "",
+  "ord": 17,
+  "out": "boh_i_pork_marinate_sauce",
+  "outEst": false,
+  "outQty": 4,
+  "section": "BOH",
+  "yield": ""
+}

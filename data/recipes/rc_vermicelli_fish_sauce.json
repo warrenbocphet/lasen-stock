@@ -1,0 +1,32 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_salt_flake",
+      "qty": 0.015
+    },
+    {
+      "item": "boh_i_sugar",
+      "qty": 5
+    },
+    {
+      "item": "boh_i_vinegar",
+      "qty": 2.5
+    },
+    {
+      "item": "boh_i_corn_syrup",
+      "qty": 2.5
+    },
+    {
+      "item": "boh_i_fish_sauce",
+      "qty": 3
+    }
+  ],
+  "name": "Vermicelli Fish Sauce",
+  "note": "",
+  "ord": 10,
+  "out": "boh_i_fish_sauce_dressing",
+  "outEst": false,
+  "outQty": 15,
+  "section": "BOH",
+  "yield": ""
+}

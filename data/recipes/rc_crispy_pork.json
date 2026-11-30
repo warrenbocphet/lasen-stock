@@ -1,0 +1,20 @@
+{
+  "ings": [
+    {
+      "item": "s_pork_belly",
+      "qty": 5
+    },
+    {
+      "item": "boh_i_crispy_pork_powder",
+      "qty": 0.1
+    }
+  ],
+  "name": "Crispy Pork",
+  "note": "",
+  "ord": 32,
+  "out": "boh_crispy_pork",
+  "outEst": false,
+  "outQty": 3,
+  "section": "BOH",
+  "yield": ""
+}

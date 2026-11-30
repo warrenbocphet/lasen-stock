@@ -1,0 +1,28 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_mayo",
+      "qty": 2.1
+    },
+    {
+      "item": "s_lime_juice",
+      "qty": 0.16
+    },
+    {
+      "item": "boh_i_sugar",
+      "qty": 0.08
+    },
+    {
+      "item": "boh_i_milk",
+      "qty": 0.315
+    }
+  ],
+  "name": "Sweet Mayo",
+  "note": "",
+  "ord": 23,
+  "out": "boh_i_sweet_mayo",
+  "outEst": false,
+  "outQty": 2.5,
+  "section": "BOH",
+  "yield": ""
+}

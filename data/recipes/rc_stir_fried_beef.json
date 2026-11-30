@@ -1,0 +1,32 @@
+{
+  "ings": [
+    {
+      "item": "s_beef_oyster_slice",
+      "qty": 5
+    },
+    {
+      "item": "boh_i_soy_marinate",
+      "qty": 0.4
+    },
+    {
+      "item": "boh_i_sesame_oil",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_fresh_garlic",
+      "qty": 0.1
+    },
+    {
+      "item": "s_minced_lemongrass",
+      "qty": 0.1
+    }
+  ],
+  "name": "Stir-fried Beef",
+  "note": "",
+  "ord": 35,
+  "out": "s_stir_fried_beef",
+  "outEst": false,
+  "outQty": 4,
+  "section": "BOH",
+  "yield": ""
+}

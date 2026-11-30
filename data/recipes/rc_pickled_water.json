@@ -1,0 +1,22 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_salt",
+      "qty": 0.02
+    },
+    {
+      "item": "boh_i_sugar",
+      "qty": 3
+    },
+    {
+      "item": "boh_i_vinegar",
+      "qty": 3
+    }
+  ],
+  "name": "Pickled Water",
+  "note": "",
+  "ord": 8,
+  "outEst": false,
+  "section": "BOH",
+  "yield": ""
+}

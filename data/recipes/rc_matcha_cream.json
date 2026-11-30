@@ -1,0 +1,28 @@
+{
+  "ings": [
+    {
+      "item": "foh_i_matcha_powder",
+      "qty": 0.005
+    },
+    {
+      "item": "foh_i_thickened_cream",
+      "qty": 0.05
+    },
+    {
+      "item": "foh_i_condensed_milk",
+      "qty": 0.02
+    },
+    {
+      "item": "foh_i_full_cream_milk",
+      "qty": 0.02
+    }
+  ],
+  "name": "Matcha cream",
+  "note": "",
+  "ord": 4,
+  "out": "s_matcha_cream",
+  "outEst": false,
+  "outQty": 1,
+  "section": "FOH",
+  "yield": ""
+}

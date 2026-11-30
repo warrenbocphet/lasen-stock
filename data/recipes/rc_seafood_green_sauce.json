@@ -1,0 +1,40 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_fish_sauce",
+      "qty": 0.5
+    },
+    {
+      "item": "s_lime_juice",
+      "qty": 0.5
+    },
+    {
+      "item": "boh_i_condensed_milk",
+      "qty": 0.4
+    },
+    {
+      "item": "boh_i_palm_sugar_syrup",
+      "qty": 0.2
+    },
+    {
+      "item": "boh_i_fresh_garlic",
+      "qty": 0.06
+    },
+    {
+      "item": "s_coriander",
+      "qty": 0.05
+    },
+    {
+      "item": "s_green_chilli",
+      "qty": 0.15
+    }
+  ],
+  "name": "Seafood Green Sauce",
+  "note": "",
+  "ord": 25,
+  "out": "s_seafood_green_sauce",
+  "outEst": false,
+  "outQty": 60,
+  "section": "BOH",
+  "yield": ""
+}

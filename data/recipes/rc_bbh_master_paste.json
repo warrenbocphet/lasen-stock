@@ -1,0 +1,60 @@
+{
+  "ings": [
+    {
+      "item": "s_minced_lemongrass",
+      "qty": 1
+    },
+    {
+      "item": "boh_i_shallots",
+      "qty": 0.5
+    },
+    {
+      "item": "boh_i_fresh_garlic",
+      "qty": 0.25
+    },
+    {
+      "item": "boh_i_thin_chilli_powder",
+      "qty": 0.15
+    },
+    {
+      "item": "boh_i_paprika_powder",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_annatto_oil",
+      "qty": 0.25
+    },
+    {
+      "item": "s_hue_shrimp_paste",
+      "qty": 0.25
+    },
+    {
+      "item": "s_bbh_paste",
+      "qty": 0.25
+    },
+    {
+      "item": "boh_i_sugar",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_salt",
+      "qty": 0.06
+    },
+    {
+      "item": "boh_i_chicken_powder",
+      "qty": 0.08
+    },
+    {
+      "item": "boh_i_msg",
+      "qty": 0.04
+    }
+  ],
+  "name": "BBH Master Paste",
+  "note": "",
+  "ord": 19,
+  "out": "s_bbh_master_paste",
+  "outEst": false,
+  "outQty": 2,
+  "section": "BOH",
+  "yield": ""
+}

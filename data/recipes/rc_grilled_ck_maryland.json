@@ -1,0 +1,20 @@
+{
+  "ings": [
+    {
+      "item": "boh_chicken_marryland",
+      "qty": 15
+    },
+    {
+      "item": "boh_i_soy_marinate",
+      "qty": 0.9
+    }
+  ],
+  "name": "Grilled Ck Maryland",
+  "note": "",
+  "ord": 31,
+  "out": "s_grilled_ck_maryland",
+  "outEst": false,
+  "outQty": 68,
+  "section": "BOH",
+  "yield": ""
+}

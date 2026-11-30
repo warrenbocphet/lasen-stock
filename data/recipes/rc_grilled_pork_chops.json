@@ -1,0 +1,20 @@
+{
+  "ings": [
+    {
+      "item": "s_pork_overnight_sauce",
+      "qty": 1
+    },
+    {
+      "item": "s_pork_chops",
+      "qty": 10
+    }
+  ],
+  "name": "Grilled Pork Chops",
+  "note": "",
+  "ord": 34,
+  "out": "s_grilled_pork_chops",
+  "outEst": false,
+  "outQty": 45,
+  "section": "BOH",
+  "yield": ""
+}

@@ -1,0 +1,28 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_soy_sauce",
+      "qty": 0.6
+    },
+    {
+      "item": "boh_i_sugar",
+      "qty": 0.35
+    },
+    {
+      "item": "boh_i_vinegar",
+      "qty": 0.3
+    },
+    {
+      "item": "boh_i_fresh_garlic",
+      "qty": 0.05
+    }
+  ],
+  "name": "Vermicelli Soy Sauce",
+  "note": "",
+  "ord": 13,
+  "out": "boh_i_vermicelli_soy_sauce",
+  "outEst": false,
+  "outQty": 1.5,
+  "section": "BOH",
+  "yield": ""
+}

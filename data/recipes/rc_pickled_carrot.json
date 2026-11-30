@@ -1,0 +1,24 @@
+{
+  "ings": [
+    {
+      "item": "s_carrot_shredded",
+      "qty": 10
+    },
+    {
+      "item": "boh_i_sugar",
+      "qty": 1
+    },
+    {
+      "item": "boh_i_salt",
+      "qty": 0.25
+    }
+  ],
+  "name": "Pickled Carrot",
+  "note": "",
+  "ord": 9,
+  "out": "boh_pickled_carrot",
+  "outEst": false,
+  "outQty": 8,
+  "section": "BOH",
+  "yield": ""
+}

@@ -1,0 +1,44 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_soy_sauce",
+      "qty": 0.21
+    },
+    {
+      "item": "boh_i_corn_syrup",
+      "qty": 0.4
+    },
+    {
+      "item": "boh_i_salt",
+      "qty": 0.002
+    },
+    {
+      "item": "boh_i_fresh_garlic",
+      "qty": 0.05
+    },
+    {
+      "item": "boh_i_sesame_oil",
+      "qty": 0.05
+    },
+    {
+      "item": "boh_i_apple_vinegar",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_olive_oil",
+      "qty": 0.15
+    },
+    {
+      "item": "s_mustard_seeded",
+      "qty": 0.04
+    }
+  ],
+  "name": "Soy Mustard Sauce",
+  "note": "",
+  "ord": 29,
+  "out": "boh_i_soy_mustard_sauce",
+  "outEst": false,
+  "outQty": 0.9,
+  "section": "BOH",
+  "yield": ""
+}

@@ -1,0 +1,40 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_fish_sauce",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_sugar",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_msg",
+      "qty": 0.03
+    },
+    {
+      "item": "s_siracha",
+      "qty": 0.05
+    },
+    {
+      "item": "s_tomatoes_sauce",
+      "qty": 0.04
+    },
+    {
+      "item": "s_tomyum_paste",
+      "qty": 0.1
+    },
+    {
+      "item": "s_tamarind_paste",
+      "qty": 0.1
+    }
+  ],
+  "name": "Tomyum Master Paste",
+  "note": "",
+  "ord": 21,
+  "out": "s_tomyum_master_paste",
+  "outEst": false,
+  "outQty": 0.4,
+  "section": "BOH",
+  "yield": ""
+}

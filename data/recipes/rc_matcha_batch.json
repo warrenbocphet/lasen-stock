@@ -1,0 +1,16 @@
+{
+  "ings": [
+    {
+      "item": "foh_i_matcha_powder",
+      "qty": 0.004
+    }
+  ],
+  "name": "Matcha batch",
+  "note": "",
+  "ord": 3,
+  "out": "s_matcha_batch",
+  "outEst": false,
+  "outQty": 1,
+  "section": "FOH",
+  "yield": ""
+}

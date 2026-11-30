@@ -1,0 +1,32 @@
+{
+  "ings": [
+    {
+      "item": "foh_i_nestle_milk_powder",
+      "qty": 0.1
+    },
+    {
+      "item": "foh_i_sea_salt_flake",
+      "qty": 0.007
+    },
+    {
+      "item": "foh_i_condensed_milk",
+      "qty": 0.05
+    },
+    {
+      "item": "foh_i_thickened_cream",
+      "qty": 0.2
+    },
+    {
+      "item": "foh_i_full_cream_milk",
+      "qty": 0.2
+    }
+  ],
+  "name": "Salted Cream",
+  "note": "",
+  "ord": 2,
+  "out": "s_salted_cream",
+  "outEst": false,
+  "outQty": 10,
+  "section": "FOH",
+  "yield": ""
+}

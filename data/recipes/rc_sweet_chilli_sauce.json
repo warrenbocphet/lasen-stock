@@ -1,0 +1,52 @@
+{
+  "ings": [
+    {
+      "item": "s_tomatoes_sauce",
+      "qty": 0.2
+    },
+    {
+      "item": "s_gochujang",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_thin_chilli_powder",
+      "qty": 0.035
+    },
+    {
+      "item": "boh_i_corn_syrup",
+      "qty": 0.4
+    },
+    {
+      "item": "boh_i_sugar",
+      "qty": 0.2
+    },
+    {
+      "item": "boh_i_soy_sauce",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_fresh_garlic",
+      "qty": 0.05
+    },
+    {
+      "item": "boh_i_pepper",
+      "qty": 0.001
+    },
+    {
+      "item": "foh_i_strawberry_jam",
+      "qty": 0.05
+    },
+    {
+      "item": "s_worcestershire_sauce",
+      "qty": 0.015
+    }
+  ],
+  "name": "Sweet Chilli Sauce",
+  "note": "",
+  "ord": 28,
+  "out": "s_sweet_chilli_sauce",
+  "outEst": false,
+  "outQty": 1,
+  "section": "BOH",
+  "yield": ""
+}

@@ -1,0 +1,20 @@
+{
+  "ings": [
+    {
+      "item": "s_beef_oyster_slice",
+      "qty": 5
+    },
+    {
+      "item": "boh_i_soy_marinate",
+      "qty": 0.3
+    }
+  ],
+  "name": "Sliced Beef Marinated",
+  "note": "",
+  "ord": 33,
+  "out": "s_sliced_beef_marinated",
+  "outEst": true,
+  "outQty": 4,
+  "section": "BOH",
+  "yield": ""
+}

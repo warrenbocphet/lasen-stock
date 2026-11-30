@@ -1,0 +1,8 @@
+{
+  "cat": "boh_stocks",
+  "name": "Beef stock",
+  "off": true,
+  "par": 0,
+  "section": "BOH",
+  "unit": "portion"
+}

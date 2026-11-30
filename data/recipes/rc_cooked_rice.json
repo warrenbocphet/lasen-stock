@@ -1,0 +1,16 @@
+{
+  "ings": [
+    {
+      "item": "s_sun_rice",
+      "qty": 1
+    }
+  ],
+  "name": "Cooked Rice",
+  "note": "",
+  "ord": 27,
+  "out": "s_cooked_rice",
+  "outEst": false,
+  "outQty": 10,
+  "section": "BOH",
+  "yield": ""
+}

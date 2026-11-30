@@ -1,0 +1,32 @@
+{
+  "ings": [
+    {
+      "item": "boh_i_pork_marinate_sauce",
+      "qty": 1
+    },
+    {
+      "item": "foh_i_coconut_water",
+      "qty": 0.5
+    },
+    {
+      "item": "boh_i_milk",
+      "qty": 0.3
+    },
+    {
+      "item": "boh_i_oil",
+      "qty": 0.1
+    },
+    {
+      "item": "boh_i_condensed_milk",
+      "qty": 0.15
+    }
+  ],
+  "name": "Pork Overnight Marinated Sauce",
+  "note": "",
+  "ord": 18,
+  "out": "s_pork_overnight_sauce",
+  "outEst": false,
+  "outQty": 1,
+  "section": "BOH",
+  "yield": ""
+}
