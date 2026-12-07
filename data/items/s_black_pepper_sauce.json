@@ -1,8 +1,1 @@
-{
-  "cat": "boh_sauce",
-  "name": "Black Pepper sauce",
-  "off": true,
-  "par": 0,
-  "section": "BOH",
-  "unit": "kg"
-}
+{"cat": "boh_sauce", "name": "Black Pepper sauce", "off": true, "par": 0, "section": "BOH", "unit": "bottle"}

@@ -99,7 +99,7 @@ const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return fmt(d)};
 const r2=x=>Math.round(x*10000)/10000;
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)||n<0?null:r2(n)};
-const S={openCat:null,adding:null,q:'',owner:false,team:{},plog:[],scan:null,mgr:false,price:{},fin:{},ct:'day',sec:'FOH',tab:'open',date:fmt(new Date()),items:[],cats:[],recipes:[],prep:{},pt:'plan',counts:{},ready:false,del:null,err:''};
+const S={inv:[],invp:{},invOpen:null,openCat:null,adding:null,q:'',owner:false,team:{},plog:[],scan:null,mgr:false,price:{},fin:{},ct:'day',sec:'FOH',tab:'open',date:fmt(new Date()),items:[],cats:[],recipes:[],prep:{},pt:'plan',counts:{},ready:false,del:null,err:''};
 const TABS=[['open','Open'],['close','Close'],['order','Order'],['prep','Prep'],['rec','Recipes'],['cat','Items']];
 const SEED={FOH:{'Soft Drink':[],'Packaging':[],'Syrup':[],'Powder Ingredients':[]},BOH:{'Veggies':[],'Meat':[],'Frozen Ingredients':[],'Sauce':[],'Soup base':[],'Dry Ingredients':[]}};
 let db=null,unsubC=null,unsubP=null,pending=false;
@@ -136,6 +136,11 @@ function setVal(id,f,v){
   db.collection('counts').doc(k).set(nv).catch(fail);
 }
 
+function setRecv(id,v){
+  const c=cnt(S.date,id),old=c.recv||0,nv=v==null?0:v,base=c.open!=null?c.open:(lastClose(id,S.date)||0);
+  const nc={...c,date:S.date,itemId:id,recv:nv,open:r2(Math.max(0,base-old+nv))};
+  S.counts[key(S.date,id)]=nc;db.collection('counts').doc(key(S.date,id)).set(nc).catch(fail);
+}
 function render(force){
   if(!force&&S.dragging){pending=true;return}
   const a=document.activeElement;
@@ -151,7 +156,7 @@ function render(force){
   else if(S.tab==='order')body=orderView(its);
   else if(S.tab==='prep')body=prepView();
   else if(S.tab==='rec')body=recView();
-  else if(S.tab==='deliv')body='<button class="btn ghost" data-a="tab" data-v="close">← Back to stock count</button>'+scanView();
+  else if(S.tab==='deliv')body='<button class="btn ghost" data-a="tab" data-v="open">← Back to opening stock</button>'+scanView(true);
   else if(S.tab==='cost'&&S.mgr)body=costView();
   else body=catView(fl(secAll()));
   $('#app').innerHTML=`<div class="top"><div><h1>Stock Control</h1><small>Restaurant · ${S.date===fmt(new Date())?'Today':'Selected date'}</small></div><input type="date" id="dt" value="${S.date}"></div>
@@ -184,11 +189,11 @@ function countView(its,f){
     const ph=f==='open'?prevClose(i.id):null;
     if(f==='open'&&v==null&&ph!=null)canFill=true;
     return gh(its,n)+`<div class="row"><div class="nm"><b>${esc(i.name)}</b><small>Par ${esc(i.par)} ${esc(i.unit)}</small></div>
-    <div class="step"><button data-a="dec" data-id="${i.id}" data-f="${f}" aria-label="Decrease">−</button><input inputmode="decimal" data-id="${i.id}" data-f="${f}" value="${v==null?'':v}" placeholder="${ph==null?'0':ph}"><button data-a="inc" data-id="${i.id}" data-f="${f}" aria-label="Increase">+</button><span class="u">${esc(i.unit)}</span></div>${f==='close'?`<div class="step" style="margin-top:6px"><small style="color:var(--mu)">Received today</small><input inputmode="decimal" style="width:64px" data-id="${i.id}" data-f="recv" value="${cnt(S.date,i.id).recv==null?'':cnt(S.date,i.id).recv}" placeholder="0"></div>`:''}</div>`;
+    <div class="step"><button data-a="dec" data-id="${i.id}" data-f="${f}" aria-label="Decrease">−</button><input inputmode="decimal" data-id="${i.id}" data-f="${f}" value="${v==null?'':v}" placeholder="${ph==null?'0':ph}"><button data-a="inc" data-id="${i.id}" data-f="${f}" aria-label="Increase">+</button><span class="u">${esc(i.unit)}</span></div></div>`;
   }).join('');
   return `<div class="hd"><h2>${f==='open'?'Opening stock':'Closing stock'}</h2><span>Counted ${done}/${its.length}</span></div>
   <div class="bar"><i style="width:${done/its.length*100}%"></i></div>
-  ${canFill?'<button class="btn ghost" data-a="fill">Use yesterday’s closing counts</button>':''}<button class="btn ghost" data-a="deliv">📷 Scan delivery invoice</button>${rows}${lowSection()}`;
+  ${canFill?'<button class="btn ghost" data-a="fill">Use yesterday’s closing counts</button>':''}${f==='open'?'<button class="btn ghost" data-a="deliv">🧾 Today’s invoices</button>':''}${rows}${lowSection()}`;
 }
 
 function orderView(its){
@@ -436,7 +441,7 @@ function costView(){
   S.items.forEach(i=>{
     const c=cnt(D,i.id),o=haveQty(i.id,D);
     if(c.close==null||o==null){if(!i.off&&S.price[i.id]!=null)nc++;return}
-    const u=r2(o+(c.recv||0)-c.close);if(u===0)return;
+    const u=r2(o-c.close);if(u===0)return;
     const p=unitCost(i.id);
     if(p==null){unp.push(i.name);return}
     rows.push({i,u,p,v:u*p});
@@ -451,7 +456,7 @@ function costView(){
   <div class="sum"><b style="font-size:26px">${money(tot)}</b> food &amp; drink cost${sales>0?' · <b>'+pc(tot)+'</b> of sales':''}<br><small style="color:var(--mu)">Kitchen ${money(boh)} (${pc(boh)}) · Bar/FOH ${money(foh)} (${pc(foh)}) · Packaging ${money(sum(pk))} · Incl. packaging ${pc(tot+sum(pk))}</small></div>
   <div class="row"><div class="nm"><b>Sales today (ex GST)</b><small>Needed for food cost %</small></div><div class="step"><input inputmode="decimal" data-sales="1" value="${sales==null?'':sales}" placeholder="$0"></div></div>
   ${nc?`<div class="empty" style="padding:10px">${nc} priced items have no opening/closing count for this date, so they are not included.</div>`:''}
-  ${neg.length?`<div class="empty" style="padding:10px">${neg.length} item(s) show negative usage – stock went up. Enter Received on the Close tab.</div>`:''}
+  ${neg.length?`<div class="empty" style="padding:10px">${neg.length} item(s) show negative usage – stock went up. Check the delivery invoice in the Opening list.</div>`:''}
   ${unp.length?`<div class="empty" style="padding:10px">No price for: ${esc(unp.slice(0,8).join(', '))}${unp.length>8?'…':''}. Add in Prices.</div>`:''}
   <div class="hd"><h2>Usage × price</h2><span>${rows.length} items</span></div>${list||'<div class="empty">Enter opening and closing counts to see usage cost.</div>'}`;
 }
@@ -470,7 +475,7 @@ async function scanFile(f){
       const it=S.items.find(i=>i.id===l.item_id),pr=num(l.price_per_unit),q=num(l.qty);
       return {text:String(l.text||''),note:String(l.note||''),item:it?it.id:'',price:pr==null?'':pr,qty:q==null?'':q,apply:!!(it&&(q>0||(S.mgr&&pr>0)))};
     });
-    S.scan={res,supplier:out&&out.supplier||'',date:out&&out.date||S.date};
+    S.scan={res,blob,supplier:out&&out.supplier||'',date:out&&out.date||S.date};
     if(!res.length)S.scan={err:'No product lines were found. Try a clearer, flatter photo.'};
   }catch(e){
     const c=e&&e.code;
@@ -478,9 +483,40 @@ async function scanFile(f){
   }
   render(true);
 }
-function scanView(){
+async function saveInvoice(sc){
+  if(!db||!sc||!sc.res)return;
+  try{
+    const ok=r=>!!(r.apply&&r.item&&(num(r.qty)>0||(S.mgr&&num(r.price)>0)));
+    const lines=sc.res.map(r=>({text:String(r.text).slice(0,120),item:r.item||null,qty:num(r.qty)||null,done:ok(r)}));
+    const ref=await db.collection('invoices').add({date:S.date,supplier:sc.supplier||'',invDate:sc.date||'',lines,at:Date.now()});
+    let pic=null;
+    try{const as=await window.claude.use('assets');if(as&&sc.blob){const up=await as.upload(sc.blob);pic={assetId:up.id,url:up.url}}}catch(e){}
+    if(pic)await db.collection('invoicepics').doc(ref.id).set(pic);
+    if(pic)await db.collection('invoices').doc(ref.id).update({pic:true});
+  }catch(e){fail(e)}
+}
+function invList(f,title){
+  const L0=f?S.inv.filter(f):S.inv;
+  if(!L0.length)return '';
+  const L=[...L0].sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.at||0)-(a.at||0));
+  let last='';
+  return `<div class="hd" style="margin-top:18px"><h2>${esc(title||'Saved delivery invoices')}</h2><span>${L.length}</span></div>`+L.map(v=>{
+    const open=S.invOpen===v.id,hd=v.date!==last?(last=v.date,'<h3 class="gh">'+esc(v.date)+'</h3>'):'';
+    let h=hd+`<div class="row" data-a="invopen" data-id="${v.id}" style="cursor:pointer"><div class="nm"><b>${esc(v.supplier||'Invoice')}</b><small>${(v.lines||[]).length} lines${v.pic?' · photo':''}</small></div><span style="font-size:18px;color:var(--mu);padding:0 6px">${open?'▾':'▸'}</span></div>`;
+    if(open){
+      const pp=S.invp[v.id]||{};
+      const ok=(v.lines||[]).filter(l=>l.done&&S.items.find(i=>i.id===l.item)),skip=(v.lines||[]).length-ok.length;
+      const grp={};ok.forEach(l=>{const it=S.items.find(i=>i.id===l.item),k=it.section+' · '+catLbl(it);(grp[k]=grp[k]||[]).push({l,it})});
+      h+='<div style="margin:0 0 10px 10px;padding-left:10px;border-left:3px solid var(--ln)">'+(ok.length?Object.keys(grp).sort().map(k=>`<h3 class="gh">${esc(k)}</h3>`+grp[k].map(x=>`<div class="row"><div class="nm"><b>${esc(x.it.name)}</b><small>${esc(x.l.text)}</small></div><div class="need z">${x.l.qty?esc(x.l.qty)+' '+esc(x.it.unit):'—'}</div></div>`).join('')).join(''):'<div class="empty">No confirmed items on this invoice.</div>')+(skip>0?`<small style="display:block;color:var(--mu);margin:6px 0">${skip} line${skip===1?'':'s'} not added to stock</small>`:'');
+      if(pp.url)h+=`<img src="${esc(pp.url)}" alt="Invoice photo" style="width:100%;border-radius:12px;margin-top:8px">`;
+      h+='</div>';
+    }
+    return h;
+  }).join('');
+}
+function scanView(deliv){
   const sc=S.scan;
-  let h=`<div class="add"><h3>Scan invoice</h3><small style="color:var(--mu)">Photograph a delivery invoice. Claude reads the quantities${S.mgr?' and prices':''} and matches them to your items. Nothing changes until you confirm. Quantities are added to “Received today” on the Close tab — scan after the opening count so it is not counted twice.</small><label class="btn" style="display:block;text-align:center;margin-top:10px">Take / choose photo<input type="file" id="invf" accept="image/*" capture="environment" hidden></label></div>`;
+  let h=(deliv?`<div class="hd"><h2>Today’s invoices</h2><span>${S.date}</span></div>`:'')+`<div class="add"><h3>Scan new invoice</h3><small style="color:var(--mu)">Photograph a delivery invoice. Claude reads the quantities${S.mgr?' and prices':''} and matches them to your items. Nothing changes until you confirm. Quantities are added to the Opening stock of the delivery day (Opening = yesterday’s closing + delivery).</small><label class="btn" style="display:block;text-align:center;margin-top:10px">Take / choose photo<input type="file" id="invf" accept="image/*" capture="environment" hidden></label></div>`;
   if(sc&&sc.busy)h+='<div class="empty">Reading invoice… this can take up to a minute.</div>';
   else if(sc&&sc.err)h+='<div class="empty">'+esc(sc.err)+'</div>';
   else if(sc&&sc.res){
@@ -490,9 +526,10 @@ function scanView(){
       const old=r.item&&S.mgr?(S.price[r.item]!=null?S.price[r.item]:unitCost(r.item)):null,pn=S.mgr?num(r.price):null,iu=(S.items.find(i=>i.id===r.item)||{}).unit||'';
       const ch=old>0&&pn>0?Math.round((pn/old-1)*100):null;
       return `<div class="row ${ch!=null&&Math.abs(ch)>=25?'low':''}"><div class="nm"><b>${esc(r.text)}</b><small>${num(r.qty)>0?'Received '+esc(r.qty)+' '+esc(iu):''}${old!=null?' · Now '+money(old)+' → ':''}${pn>0?money(pn):''}${ch!=null?' ('+(ch>0?'+':'')+ch+'%)':''}${r.note?' · '+esc(r.note):''}</small><select class="cs" data-sm="${k}"><option value="">— not matched —</option>${opts.replace('value="'+r.item+'"','value="'+r.item+'" selected')}</select></div><div class="step"><input type="checkbox" data-sa="${k}" ${r.apply?'checked':''} style="width:22px;height:22px"><input inputmode="decimal" data-sq="${k}" value="${r.qty}" placeholder="Qty" style="width:64px">${S.mgr?`<input inputmode="decimal" data-sp="${k}" value="${r.price}" placeholder="$/unit" style="width:64px">`:''}</div></div>`;
-    }).join('')+`<button class="btn" data-a="scanapply" ${n?'':'disabled'}>Confirm ${n} line${n===1?'':'s'}</button>`;
+    }).join('')+`<button class="btn" data-a="scanapply" ${n?'':'disabled'}>Confirm ${n} line${n===1?'':'s'}</button><button class="btn ghost" data-a="scansave">Save invoice only (no stock change)</button>`;
   }
-  if(S.plog.length)h+=`<div class="hd"><h2>Recent price updates</h2></div>`+S.plog.slice(0,8).map(l=>`<div class="row"><div class="nm"><b>${esc(l.supplier||'Invoice')}</b><small>${esc(l.date)} · ${(l.lines||[]).length} prices updated</small></div></div>`).join('');
+  if(deliv){const td=invList(v=>v.date===S.date,'Saved today');h+=td||'<div class="empty">No invoices saved for this date yet.</div>';h+=invList(v=>v.date!==S.date,'Earlier invoices')}else h+=invList();
+  if(!deliv&&S.mgr&&S.plog.length)h+=`<div class="hd"><h2>Recent price updates</h2></div>`+S.plog.slice(0,8).map(l=>`<div class="row"><div class="nm"><b>${esc(l.supplier||'Invoice')}</b><small>${esc(l.date)} · ${(l.lines||[]).length} prices updated</small></div></div>`).join('');
   return h;
 }
 function teamView(){
@@ -557,17 +594,20 @@ document.addEventListener('click',async e=>{
   else if(a==='ct'){S.q='';S.ct=b.dataset.v}
   else if(a==='scanapply'){
     if(!db||!S.scan||!S.scan.res)return;
+    const sc0=S.scan;saveInvoice(sc0);
     const p={...S.price},log=[];let nr=0;
     S.scan.res.forEach(r=>{
       if(!r.apply||!r.item)return;
       const q=num(r.qty),v=num(r.price);
-      if(q>0){setVal(r.item,'recv',r2((cnt(S.date,r.item).recv||0)+q));nr++;const li=S.items.find(i=>i.id===r.item);if(li&&li.low){li.low=false;db.collection('items').doc(li.id).update({low:false}).catch(fail)}}
+      if(q>0){setRecv(r.item,r2((cnt(S.date,r.item).recv||0)+q));nr++;const li=S.items.find(i=>i.id===r.item);if(li&&li.low){li.low=false;db.collection('items').doc(li.id).update({low:false}).catch(fail)}}
       if(S.mgr&&v>0){log.push({item:r.item,old:S.price[r.item]!=null?S.price[r.item]:null,new:v});p[r.item]=v}
     });
     if(log.length){S.price=p;db.collection('prices').doc('all').set({p}).catch(fail);db.collection('pricelog').add({date:S.scan.date||S.date,supplier:S.scan.supplier||'',lines:log,at:Date.now()}).catch(fail)}
-    toast((nr?nr+' items added to received':'')+(nr&&log.length?' · ':'')+(log.length?log.length+' prices updated':'')||'Nothing to update');
+    toast((nr?nr+' items added to opening stock':'')+(nr&&log.length?' · ':'')+(log.length?log.length+' prices updated':'')||'Nothing to update');
     S.scan=null;
   }
+  else if(a==='scansave'){if(S.scan&&S.scan.res){saveInvoice(S.scan);toast('Invoice saved');S.scan=null}}
+  else if(a==='invopen'){S.invOpen=S.invOpen===id?null:id}
   else if(a==='deliv'){S.q='';S.tab='deliv'}
   else if(a==='addteam'){
     const n=$('#tn').value.trim(),c=$('#tc').value.trim();if(!n||!c){toast('Enter a name and an email or phone');return}
@@ -653,6 +693,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.cnt){db.collection('items').doc(t.dataset.cnt).update({off:!t.checked}).catch(fail)}
   else if(t.dataset.sales!==undefined){const v=t.value.trim()===''?null:num(t.value);db.collection('fin').doc(S.date).set({date:S.date,sales:v}).catch(fail)}
   else if(t.dataset.pr){const v=t.value.trim()===''?null:num(t.value);const p={...S.price};if(v==null)delete p[t.dataset.pr];else p[t.dataset.pr]=v;S.price=p;db.collection('prices').doc('all').set({p}).catch(fail)}
+  else if(t.dataset.f==='recv'){const v=t.value.trim()===''?0:num(t.value);if(v!=null)setRecv(t.dataset.id,v)}
   else if(t.dataset.f){const v=t.value.trim()===''?null:num(t.value);setVal(t.dataset.id,t.dataset.f,v)}
   else if(t.dataset.pb){const v=t.value.trim()===''?0:num(t.value);if(v!=null)setBatch(t.dataset.pb,v)}
   else if(t.dataset.pd){const id=t.dataset.pd;S.prep[id]={...S.prep[id],done:t.checked};db.collection('prep').doc(id).update({done:t.checked}).catch(fail);render(true)}
@@ -676,7 +717,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!(document.
 function autoOpen(){
   if(!db||!S.ready||!S.cl||S.auto===S.date||S.date>fmt(new Date()))return;
   S.auto=S.date;
-  S.items.forEach(i=>{if(i.off||cnt(S.date,i.id).open!=null)return;const p=prevClose(i.id);if(p!=null)setVal(i.id,'open',p)});
+  S.items.forEach(i=>{if(i.off||cnt(S.date,i.id).open!=null)return;const p=prevClose(i.id),rv=cnt(S.date,i.id).recv||0;if(p!=null||rv>0)setVal(i.id,'open',r2((p||0)+rv))});
 }
 function subC(){
   if(!db)return;
@@ -701,6 +742,8 @@ async function init(){
   db.collection('cats').onSnapshot(s=>{S.cats=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
   db.collection('recipes').onSnapshot(s=>{S.recipes=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
   subC();
+  db.collection('invoicepics').onSnapshot(q=>{S.invp={};q.docs.forEach(d=>{S.invp[d.id]=d.data()});render()},()=>{});
+  db.collection('invoices').where('date','>=',addDays(fmt(new Date()),-90)).onSnapshot(q=>{S.inv=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
   try{const u=await window.claude.use('user');S.owner=!!u&&!!(await u.isOwner());S.mgr=!!u&&!!(S.owner||(await u.canEdit()))}catch(e){}
   if(S.mgr){
     db.collection('prices').doc('all').onSnapshot(d=>{const x=d&&d.data&&d.data();S.price=(x&&x.p)||{};render()},()=>{});
