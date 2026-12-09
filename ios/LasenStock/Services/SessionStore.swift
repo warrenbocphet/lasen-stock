@@ -227,6 +227,15 @@ final class SessionStore {
         pendingPasswordCode = nil
     }
 
+    /// The first-scan notice that invoices go to an outside AI (Apple 5.1.2(i)).
+    var hasAcceptedAINotice: Bool { member?.aiNoticeAcceptedAt != nil }
+
+    func acceptAINotice() {
+        guard let rid = restaurantId, let uid else { return }
+        Backend.db.collection("restaurants").document(rid).collection("members").document(uid)
+            .updateData(["aiNoticeAcceptedAt": FieldValue.serverTimestamp()])
+    }
+
     func emailForCode(_ code: String) async -> String? {
         try? await Auth.auth().verifyPasswordResetCode(code)
     }

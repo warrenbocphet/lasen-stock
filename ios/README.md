@@ -12,10 +12,10 @@ SwiftUI app, iOS 26+. Build spec: `../LASEN-Stock-Control-handoff/SPEC.md`.
 One-time tools: `brew install xcodegen openjdk@21` and `npm install -g firebase-tools`.
 
 ```sh
-# 1. Start the Firebase emulator (keep it running)
-cd firebase
+# 1. Build the Cloud Functions once, then start the Firebase emulator (keep it running)
+cd firebase/functions && npm install && npm run build && cd ..
 export PATH=/opt/homebrew/opt/openjdk@21/bin:$PATH
-firebase emulators:start --only auth,firestore,storage
+firebase emulators:start --only auth,firestore,storage,functions
 
 # 2. In another terminal: seed the demo restaurant (first time, or after restarting the emulator)
 cd firebase/scripts && npm install && npm run seed
@@ -36,7 +36,13 @@ cd ios/LasenCore && swift test                 # business rules only (fast, no s
 cd ios && xcodebuild test -project LasenStock.xcodeproj -scheme LasenStock \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'   # business rules + app tests
 cd firebase/scripts && npm run test:rules      # security rules (emulator must be running)
+cd firebase/functions && npm test              # server: invoice post-processing, prompt, push recipients
 ```
+
+Invoice reading in the emulator: without an `ANTHROPIC_API_KEY` the `readInvoice` function uses a
+clearly-labelled fake reading (model "fake (emulator)"), so the whole flow can be tested for free.
+To try real reading locally, put `ANTHROPIC_API_KEY=...` in `firebase/functions/.secret.local` (never commit it).
+`firebase/scripts/invoice-smoke.mjs` queues a test invoice and prints what the function wrote.
 Integration tests (the app against the emulator) and UI tests come at the end of the build.
 
 ## Notes

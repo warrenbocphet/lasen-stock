@@ -2,6 +2,12 @@ import SwiftUI
 import LasenCore
 
 /// Chooses between Sign in, loading and the main app.
+/// Files opened into the app before the main screen exists are parked here.
+@MainActor
+enum IncomingFiles {
+    static var pdf: Data?
+}
+
 struct RootView: View {
     @Environment(SessionStore.self) private var session
 

@@ -31,6 +31,7 @@ struct Member: Codable, Identifiable, Hashable {
     var role: Role
     var status: MemberStatus
     var notificationPrefs: [String: Bool]?
+    var aiNoticeAcceptedAt: Date?
 
     var initial: String { String(name.prefix(1)).uppercased() }
 }
@@ -225,4 +226,67 @@ struct PrepIssueDoc: Codable, Identifiable, Hashable {
     var raisedAt: Date?
     var resolvedBy: String?
     var resolvedAt: Date?
+}
+
+/// invoices/{id}. Prices and totals are never here: they're in owner-only invoicePrices.
+struct InvoiceDoc: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+    var status: InvoiceStatus
+    var deliveryTradingDate: LocalDate
+    var pagePaths: [String]?
+    var pageCount: Int?
+    var isPDF: Bool?
+    var scannedBy: String?
+    var scannedAt: Date?
+    var supplierId: String?
+    var supplierName: String?
+    var invoiceNumber: String?
+    var invoiceDate: String?
+    var lineCount: Int?
+    var duplicateOf: String?
+    var duplicateDismissed: Bool?
+    var failureReason: String?
+    var confirmedBy: String?
+    var confirmedAt: Date?
+    var pricesApplied: Bool?
+    var undoneBy: String?
+    var undoneAt: Date?
+
+    var title: String { supplierName ?? (status == .reading || status == .queued ? "New invoice" : "Invoice") }
+}
+
+/// invoiceLines/{invoiceId}_{nnn}
+struct InvoiceLineDoc: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+    var invoiceId: String
+    var index: Int
+    var rawText: String
+    var rawNorm: String?
+    var lineType: InvoiceLineType
+    var matchedItemId: String?
+    var resolution: LineResolution
+    var qtyOnInvoice: Qty?
+    var packName: String?
+    var qtyInItemUnit: Qty?
+    var checkNote: String?
+    var page: Int?
+
+    var review: ReviewLine {
+        ReviewLine(index: index, type: lineType, itemId: matchedItemId, resolution: resolution, qty: qtyInItemUnit)
+    }
+}
+
+/// invoicePrices/{invoiceId}_{nnn} (kind "line") or {invoiceId}_total (kind "total"). Owner only.
+struct InvoicePriceDoc: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+    var kind: String
+    var invoiceId: String
+    var index: Int?
+    var itemId: String?
+    var unitPrice: Qty?
+    var currentPrice: Qty?
+    var changePct: Double?
+    var flagged: Bool?
+    var note: String?
+    var total: Qty?
 }

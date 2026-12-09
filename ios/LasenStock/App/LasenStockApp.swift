@@ -19,7 +19,20 @@ struct LasenStockApp: App {
                 .environment(session)
                 .tint(Theme.app)
                 .onAppear { session.start() }
-                .onOpenURL { session.handle(url: $0) }
+                .onOpenURL { url in
+                    if url.isFileURL, url.pathExtension.lowercased() == "pdf" {
+                        let access = url.startAccessingSecurityScopedResource()
+                        IncomingFiles.pdf = try? Data(contentsOf: url)
+                        if access { url.stopAccessingSecurityScopedResource() }
+                        NotificationCenter.default.post(name: .incomingPDF, object: nil)
+                    } else {
+                        session.handle(url: url)
+                    }
+                }
         }
     }
+}
+
+extension Notification.Name {
+    static let incomingPDF = Notification.Name("au.lasen.stock.incomingPDF")
 }

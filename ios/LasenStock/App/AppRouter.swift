@@ -11,6 +11,8 @@ enum AppTab: String, Hashable {
 @Observable
 final class AppRouter {
     var showSettings = false
+    /// A PDF shared into the app ("Open in Stock Control"); opens Today's invoices.
+    var incomingPDF: Data?
 
     /// The selected tab, kept between launches (reopening returns to the same place, spec §7).
     var tab: AppTab {

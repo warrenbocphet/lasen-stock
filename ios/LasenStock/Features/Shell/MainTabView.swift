@@ -5,10 +5,13 @@ import LasenCore
 /// Tabs are decided once per session and never change while the app is open.
 struct MainTabView: View {
     @Environment(SessionStore.self) private var session
+    @Environment(RestaurantStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
     @State private var router: AppRouter
     @State private var orders: OrderModel
     @State private var prep: PrepModel
+    @State private var invoices = InvoicesModel()
+    @State private var showIncoming = false
 
     init(uid: String, store: RestaurantStore, calendar: TradingDayCalendar) {
         _router = State(initialValue: AppRouter(uid: uid))
@@ -31,11 +34,29 @@ struct MainTabView: View {
         .sheet(isPresented: $router.showSettings) {
             SettingsView()
         }
+        .sheet(isPresented: $showIncoming) {
+            InvoicesView(deliveryDate: orders.today, incomingPDF: router.incomingPDF)
+                .onDisappear { router.incomingPDF = nil }
+        }
         .environment(router)
         .environment(orders)
         .environment(prep)
-        .onAppear { orders.refresh(); prep.refresh() }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { orders.refresh(); prep.refresh() } }
+        .environment(invoices)
+        .onAppear {
+            orders.refresh()
+            prep.refresh()
+            invoices.start(restaurant: store.ref, from: orders.today.adding(days: -14))
+            InvoiceUploader.shared.resumeAll()
+            takeIncomingPDF()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                orders.refresh()
+                prep.refresh()
+                InvoiceUploader.shared.resumeAll()
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .incomingPDF)) { _ in takeIncomingPDF() }
         .onChange(of: session.restaurant?.tradingCalendar) { _, cal in
             if let cal { orders.calendar = cal; orders.refresh(); prep.calendar = cal; prep.refresh() }
         }
@@ -48,7 +69,11 @@ struct MainTabView: View {
                                             timeZone: orders.calendar.timeZone)
             await OrderReminders.schedule(plans, enabled: session.member?.notificationPrefs?["orderCutoff"] ?? true)
         }
-        .onDisappear { orders.stop(); prep.stop() }
+        .onDisappear {
+            orders.stop()
+            prep.stop()
+            invoices.stop()
+        }
         #if DEBUG
         .onAppear {
             // Test hook for simulator screenshots: LASEN_TEST_TAB=kitchen etc.
@@ -56,5 +81,12 @@ struct MainTabView: View {
             if let s = ProcessInfo.processInfo.environment["LASEN_TEST_SECTION"].flatMap(StockSection.init(rawValue:)) { router.section = s }
         }
         #endif
+    }
+
+    private func takeIncomingPDF() {
+        guard let pdf = IncomingFiles.pdf else { return }
+        IncomingFiles.pdf = nil
+        router.incomingPDF = pdf
+        showIncoming = true
     }
 }

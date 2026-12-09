@@ -21,6 +21,7 @@ struct CountHomeView: View {
     @State private var showDayPicker = false
     @State private var editing: ItemEditorTarget?
     @State private var lowOpen = true
+    @State private var showInvoices = false
 
     private var calendar: TradingDayCalendar { session.restaurant?.tradingCalendar ?? TradingDayCalendar() }
     private var today: LocalDate { calendar.tradingDate(at: now) }
@@ -97,11 +98,13 @@ struct CountHomeView: View {
             }
         }
         .sheet(item: $editing) { ItemEditorView(target: $0) }
+        .sheet(isPresented: $showInvoices) { InvoicesView(deliveryDate: date) }
         .task(id: date) { loadBook() }
         #if DEBUG
         .onAppear {
             let env = ProcessInfo.processInfo.environment
             if let k = env["LASEN_TEST_COUNT_KIND"].flatMap(CountKind.init(rawValue:)) { kind = k }
+            if env["LASEN_TEST_INVOICES"] != nil { showInvoices = true }
             if let id = env["LASEN_TEST_KEYPAD"] {
                 Task { try? await Task.sleep(for: .seconds(2)); keypadItemId = id }
             }
@@ -132,6 +135,9 @@ struct CountHomeView: View {
                     .accessibilityLabel("Day: \(date.short). Change day")
                 }
                 if date != today { notTodayBanner }
+                if kind == .opening {
+                    InvoicesCard(date: date) { showInvoices = true }
+                }
                 if kind == .opening && date == today && prep.waiting(in: section) > 0 {
                     Button { router.tab = .prep } label: {
                         HStack {

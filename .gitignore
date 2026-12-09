@@ -12,3 +12,5 @@ firebase/*-debug.log
 firebase/.firebase/
 # Real Firebase config, never commit
 GoogleService-Info.plist
+firebase/functions/lib/
+firebase/functions/.secret.local

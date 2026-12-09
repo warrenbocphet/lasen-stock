@@ -45,6 +45,13 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: Take photos of delivery invoices and items.
         LSApplicationQueriesSchemes: [whatsapp]
+        # "Open in Stock Control" for PDF invoices shared from Mail.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: PDF invoice
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.adobe.pdf]
+        LSSupportsOpeningDocumentsInPlace: false
         # Dev-only link scheme for "Set your password" (lasenstock://set-password?oobCode=…).
         # Real invite emails will use a universal link once hosting is set up.
         CFBundleURLTypes:

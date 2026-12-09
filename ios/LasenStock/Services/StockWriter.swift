@@ -384,6 +384,93 @@ final class StockWriter {
         update("the issue", collection("prepIssues").document(id), ["resolvedBy": uid, "resolvedAt": Date()])
     }
 
+    // MARK: Invoices
+
+    /// Creates the invoice as "Waiting to send"; the uploader marks it "queued" once pages are up.
+    func createInvoice(id: String, deliveryDate: LocalDate, pageCount: Int, isPDF: Bool) {
+        create("the invoice", collection("invoices").document(id),
+               ["status": InvoiceStatus.uploading.rawValue, "deliveryTradingDate": deliveryDate.iso,
+                "pageCount": pageCount, "isPDF": isPDF, "scannedBy": uid, "scannedAt": Date()])
+    }
+
+    func updateLine(_ line: InvoiceLineDoc, itemId: String?, qty: Qty?, resolution: LineResolution) {
+        guard let id = line.id else { return }
+        update("the invoice line", collection("invoiceLines").document(id),
+               ["matchedItemId": itemId ?? NSNull(), "qtyInItemUnit": qty?.doubleValue ?? NSNull(),
+                "resolution": resolution.rawValue])
+    }
+
+    func dismissDuplicate(_ inv: InvoiceDoc) {
+        guard let id = inv.id else { return }
+        update("the invoice", collection("invoices").document(id), ["duplicateDismissed": true])
+    }
+
+    func saveInvoiceOnly(_ inv: InvoiceDoc) {
+        guard let id = inv.id else { return }
+        update("the invoice", collection("invoices").document(id),
+               ["status": InvoiceStatus.savedOnly.rawValue, "confirmedBy": uid, "confirmedAt": Date()])
+    }
+
+    /// Confirm (spec §8 step 7): adds each line's quantity to that day's opening stock, clears
+    /// Mark low for delivered items, remembers matches for this supplier, and — Owner only —
+    /// updates prices with a record of the old ones.
+    func confirmInvoice(_ inv: InvoiceDoc, lines: [InvoiceLineDoc], prices: [InvoicePriceDoc], items: [Item], applyPrices: Bool) {
+        guard let invId = inv.id else { return }
+        let now = Date()
+        var updates: [(DocumentReference, [String: Any])] = []
+        let delivering = lines.filter { $0.review.delivers }
+        for l in delivering {
+            guard let itemId = l.matchedItemId, let qty = l.qtyInItemUnit else { continue }
+            updates.append((collection("deliveries").document("\(invId)_\(String(format: "%03d", l.index))"),
+                            ["itemId": itemId, "tradingDate": inv.deliveryTradingDate.iso, "qty": qty.doubleValue,
+                             "supplierName": inv.supplierName ?? NSNull(), "invoiceId": invId,
+                             "confirmedAt": now, "confirmedBy": uid, "undoneAt": NSNull()]))
+            if items.first(where: { $0.id == itemId })?.isLow == true {
+                updates.append((collection("items").document(itemId), ["lowAt": NSNull(), "lowBy": NSNull()]))
+            }
+            if let sid = inv.supplierId, let matchId = InvoiceText.matchId(supplierId: sid, rawText: l.rawText) {
+                updates.append((collection("invoiceMatches").document(matchId),
+                                ["supplierId": sid, "rawNorm": InvoiceText.normalise(l.rawText), "rawText": l.rawText,
+                                 "itemId": itemId, "packName": l.packName ?? NSNull()]))
+            }
+        }
+        if applyPrices {
+            for l in delivering {
+                guard let itemId = l.matchedItemId,
+                      let p = prices.first(where: { $0.kind == "line" && $0.index == l.index }), let newPrice = p.unitPrice,
+                      newPrice != p.currentPrice else { continue }
+                updates.append((collection("prices").document(itemId),
+                                ["pricePerUnit": newPrice.doubleValue, "source": "invoice"]))
+                updates.append((collection("priceChanges").document("\(invId)_\(String(format: "%03d", l.index))"),
+                                ["itemId": itemId, "invoiceId": invId, "supplierName": inv.supplierName ?? NSNull(),
+                                 "oldPrice": p.currentPrice?.doubleValue ?? NSNull(), "newPrice": newPrice.doubleValue,
+                                 "changedBy": uid, "changedAt": now]))
+            }
+        }
+        updates.append((collection("invoices").document(invId),
+                        ["status": InvoiceStatus.confirmed.rawValue, "confirmedBy": uid, "confirmedAt": now,
+                         "pricesApplied": applyPrices]))
+        batch("the invoice", updates)
+    }
+
+    /// Owner undo (spec §8 step 8): takes the quantities back out and puts back the old prices.
+    func undoInvoice(_ inv: InvoiceDoc, lines: [InvoiceLineDoc], priceChanges: [(itemId: String, oldPrice: Qty?)]) {
+        guard let invId = inv.id else { return }
+        let now = Date()
+        var updates: [(DocumentReference, [String: Any])] = []
+        for l in lines where l.review.delivers {
+            updates.append((collection("deliveries").document("\(invId)_\(String(format: "%03d", l.index))"),
+                            ["undoneAt": now, "undoneBy": uid]))
+        }
+        for c in priceChanges {
+            updates.append((collection("prices").document(c.itemId),
+                            ["pricePerUnit": c.oldPrice?.doubleValue ?? NSNull(), "source": "undo"]))
+        }
+        updates.append((collection("invoices").document(invId),
+                        ["status": InvoiceStatus.undone.rawValue, "undoneBy": uid, "undoneAt": now]))
+        batch("undoing the invoice", updates)
+    }
+
     // MARK: Orders
 
     /// "Sent 3:36 pm · Linh" on a supplier card.
