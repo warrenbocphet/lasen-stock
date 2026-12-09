@@ -14,7 +14,7 @@ enum Backend {
         #if USE_EMULATOR
         let options = FirebaseOptions(googleAppID: "1:123456789012:ios:0123456789abcdef", gcmSenderID: "123456789012")
         options.projectID = "demo-lasen"
-        options.apiKey = "AIzaSyEmulatorOnlyNotARealKey000000000"
+        options.apiKey = "AIzaSyEmulatorOnlyNotARealKey0000000000"
         options.storageBucket = "demo-lasen.appspot.com"
         options.bundleID = Bundle.main.bundleIdentifier ?? "au.lasen.stock"
         FirebaseApp.configure(options: options)
