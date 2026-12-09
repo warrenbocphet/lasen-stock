@@ -34,13 +34,17 @@ struct Restaurant: Codable, Identifiable {
 struct Member: Codable, Identifiable, Hashable {
     @DocumentID var id: String?
     var name: String
-    var email: String
+    var email: String?
     var role: Role
     var status: MemberStatus
     var notificationPrefs: [String: Bool]?
     var aiNoticeAcceptedAt: Date?
+    var pinSet: Bool?
+    var deletedAt: Date?
 
     var initial: String { String(name.prefix(1)).uppercased() }
+    var summary: MemberSummary { MemberSummary(id: id ?? "", name: name, role: role, status: status) }
+    func wants(_ notification: String, default value: Bool = true) -> Bool { notificationPrefs?[notification] ?? value }
 }
 
 struct Category: Codable, Identifiable, Hashable {

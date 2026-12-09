@@ -57,8 +57,15 @@ final class SessionStore {
         self.sync = sync
     }
 
+    /// This phone is a shared kitchen device (PIN unlock).
+    private(set) var sharedDevice: SharedDevice? = SharedDevice.current
+    /// The person who unlocked the shared device.
+    private(set) var unlockedAt: Date?
+
     func start() {
         guard authHandle == nil else { return }
+        // A shared device always starts locked.
+        if sharedDevice != nil { try? Auth.auth().signOut() }
         authHandle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             let uid = user?.uid
             Task { @MainActor in self?.userChanged(uid) }
@@ -140,7 +147,7 @@ final class SessionStore {
         case .active:
             member = m
             if !permissionsFixed {
-                permissions = Permissions(role: m.role)
+                permissions = Permissions(role: m.role, isSharedDevice: sharedDevice != nil)
                 permissionsFixed = true
             }
             becomeReadyIfLoaded()
@@ -209,6 +216,80 @@ final class SessionStore {
     func signOut() {
         try? Auth.auth().signOut()
         sync.resetForSignOut()
+        unlockedAt = nil
+    }
+
+    // MARK: - Shared device
+
+    /// Unlock with a PIN: the server checks the device and the PIN, and returns a sign-in for that person.
+    func unlock(pin: String) async -> String? {
+        guard let d = sharedDevice else { return "Shared mode is off." }
+        do {
+            let res = try await Backend.call("unlockWithPin", ["restaurantId": d.restaurantId, "deviceId": d.deviceId,
+                                                               "deviceSecret": d.deviceSecret, "pin": pin])
+            guard let token = res["token"] as? String else { return "PIN not found. Try again." }
+            try await Auth.auth().signIn(withCustomToken: token)
+            unlockedAt = Date()
+            return nil
+        } catch {
+            let ns = error as NSError
+            if ns.code == AuthCodes.networkError || ns.domain == NSURLErrorDomain { return "No internet. Unlocking needs a connection." }
+            return (ns.userInfo["NSLocalizedDescription"] as? String) ?? "PIN not found. Try again."
+        }
+    }
+
+    /// Owner turns this phone into a shared device; it locks straight away.
+    func enableSharedDevice() async throws {
+        let res = try await Backend.call("enableSharedDevice", ["name": SharedDevice.defaultName])
+        guard let rid = res["restaurantId"] as? String, let id = res["deviceId"] as? String, let secret = res["deviceSecret"] as? String else { return }
+        let d = SharedDevice(restaurantId: rid, deviceId: id, deviceSecret: secret, name: SharedDevice.defaultName)
+        SharedDevice.save(d)
+        sharedDevice = d
+        signOut()
+    }
+
+    /// From the PIN screen: an Owner signs in with email and password to turn shared mode off.
+    func disableSharedDevice(email: String, password: String) async -> String? {
+        do {
+            try await Auth.auth().signIn(withEmail: email.trimmingCharacters(in: .whitespaces), password: password)
+        } catch {
+            return Self.notice(for: error).text
+        }
+        do {
+            _ = try await Backend.call("disableSharedDevice", ["deviceId": sharedDevice?.deviceId ?? ""])
+        } catch {
+            try? Auth.auth().signOut()
+            return "Only an Owner can turn shared mode off."
+        }
+        SharedDevice.clear()
+        sharedDevice = nil
+        permissionsFixed = false
+        // Stay signed in as the Owner on their now-personal device: reload with full permissions.
+        let current = uid
+        stopListening()
+        uid = nil
+        userChanged(current)
+        return nil
+    }
+
+    // MARK: - Account
+
+    /// Notification switches in Settings (the rules let people change only their own).
+    func setNotification(_ key: String, _ on: Bool) {
+        guard let rid = restaurantId, let uid else { return }
+        Backend.db.collection("restaurants").document(rid).collection("members").document(uid)
+            .setData(["notificationPrefs": [key: on]], merge: true)
+    }
+
+    /// Apple 5.1.1(v). Asks for the password again, then the server deletes the sign-in.
+    func deleteAccount(password: String) async throws -> Date {
+        guard let user = Auth.auth().currentUser, let email = user.email else { throw NSError(domain: "lasen", code: 1) }
+        try await user.reauthenticate(with: EmailAuthProvider.credential(withEmail: email, password: password))
+        _ = try await Backend.call("deleteMyAccount")
+        let when = Date()
+        signOut()
+        notice = Notice(text: "Account deleted on \(TradingDayCalendar().tradingDate(at: when).short) at \(TimeOfDayText.time(when)).", tone: .good)
+        return when
     }
 
     /// Change password from Settings. Asks for the current one again (Firebase needs a recent sign-in).

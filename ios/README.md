@@ -25,6 +25,7 @@ cd ios && xcodegen && open LasenStock.xcodeproj
 ```
 Run on an iPhone simulator. Debug builds talk to the emulator at 127.0.0.1.
 
+Demo PINs for shared-device mode: Mai 2468, Linh 2580, Minh 1357.
 Demo sign-ins (password `lasen-demo-2026`): `mai@demo.lasen.au` (Owner), `linh@demo.lasen.au`, `minh@…`, `thao@…` (Staff). `hung@…` is removed (shows "can't open the app"). Emulator UI: http://127.0.0.1:4000.
 
 ## Tests
@@ -42,7 +43,8 @@ cd firebase/functions && npm test              # server: invoice post-processing
 Invoice reading in the emulator: without an `ANTHROPIC_API_KEY` the `readInvoice` function uses a
 clearly-labelled fake reading (model "fake (emulator)"), so the whole flow can be tested for free.
 To try real reading locally, put `ANTHROPIC_API_KEY=...` in `firebase/functions/.secret.local` (never commit it).
-`firebase/scripts/invoice-smoke.mjs` queues a test invoice and prints what the function wrote.
+`firebase/scripts/invoice-smoke.mjs` queues a test invoice and prints what the function wrote;
+`firebase/scripts/accounts-smoke.mjs` checks the account guardrails and PIN unlock against the emulator.
 Integration tests (the app against the emulator) and UI tests come at the end of the build.
 
 ## Notes

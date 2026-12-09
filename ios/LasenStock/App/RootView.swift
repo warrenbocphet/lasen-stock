@@ -18,7 +18,7 @@ struct RootView: View {
             case .starting, .loading:
                 LoadingView()
             case .signedOut:
-                SignInView()
+                if session.sharedDevice != nil { PinLockView() } else { SignInView() }
             case .failed(let message):
                 LoadFailedView(message: message)
             case .ready:

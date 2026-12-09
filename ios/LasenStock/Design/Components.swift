@@ -395,6 +395,9 @@ struct MainScreenHeader<Accessory: View>: View {
             if session.restaurant?.demo == true {
                 DemoMarker().frame(maxWidth: .infinity)
             }
+            if session.sharedDevice != nil {
+                SharedDeviceBar().padding(.horizontal, -Theme.margin)
+            }
             HStack {
                 SyncStatusView()
                 Spacer()

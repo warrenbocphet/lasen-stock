@@ -5,6 +5,7 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { scryptSync, randomBytes } from 'node:crypto';
 import {
   RESTAURANT_ID, restaurant, people, DEMO_PASSWORD, suppliers, categories, items, recipes,
 } from './demo-data.mjs';
@@ -105,6 +106,15 @@ async function main() {
   prepTask(`${today}_custom_defrost`, { customText: 'Defrost beef brisket', title: 'Defrost beef brisket', sortOrder: 9,
     status: 'done', doneBy: uids.linh, doneAt: new Date() });
   await history.commit();
+
+  // Demo PINs for shared-device mode (same salted scrypt format as the server).
+  const hash = (pin) => { const salt = randomBytes(16).toString('hex'); return `${salt}:${scryptSync(pin, salt, 32).toString('hex')}`; };
+  const demoPins = { mai: '2468', linh: '2580', minh: '1357' };
+  await db.doc(`serverSecrets/${RESTAURANT_ID}`).set({
+    pins: Object.fromEntries(Object.entries(demoPins).map(([k, pin]) => [uids[k], hash(pin)])),
+  }, { merge: true });
+  for (const k of Object.keys(demoPins)) await r.collection('members').doc(uids[k]).set({ pinSet: true }, { merge: true });
+  console.log('Demo PINs: Mai 2468, Linh 2580, Minh 1357');
 
   console.log(`Seeded restaurant "${RESTAURANT_ID}": ${items.length} items, ${categories.length} categories, ` +
     `${suppliers.length} suppliers, ${recipes.length} recipes, ${people.length} people.`);

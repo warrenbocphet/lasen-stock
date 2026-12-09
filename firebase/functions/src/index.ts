@@ -170,3 +170,6 @@ export const notifyPrepIssue = onDocumentCreated("restaurants/{rid}/prepIssues/{
 
 export { squareConnectUrl, squareOAuthCallback, squareLocations, squareSetLocation, squareDisconnect,
   squareSyncNow, squareDailySync, missingCloseReminder } from "./square/functions";
+
+export { inviteStaff, setRole, removeAccess, restoreAccess, deleteMyAccount, setMyPin,
+  enableSharedDevice, disableSharedDevice, unlockWithPin } from "./accounts/functions";

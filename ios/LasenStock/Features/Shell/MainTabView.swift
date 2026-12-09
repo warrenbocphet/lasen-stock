@@ -79,6 +79,7 @@ struct MainTabView: View {
             // Test hook for simulator screenshots: LASEN_TEST_TAB=kitchen etc.
             if let t = ProcessInfo.processInfo.environment["LASEN_TEST_TAB"].flatMap(AppTab.init(rawValue:)) { router.tab = t }
             if let s = ProcessInfo.processInfo.environment["LASEN_TEST_SECTION"].flatMap(StockSection.init(rawValue:)) { router.section = s }
+            if ProcessInfo.processInfo.environment["LASEN_TEST_SETTINGS"] != nil { router.showSettings = true }
         }
         #endif
     }
