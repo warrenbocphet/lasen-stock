@@ -14,3 +14,4 @@ firebase/.firebase/
 GoogleService-Info.plist
 firebase/functions/lib/
 firebase/functions/.secret.local
+firebase/functions/.env.local

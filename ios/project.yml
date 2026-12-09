@@ -76,6 +76,8 @@ targets:
         product: FirebaseFirestore
       - package: Firebase
         product: FirebaseStorage
+      - package: Firebase
+        product: FirebaseFunctions
 
   LasenStockTests:
     type: bundle.unit-test

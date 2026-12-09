@@ -44,6 +44,10 @@ struct SettingsView: View {
                     }
                 }
 
+                if session.permissions.canEditRestaurantSettings {
+                    SquareSettingsSection()
+                }
+
                 Section("Account") {
                     NavigationLink("Change password") { ChangePasswordView() }
                     Link(destination: AppInfo.privacyPolicyURL) {
@@ -144,5 +148,75 @@ struct ChangePasswordView: View {
             }
             busy = false
         }
+    }
+}
+
+/// Square connection (Owner only, SPEC §10.10). OAuth runs through the server; tokens never reach the phone.
+struct SquareSettingsSection: View {
+    @Environment(SessionStore.self) private var session
+    @Environment(\.openURL) private var openURL
+    @State private var busy = false
+    @State private var message: String?
+    @State private var locations: [(id: String, name: String, area: String)] = []
+    @State private var confirmDisconnect = false
+
+    var body: some View {
+        let r = session.restaurant
+        Section {
+            if r?.squareConnected == true {
+                LabeledContent("Status", value: r?.squareLastSyncAt.map { "Connected · last sync \(WhoWhen.when($0, now: .now))" } ?? "Connected")
+                Menu {
+                    ForEach(locations, id: \.id) { l in
+                        Button("\(l.name) · \(l.area)") { Task { await setLocation(l) } }
+                    }
+                } label: {
+                    LabeledContent("Location", value: r?.squareLocationName ?? "Choose…")
+                }
+                .task { await loadLocations() }
+                Button("Sync now") { Task { await run { _ = try await Backend.call("squareSyncNow"); return "Synced." } } }
+                    .disabled(busy || r?.squareLocationId == nil)
+                Button("Disconnect", role: .destructive) { confirmDisconnect = true }
+            } else {
+                Text("Square not connected").foregroundStyle(Theme.muted)
+                Button("Connect Square") {
+                    Task {
+                        await run {
+                            let res = try await Backend.call("squareConnectUrl")
+                            if let s = res["url"] as? String, let url = URL(string: s) { openURL(url) }
+                            return nil
+                        }
+                    }
+                }
+                .disabled(busy)
+            }
+            if let message { Text(message).font(.footnote).foregroundStyle(Theme.muted) }
+        } header: {
+            Text("Square")
+        } footer: {
+            Text("Sales come in ex GST for food cost % and Expected vs actual. Only LA'SEN's location is used.")
+        }
+        .confirmationDialog("Disconnect Square?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
+            Button("Disconnect", role: .destructive) { Task { await run { _ = try await Backend.call("squareDisconnect"); return "Disconnected." } } }
+        } message: {
+            Text("Sales stop coming in. Past sales stay.")
+        }
+    }
+
+    private func run(_ work: () async throws -> String?) async {
+        busy = true
+        defer { busy = false }
+        do { message = try await work() } catch { message = (error as NSError).localizedDescription }
+    }
+
+    private func loadLocations() async {
+        guard let res = try? await Backend.call("squareLocations"), let list = res["locations"] as? [[String: Any]] else { return }
+        locations = list.compactMap { l in
+            guard let id = l["id"] as? String, let name = l["name"] as? String else { return nil }
+            return (id, name, l["address"] as? String ?? "")
+        }
+    }
+
+    private func setLocation(_ l: (id: String, name: String, area: String)) async {
+        await run { _ = try await Backend.call("squareSetLocation", ["locationId": l.id, "locationName": l.name]); return "Location set." }
     }
 }

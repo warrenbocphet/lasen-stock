@@ -471,6 +471,55 @@ final class StockWriter {
         batch("undoing the invoice", updates)
     }
 
+    // MARK: Owner: prices, sales, menu links
+
+    /// Price per item unit, AUD ex GST. Nil removes it (the recipe cost is used if there is one).
+    func setPrice(itemId: String, _ price: Qty?) {
+        let ref = collection("prices").document(itemId)
+        if let price {
+            update("the price", ref, ["pricePerUnit": price.doubleValue, "source": "manual"])
+        } else {
+            sync.write("the price") { done in ref.delete(completion: done) }
+        }
+    }
+
+    /// "Sales today (ex GST)" when Square is not connected.
+    func setManualSales(date: LocalDate, _ amount: Qty?) {
+        let ref = collection("sales").document(date.iso)
+        if let amount {
+            update("the sales", ref, ["tradingDate": date.iso, "netSalesExGst": amount.doubleValue, "source": "manual"])
+        } else {
+            sync.write("the sales") { done in ref.delete(completion: done) }
+        }
+    }
+
+    func linkMenuItem(_ menuId: String, recipeId: String?) {
+        update("the menu link", collection("squareMenu").document(menuId), ["linkedRecipeId": recipeId ?? NSNull()])
+    }
+
+    /// Owner applies the price changes of an invoice that staff confirmed.
+    func applyInvoicePrices(_ inv: InvoiceDoc, lines: [InvoiceLineDoc], prices: [InvoicePriceDoc]) {
+        guard let invId = inv.id else { return }
+        let now = Date()
+        var updates: [(DocumentReference, [String: Any])] = []
+        for l in lines where l.review.delivers {
+            guard let itemId = l.matchedItemId,
+                  let p = prices.first(where: { $0.kind == "line" && $0.index == l.index }), let newPrice = p.unitPrice,
+                  newPrice != p.currentPrice else { continue }
+            updates.append((collection("prices").document(itemId), ["pricePerUnit": newPrice.doubleValue, "source": "invoice"]))
+            updates.append((collection("priceChanges").document("\(invId)_\(String(format: "%03d", l.index))"),
+                            ["itemId": itemId, "invoiceId": invId, "supplierName": inv.supplierName ?? NSNull(),
+                             "oldPrice": p.currentPrice?.doubleValue ?? NSNull(), "newPrice": newPrice.doubleValue,
+                             "changedBy": uid, "changedAt": now]))
+        }
+        updates.append((collection("invoices").document(invId), ["pricesApplied": true]))
+        batch("the prices", updates)
+    }
+
+    func updateRestaurant(_ fields: [String: Any]) {
+        update("the setting", restaurant, fields)
+    }
+
     // MARK: Orders
 
     /// "Sent 3:36 pm · Linh" on a supplier card.

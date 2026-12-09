@@ -38,6 +38,7 @@ final class OrderModel {
             todayBook?.stop()
             let b = CountBook(restaurant: store.ref, date: t)
             b.start()
+            b.startSessions()
             todayBook = b
         }
     }

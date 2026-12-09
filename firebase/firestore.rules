@@ -36,7 +36,7 @@ service cloud.firestore {
       // Owner settings on the restaurant doc. is_demo and the id never change from the app.
       allow update: if isOwner(rid)
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['name', 'tradingDayStartMinutes', 'priceAlertPct', 'updatedAt', 'updatedBy']);
+             .hasOnly(['name', 'tradingDayStartMinutes', 'priceAlertPct', 'foodCostTargetPct', 'sharedDeviceIds', 'updatedAt', 'updatedBy']);
 
       // Who can sign in. Created, role-changed and removed by the server (Cloud Functions).
       match /members/{uid} {

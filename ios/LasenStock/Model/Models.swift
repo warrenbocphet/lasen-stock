@@ -13,8 +13,15 @@ struct Restaurant: Codable, Identifiable {
     var timeZone: String?
     var tradingDayStartMinutes: Int?
     var priceAlertPct: Double?
+    var squareConnectedAt: Date?
+    var squareLocationId: String?
+    var squareLocationName: String?
+    var squareLastSyncAt: Date?
+    /// Days above this food cost % show red (Owner setting; default 31).
+    var foodCostTargetPct: Double?
 
     var demo: Bool { isDemo ?? false }
+    var squareConnected: Bool { squareConnectedAt != nil }
 
     var tradingCalendar: TradingDayCalendar {
         TradingDayCalendar(
@@ -289,4 +296,52 @@ struct InvoicePriceDoc: Codable, Identifiable, Hashable {
     var flagged: Bool?
     var note: String?
     var total: Qty?
+}
+
+/// prices/{itemId} (Owner only): AUD ex GST per item unit.
+struct PriceDoc: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+    var pricePerUnit: Qty?
+    var source: String?
+}
+
+/// sales/{date} (Owner only): from Square, or typed in.
+struct SaleDoc: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+    var tradingDate: LocalDate?
+    var netSalesExGst: Qty
+    var source: String?
+}
+
+/// squareMenu/{catalogId} (Owner only): a menu item or modifier, linked to a dish recipe.
+struct SquareMenuDoc: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+    var name: String
+    var isModifier: Bool?
+    var linkedRecipeId: String?
+    var lastSoldDate: String?
+}
+
+/// squareSales/{date}_{catalogId} (Owner only): quantity sold that trading day.
+struct SquareSaleDoc: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+    var tradingDate: LocalDate
+    var menuItemId: String
+    var name: String?
+    var qty: Qty
+}
+
+/// priceChanges/{id} (Owner only): old → new price, from an invoice.
+struct PriceChangeDoc: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+    var itemId: String
+    var invoiceId: String?
+    var supplierName: String?
+    var oldPrice: Qty?
+    var newPrice: Qty
+    var changedAt: Date?
+
+    var record: PriceChangeRecord {
+        PriceChangeRecord(itemId: itemId, oldPrice: oldPrice, newPrice: newPrice, supplierName: supplierName, at: changedAt ?? .distantPast)
+    }
 }

@@ -11,6 +11,8 @@ final class CountBook {
     let date: LocalDate
     private(set) var day: DayCounts
     private(set) var isLoaded = false
+    /// "Finish BOH closing" records for the day.
+    private(set) var finished: [CountKind: Set<StockSection>] = [:]
 
     @ObservationIgnored private var entries: [CountEntry] = []
     @ObservationIgnored private var deliveries: [Delivery] = []
@@ -43,6 +45,19 @@ final class CountBook {
                     return d.delivery
                 }
                 Task { @MainActor in self?.receive(deliveries: values) }
+            })
+    }
+
+    func startSessions() {
+        listeners.append(restaurant.collection("countSessions").whereField("tradingDate", isEqualTo: date.iso)
+            .addSnapshotListener { [weak self] snap, _ in
+                var f: [CountKind: Set<StockSection>] = [:]
+                for d in snap?.documents ?? [] {
+                    guard let k = (d.data()["kind"] as? String).flatMap(CountKind.init(rawValue:)),
+                          let s = (d.data()["section"] as? String).flatMap(StockSection.init(rawValue:)) else { continue }
+                    f[k, default: []].insert(s)
+                }
+                Task { @MainActor in self?.finished = f }
             })
     }
 

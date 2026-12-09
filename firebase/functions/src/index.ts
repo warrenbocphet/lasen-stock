@@ -167,3 +167,6 @@ export const notifyPrepIssue = onDocumentCreated("restaurants/{rid}/prepIssues/{
     data: { issueId: event.params.issueId, tab: "prep" },
   });
 });
+
+export { squareConnectUrl, squareOAuthCallback, squareLocations, squareSetLocation, squareDisconnect,
+  squareSyncNow, squareDailySync, missingCloseReminder } from "./square/functions";

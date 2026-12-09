@@ -3,6 +3,7 @@ import FirebaseCore
 import FirebaseAuth
 import FirebaseFirestore
 import FirebaseStorage
+import FirebaseFunctions
 
 /// Connects the app to Firebase.
 /// Debug builds (USE_EMULATOR) talk to the local emulator started with
@@ -27,6 +28,7 @@ enum Backend {
         settings.cacheSettings = PersistentCacheSettings(sizeBytes: NSNumber(value: FirestoreCacheSizeUnlimited))
         Firestore.firestore().settings = settings
         Storage.storage().useEmulator(withHost: host, port: 9199)
+        functions.useEmulator(withHost: host, port: 5001)
         #else
         FirebaseApp.configure()
         let settings = FirestoreSettings()
@@ -37,6 +39,15 @@ enum Backend {
     }
 
     static var db: Firestore { Firestore.firestore() }
+
+    /// Cloud Functions live in Sydney (australia-southeast1), next to the database.
+    static var functions: Functions { Functions.functions(region: "australia-southeast1") }
+
+    /// Calls a server function (Square connection and sync). Owner-only functions check the role on the server.
+    static func call(_ name: String, _ data: [String: Any] = [:]) async throws -> [String: Any] {
+        let result = try await functions.httpsCallable(name).call(data)
+        return result.data as? [String: Any] ?? [:]
+    }
 }
 
 enum AppInfo {

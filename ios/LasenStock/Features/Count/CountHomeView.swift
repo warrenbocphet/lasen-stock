@@ -9,6 +9,8 @@ struct CountHomeView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.scenePhase) private var scenePhase
     @Environment(PrepModel.self) private var prep
+    @Environment(OrderModel.self) private var orders
+    @Environment(InvoicesModel.self) private var invoices
 
     @SceneStorage("count.kind") private var kind: CountKind = .closing
     @State private var pickedDate: LocalDate?
@@ -134,6 +136,7 @@ struct CountHomeView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Day: \(date.short). Change day")
                 }
+                if session.permissions.canSeeOwnerDayStatus { dayStatus }
                 if date != today { notTodayBanner }
                 if kind == .opening {
                     InvoicesCard(date: date) { showInvoices = true }
@@ -170,6 +173,39 @@ struct CountHomeView: View {
         .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+    }
+
+    /// "Today: Opening ✓ · Closing ✗ · Invoices 2 · Prep 5/7 · Issues 1" (Owner only). Each part opens its screen.
+    private var dayStatus: some View {
+        let sections = Set(store.items.filter(\.isCounted).map(\.section))
+        let finished = orders.todayBook?.finished ?? [:]
+        let tasks = prep.todayBook?.tasks ?? []
+        let parts = DayStatus.parts(
+            openingDone: DayStatus.done(finished: finished[.opening] ?? [], sectionsWithItems: sections),
+            closingDone: DayStatus.done(finished: finished[.closing] ?? [], sectionsWithItems: sections),
+            invoices: invoices.on(today).count,
+            prepDone: tasks.filter { $0.state != .todo }.count, prepTotal: tasks.count,
+            issues: store.openIssues.count)
+        return HStack(spacing: 6) {
+            Text("Today:").fontWeight(.semibold).foregroundStyle(Theme.ink)
+            ForEach(parts, id: \.text) { part in
+                Button {
+                    switch part.target {
+                    case .opening: pickedDate = nil; kind = .opening
+                    case .closing: pickedDate = nil; kind = .closing
+                    case .invoices: showInvoices = true
+                    case .prep, .issues: router.tab = .prep
+                    }
+                } label: {
+                    Text(part.text)
+                        .foregroundStyle(part.good == true ? Theme.ok : (part.good == false ? Theme.bad : Theme.muted))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .font(.footnote)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
     }
 
     private var notTodayBanner: some View {
@@ -375,7 +411,7 @@ struct CountRow: View {
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
                         .monospacedDigit()
-                        .lineLimit(1)
+                        .lineLimit(2)
                 }
                 Spacer(minLength: 4)
                 QuantityStepper(value: shown, expected: day.expected(id, kind), unit: item.unit,
