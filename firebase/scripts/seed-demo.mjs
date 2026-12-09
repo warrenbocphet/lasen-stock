@@ -76,6 +76,29 @@ async function main() {
   }
   await batch.commit();
 
+  // Sample stock history so Opening shows pre-filled values: yesterday's closing and a delivery today.
+  const tradingDate = (offsetDays) => {
+    const now = new Date(Date.now() - 4 * 3600 * 1000 + offsetDays * 86400 * 1000); // 4 am cut-off
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(now);
+  };
+  const yesterday = tradingDate(-1), today = tradingDate(0);
+  const linh = uids.linh;
+  const history = db.batch();
+  const closings = { i_crispypork: 1.5, i_beefbones: 6, i_chilli: 0.5, i_onion: 3, i_ginger: 0.4, i_chillipaste: 2,
+    i_hoisin: 1, i_fishsauce: 2, i_chips: 4, i_pepsi: 6, i_pepsimax: 3, i_lemonade: 5, i_milk: 1, i_coffee: 1 };
+  for (const [itemId, value] of Object.entries(closings)) {
+    const item = items.find(i => i.id === itemId);
+    history.set(r.collection('counts').doc(`${yesterday}_closing_${itemId}`), {
+      itemId, section: item.section, tradingDate: yesterday, kind: 'closing', value, state: 'confirmed',
+      countedBy: linh, countedAt: new Date(Date.now() - 20 * 3600 * 1000), checkConfirmed: false, lastChange: null,
+    });
+  }
+  history.set(r.collection('deliveries').doc('demo_delivery_onion'), {
+    itemId: 'i_onion', tradingDate: today, qty: 10, supplierName: 'Fresh Veg Co', invoiceId: null,
+    confirmedAt: new Date(Date.now() - 3600 * 1000), undoneAt: null,
+  });
+  await history.commit();
+
   console.log(`Seeded restaurant "${RESTAURANT_ID}": ${items.length} items, ${categories.length} categories, ` +
     `${suppliers.length} suppliers, ${recipes.length} recipes, ${people.length} people.`);
   console.log(`Sign in as mai@demo.lasen.au (Owner) or linh@demo.lasen.au (Staff), password ${DEMO_PASSWORD}`);

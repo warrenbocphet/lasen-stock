@@ -92,8 +92,12 @@ struct Item: Codable, Identifiable, Hashable {
     var isNew: Bool?
     var sortOrder: Int
     var deletedAt: Date?
+    /// Marked low (not-counted items): on the Order list until cleared or delivered.
+    var lowAt: Date?
+    var lowBy: String?
 
     var isCounted: Bool { countStock ?? true }
+    var isLow: Bool { lowAt != nil }
     var parQty: Qty { par ?? .zero }
     var otherNames: [String] { alsoCalled ?? [] }
     var packSizes: [Pack] { packs ?? [] }
@@ -136,4 +140,42 @@ struct Recipe: Codable, Identifiable, Hashable {
 /// Sort by the owner's order, then name (the old app's `ordCmp`).
 func ownerOrder<T>(_ a: T, _ b: T, order: (T) -> Int, name: (T) -> String) -> Bool {
     OwnerOrder.inIncreasingOrder((order(a), name(a)), (order(b), name(b)))
+}
+
+/// counts/{date}_{kind}_{itemId}
+struct CountDoc: Codable {
+    @DocumentID var id: String?
+    var itemId: String
+    var tradingDate: LocalDate
+    var kind: CountKind
+    var section: StockSection?
+    var value: Qty?
+    var state: CountState?
+    var countedBy: String?
+    var countedAt: Date?
+    var checkConfirmed: Bool?
+    var lastChange: CountChange?
+
+    var entry: CountEntry {
+        CountEntry(itemId: itemId, date: tradingDate, kind: kind, value: value, state: state ?? .confirmed,
+                   countedBy: countedBy, countedAt: countedAt, checkConfirmed: checkConfirmed ?? false,
+                   lastChange: lastChange)
+    }
+}
+
+/// deliveries/{id}: written when an invoice is confirmed (milestone 6).
+struct DeliveryDoc: Codable {
+    @DocumentID var id: String?
+    var itemId: String
+    var tradingDate: LocalDate
+    var qty: Qty
+    var supplierName: String?
+    var invoiceId: String?
+    var confirmedAt: Date?
+    var undoneAt: Date?
+
+    var delivery: Delivery {
+        Delivery(itemId: itemId, date: tradingDate, qty: qty, supplierName: supplierName,
+                 confirmedAt: confirmedAt ?? .distantPast)
+    }
 }

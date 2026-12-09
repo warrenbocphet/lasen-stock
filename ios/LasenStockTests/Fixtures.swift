@@ -29,7 +29,17 @@ enum Fixture {
     /// Decodes a Firestore-shaped dictionary the same way the app's listeners do.
     static func decode<T: Decodable>(_ type: T.Type, _ data: [String: Any], id: String = "doc1") throws -> T {
         let ref = Firestore.firestore().collection("test").document(id)
-        return try Firestore.Decoder().decode(T.self, from: data, in: ref)
+        return try Firestore.Decoder().decode(T.self, from: stored(data), in: ref)
+    }
+
+    /// What Firestore hands back after saving: Dates become Timestamps (also inside maps and arrays).
+    static func stored(_ value: Any) -> Any {
+        switch value {
+        case let d as Date: return Timestamp(date: d)
+        case let m as [String: Any]: return m.mapValues { stored($0) }
+        case let a as [Any]: return a.map { stored($0) }
+        default: return value
+        }
     }
 
     /// A UserDefaults that starts empty for each test.

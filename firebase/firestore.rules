@@ -71,7 +71,7 @@ service cloud.firestore {
       match /{coll}/{id} {
         allow read, write: if isActive(rid) && coll in [
           'categories', 'suppliers', 'items', 'recipes',
-          'counts', 'countHistory', 'countSessions', 'lowMarks',
+          'counts', 'countHistory', 'countSessions', 'deliveries',
           'prepTasks', 'prepIssues',
           'invoices', 'invoiceLines', 'invoiceMatches'
         ];

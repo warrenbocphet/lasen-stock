@@ -40,6 +40,35 @@ enum Payload {
     static func category(name: String) -> [String: Any] {
         ["name": name.collapsingSpaces()]
     }
+
+    static func change(_ c: CountChange?) -> Any {
+        guard let c else { return NSNull() }
+        return ["from": c.from?.doubleValue ?? NSNull(), "to": c.to?.doubleValue ?? NSNull(), "by": c.by, "at": c.at]
+    }
+
+    /// A count entry. `countedAt` is the phone's time, so "2 min ago" shows straight away, even offline.
+    static func count(itemId: String, section: StockSection, date: LocalDate, kind: CountKind, value: Qty?,
+                      state: CountState, by: String, at: Date, change: CountChange?) -> [String: Any] {
+        [
+            "itemId": itemId,
+            "section": section.rawValue,
+            "tradingDate": date.iso,
+            "kind": kind.rawValue,
+            "value": value?.doubleValue ?? NSNull(),
+            "state": state.rawValue,
+            "countedBy": by,
+            "countedAt": at,
+            "checkConfirmed": false,
+            "lastChange": Payload.change(change),
+        ]
+    }
+
+    static func countHistory(countId: String, itemId: String, date: LocalDate, kind: CountKind,
+                             old: Qty?, new: Qty?, by: String, at: Date) -> [String: Any] {
+        ["countId": countId, "itemId": itemId, "tradingDate": date.iso, "kind": kind.rawValue,
+         "oldValue": old?.doubleValue ?? NSNull(), "newValue": new?.doubleValue ?? NSNull(),
+         "changedBy": by, "changedAt": at]
+    }
 }
 
 /// Every change to shared stock data goes through here.
@@ -172,6 +201,78 @@ final class StockWriter {
         let current = Dictionary(ordered.compactMap { c in c.id.map { ($0, c.sortOrder) } }, uniquingKeysWith: { a, _ in a })
         let changes = Reorder.sortOrderChanges(orderedIds: ordered.compactMap(\.id), current: current)
         batch("the new order", changes.map { (collection("categories").document($0.key), ["sortOrder": $0.value]) })
+    }
+
+    // MARK: Counts
+
+    private func countRef(_ date: LocalDate, _ kind: CountKind, _ itemId: String) -> DocumentReference {
+        collection("counts").document(CountEntry.documentId(date: date, kind: kind, itemId: itemId))
+    }
+
+    /// Saves one count. Overwriting a different value keeps a history record, and if it was
+    /// someone else's number the row shows "Minh changed 2.5 → 2" (spec §6.5).
+    func setCount(_ item: Item, date: LocalDate, kind: CountKind, value: Qty?, state: CountState = .confirmed,
+                  existing: CountEntry?) {
+        guard let itemId = item.id else { return }
+        let now = Date()
+        let ref = countRef(date, kind, itemId)
+        let change = existing?.change(writing: value, by: uid, at: now)
+        let data = Payload.count(itemId: itemId, section: item.section, date: date, kind: kind, value: value,
+                                 state: state, by: uid, at: now, change: change)
+        var updates: [(DocumentReference, [String: Any])] = [(ref, data)]
+        if let existing, existing.value != nil, existing.value != value {
+            updates.append((collection("countHistory").document(),
+                            Payload.countHistory(countId: ref.documentID, itemId: itemId, date: date, kind: kind,
+                                                 old: existing.value, new: value, by: uid, at: now)))
+        }
+        batch("\(item.name) \(kind.title.lowercased()) count", updates)
+    }
+
+    /// Removes a count (swipe → Clear). History keeps the old value.
+    func clearCount(_ item: Item, date: LocalDate, kind: CountKind, existing: CountEntry) {
+        guard let itemId = item.id else { return }
+        let ref = countRef(date, kind, itemId)
+        let history = Payload.countHistory(countId: ref.documentID, itemId: itemId, date: date, kind: kind,
+                                           old: existing.value, new: nil, by: uid, at: Date())
+        sync.write("clearing \(item.name)") { done in
+            let b = Backend.db.batch()
+            b.deleteDocument(ref)
+            b.setData(history, forDocument: self.collection("countHistory").document())
+            b.commit(completion: done)
+        }
+    }
+
+    /// "It's right" under a count-check warning.
+    func confirmCheck(_ item: Item, date: LocalDate, kind: CountKind) {
+        guard let itemId = item.id else { return }
+        update("\(item.name)", countRef(date, kind, itemId), ["checkConfirmed": true])
+    }
+
+    /// Accept all pre-filled opening values in a section in one tap.
+    func acceptPrefills(_ values: [(Item, Qty)], date: LocalDate) {
+        let now = Date()
+        let updates = values.compactMap { item, qty -> (DocumentReference, [String: Any])? in
+            guard let id = item.id else { return nil }
+            return (countRef(date, .opening, id),
+                    Payload.count(itemId: id, section: item.section, date: date, kind: .opening, value: qty,
+                                  state: .confirmed, by: uid, at: now, change: nil))
+        }
+        batch("the opening counts", updates)
+    }
+
+    /// Records "Finish BOH closing".
+    func finishCount(date: LocalDate, section: StockSection, kind: CountKind) {
+        let id = "\(date.iso)_\(section.rawValue)_\(kind.rawValue)"
+        update("finishing the count", collection("countSessions").document(id),
+               ["tradingDate": date.iso, "section": section.rawValue, "kind": kind.rawValue,
+                "finishedBy": uid, "finishedAt": Date()])
+    }
+
+    /// Mark low / clear for not-counted items.
+    func setLow(_ item: Item, _ low: Bool) {
+        guard let id = item.id else { return }
+        update("\(item.name)", collection("items").document(id),
+               low ? ["lowAt": Date(), "lowBy": uid] : ["lowAt": NSNull(), "lowBy": NSNull()])
     }
 
     // MARK: Suppliers
