@@ -1,0 +1,80 @@
+# XcodeGen project definition. Regenerate the Xcode project with:  cd ios && xcodegen
+# The .xcodeproj is generated and not committed.
+name: LasenStock
+options:
+  bundleIdPrefix: au.lasen
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Set your Apple Developer Team ID here (or in Xcode › Signing) before running on a device.
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 12.0.0
+  LasenCore:
+    path: LasenCore
+
+targets:
+  LasenStock:
+    type: application
+    platform: iOS
+    sources:
+      - path: LasenStock
+    info:
+      path: LasenStock/Info.plist
+      properties:
+        CFBundleDisplayName: Stock Control
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: bg
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Take photos of delivery invoices and items.
+        # Dev-only link scheme for "Set your password" (lasenstock://set-password?oobCode=…).
+        # Real invite emails will use a universal link once hosting is set up.
+        CFBundleURLTypes:
+          - CFBundleURLName: au.lasen.stock
+            CFBundleURLSchemes: [lasenstock]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: au.lasen.stock
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        OTHER_LDFLAGS: [-ObjC]
+      configs:
+        Debug:
+          # Debug builds talk to the local Firebase emulator.
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG USE_EMULATOR
+    dependencies:
+      - package: LasenCore
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseFirestore
+      - package: Firebase
+        product: FirebaseStorage
+
+schemes:
+  LasenStock:
+    build:
+      targets:
+        LasenStock: all
+    run:
+      config: Debug
+    archive:
+      config: Release

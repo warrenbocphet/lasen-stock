@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Photos: item photos, invoice pages, prep issue photos.
+// Paths: restaurants/{rid}/items/{file}, restaurants/{rid}/invoices/{invoiceId}/{page}, restaurants/{rid}/issues/{file}
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isActive(rid) {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/restaurants/$(rid)/members/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/restaurants/$(rid)/members/$(request.auth.uid)).data.status == 'active';
+    }
+
+    match /restaurants/{rid}/{folder}/{rest=**} {
+      allow read: if isActive(rid) && folder in ['items', 'invoices', 'issues'];
+      // Images and PDFs only, at most 15 MB.
+      allow write: if isActive(rid) && folder in ['items', 'invoices', 'issues']
+        && request.resource.size < 15 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+    }
+  }
+}

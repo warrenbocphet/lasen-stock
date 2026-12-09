@@ -1,0 +1,81 @@
+rules_version = '2';
+
+// LASEN Stock Control — security rules.
+// All restaurant data lives under /restaurants/{rid}/...
+// A person can use a restaurant only while their member doc there has status "active".
+// Money (prices, price changes, invoice prices, sales, Square data) is in owner-only
+// collections, so a Staff session never receives it (spec §4).
+
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function memberPath(rid) {
+      return /databases/$(db)/documents/restaurants/$(rid)/members/$(request.auth.uid);
+    }
+
+    function isActive(rid) {
+      return signedIn() && exists(memberPath(rid)) && get(memberPath(rid)).data.status == 'active';
+    }
+
+    function isOwner(rid) {
+      return isActive(rid) && get(memberPath(rid)).data.role == 'owner';
+    }
+
+    // Which restaurant a signed-in person belongs to. Written only by the server.
+    match /userIndex/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /restaurants/{rid} {
+      allow read: if isActive(rid);
+      // Owner settings on the restaurant doc. is_demo and the id never change from the app.
+      allow update: if isOwner(rid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'tradingDayStartMinutes', 'priceAlertPct', 'updatedAt', 'updatedBy']);
+
+      // Who can sign in. Created, role-changed and removed by the server (Cloud Functions).
+      match /members/{uid} {
+        allow read: if isActive(rid)
+          // An invited person may read their own doc to accept the invite.
+          || (signedIn() && request.auth.uid == uid);
+        // A person may change their own notification settings and record the AI notice,
+        // and accept their own invite (invited → active). Nothing else.
+        allow update: if signedIn() && request.auth.uid == uid
+          && (
+            (resource.data.status == 'active'
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['notificationPrefs', 'aiNoticeAcceptedAt', 'lastSection']))
+            || (resource.data.status == 'invited'
+              && request.resource.data.status == 'active'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'activatedAt']))
+          );
+        allow create, delete: if false;
+      }
+
+      // Owner-only: never readable by Staff.
+      match /prices/{id} { allow read, write: if isOwner(rid); }
+      match /priceChanges/{id} { allow read, write: if isOwner(rid); }
+      match /invoicePrices/{id} { allow read, write: if isOwner(rid); }
+      match /sales/{id} { allow read, write: if isOwner(rid); }
+      match /squareMenu/{id} { allow read, write: if isOwner(rid); }
+      match /squareSales/{id} { allow read, write: if isOwner(rid); }
+
+      // Shared stock data: every active member reads and writes.
+      // (Items, Recipes and Suppliers editing can be locked to the Owner later here
+      //  together with Permissions.canEditItems in the app.)
+      match /{coll}/{id} {
+        allow read, write: if isActive(rid) && coll in [
+          'categories', 'suppliers', 'items', 'recipes',
+          'counts', 'countHistory', 'countSessions', 'lowMarks',
+          'prepTasks', 'prepIssues',
+          'invoices', 'invoiceLines', 'invoiceMatches'
+        ];
+      }
+    }
+  }
+}

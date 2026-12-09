@@ -1,0 +1,39 @@
+# LASEN Stock Control — iOS app
+
+SwiftUI app, iOS 26+. Build spec: `../LASEN-Stock-Control-handoff/SPEC.md`.
+
+## Layout
+- `project.yml` — XcodeGen project definition. The `.xcodeproj` is generated, not committed.
+- `LasenCore/` — Swift package with the pure business rules (trading day, permissions, quantities, stepper, display text). No Firebase, no UI. Unit-tested.
+- `LasenStock/` — the app: `App/` (entry, Firebase setup, navigation), `Design/` (colour tokens and shared components), `Model/`, `Services/` (session, sync status, live restaurant data), `Features/` (screens).
+- `../firebase/` — Firestore/Storage security rules, emulator config, demo seed data and rule tests.
+
+## Run it locally (no real Firebase project needed)
+One-time tools: `brew install xcodegen openjdk@21` and `npm install -g firebase-tools`.
+
+```sh
+# 1. Start the Firebase emulator (keep it running)
+cd firebase
+export PATH=/opt/homebrew/opt/openjdk@21/bin:$PATH
+firebase emulators:start --only auth,firestore,storage
+
+# 2. In another terminal: seed the demo restaurant (first time, or after restarting the emulator)
+cd firebase/scripts && npm install && npm run seed
+
+# 3. Generate the project and open it
+cd ios && xcodegen && open LasenStock.xcodeproj
+```
+Run on an iPhone simulator. Debug builds talk to the emulator at 127.0.0.1.
+
+Demo sign-ins (password `lasen-demo-2026`): `mai@demo.lasen.au` (Owner), `linh@demo.lasen.au`, `minh@…`, `thao@…` (Staff). `hung@…` is removed (shows "can't open the app"). Emulator UI: http://127.0.0.1:4000.
+
+## Tests
+```sh
+cd ios/LasenCore && swift test                 # business rules
+cd firebase/scripts && npm run test:rules      # security rules (emulator must be running)
+```
+
+## Notes
+- Quantities and money are `Qty` (Decimal) in the app. Firestore stores numbers as doubles, so values are rounded to 4 decimal places when read.
+- All data lives under `restaurants/{id}`. `userIndex/{uid}` says which restaurant a person belongs to. Prices and sales are in owner-only collections that Staff sessions can never read.
+- Release builds need the real `GoogleService-Info.plist` (not committed) and a Development Team in `project.yml`.

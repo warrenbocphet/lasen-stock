@@ -1,0 +1,26 @@
+import SwiftUI
+import Observation
+import LasenCore
+
+enum AppTab: String, Hashable {
+    case count, order, prep, kitchen, cost
+}
+
+/// App-wide navigation state for one signed-in person.
+@MainActor
+@Observable
+final class AppRouter {
+    var showSettings = false
+
+    /// Last FOH/BOH section, remembered per person (spec §10 "Section switch").
+    var section: StockSection {
+        didSet { UserDefaults.standard.set(section.rawValue, forKey: sectionKey) }
+    }
+
+    @ObservationIgnored private let sectionKey: String
+
+    init(uid: String) {
+        sectionKey = "section.\(uid)"
+        section = UserDefaults.standard.string(forKey: sectionKey).flatMap(StockSection.init(rawValue:)) ?? .boh
+    }
+}
