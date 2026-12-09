@@ -1,0 +1,199 @@
+import Foundation
+import Observation
+import FirebaseFirestore
+import LasenCore
+
+/// Firestore field dictionaries. Pure, so they are unit-tested without a database.
+enum Payload {
+    static func item(_ d: ItemDraft) -> [String: Any] {
+        let d = d.cleaned()
+        return [
+            "name": d.name,
+            "unit": d.unit,
+            "par": d.par.doubleValue,
+            "countStock": d.countStock,
+            "categoryId": d.categoryId ?? NSNull(),
+            "supplierId": d.supplierId ?? NSNull(),
+            "alsoCalled": d.alsoCalled,
+            "packs": d.packs.map { ["name": $0.name, "size": ($0.size ?? .zero).doubleValue] },
+        ]
+    }
+
+    static func newItem(_ d: ItemDraft, section: StockSection, sortOrder: Int, isNew: Bool) -> [String: Any] {
+        var p = item(d)
+        p["section"] = section.rawValue
+        p["sortOrder"] = sortOrder
+        p["isNew"] = isNew
+        return p
+    }
+
+    static func supplier(_ d: SupplierDraft) -> [String: Any] {
+        [
+            "name": d.name.collapsingSpaces(),
+            "contact": d.contact.trimmingCharacters(in: .whitespaces),
+            "orderChannel": d.channel.rawValue,
+            "cutoffMinutes": d.cutoff.minutes,
+            "cutoffDays": Array(Set(d.days)).sorted(),
+        ]
+    }
+
+    static func category(name: String) -> [String: Any] {
+        ["name": name.collapsingSpaces()]
+    }
+}
+
+/// Every change to shared stock data goes through here.
+/// Writes are applied to the phone's copy at once (the UI never waits) and tracked by
+/// `SyncMonitor` until the server confirms. Each write records who and when (spec §5).
+@MainActor
+@Observable
+final class StockWriter {
+    let restaurant: DocumentReference
+    let uid: String
+    let sync: SyncMonitor
+
+    init(restaurantId: String, uid: String, sync: SyncMonitor) {
+        self.restaurant = Backend.db.collection("restaurants").document(restaurantId)
+        self.uid = uid
+        self.sync = sync
+    }
+
+    func collection(_ name: String) -> CollectionReference { restaurant.collection(name) }
+
+    /// A new document id, made on the phone (works offline).
+    func newId(in collection: String) -> String { self.collection(collection).document().documentID }
+
+    private var updateAudit: [String: Any] {
+        ["updatedAt": FieldValue.serverTimestamp(), "updatedBy": uid]
+    }
+
+    private var createAudit: [String: Any] {
+        ["createdAt": FieldValue.serverTimestamp(), "createdBy": uid,
+         "updatedAt": FieldValue.serverTimestamp(), "updatedBy": uid]
+    }
+
+    // MARK: Low level
+
+    func create(_ what: String, _ ref: DocumentReference, _ data: [String: Any]) {
+        let data = data.merging(createAudit) { a, _ in a }
+        sync.write(what) { done in ref.setData(data, completion: done) }
+    }
+
+    func update(_ what: String, _ ref: DocumentReference, _ data: [String: Any]) {
+        let data = data.merging(updateAudit) { a, _ in a }
+        sync.write(what) { done in ref.setData(data, merge: true, completion: done) }
+    }
+
+    /// Several documents changed together (all or nothing).
+    func batch(_ what: String, _ updates: [(DocumentReference, [String: Any])]) {
+        guard !updates.isEmpty else { return }
+        let audit = updateAudit
+        sync.write(what) { done in
+            let b = Backend.db.batch()
+            for (ref, data) in updates {
+                b.setData(data.merging(audit) { a, _ in a }, forDocument: ref, merge: true)
+            }
+            b.commit(completion: done)
+        }
+    }
+
+    private var deleted: [String: Any] { ["deletedAt": FieldValue.serverTimestamp(), "deletedBy": uid] }
+
+    // MARK: Items
+
+    /// Creates an item and returns its id. `isNew` marks items added during a count for the Owner to review.
+    @discardableResult
+    func createItem(_ d: ItemDraft, section: StockSection, sortOrder: Int, isNew: Bool = false, id: String? = nil) -> String {
+        let id = id ?? newId(in: "items")
+        create("the new item", collection("items").document(id),
+               Payload.newItem(d, section: section, sortOrder: sortOrder, isNew: isNew))
+        return id
+    }
+
+    /// Saves edits. Moving to another category puts the item at the end of that category.
+    func updateItem(_ item: Item, _ d: ItemDraft, newSortOrder: Int?, clearNew: Bool) {
+        guard let id = item.id else { return }
+        var p = Payload.item(d)
+        if let newSortOrder { p["sortOrder"] = newSortOrder }
+        if clearNew { p["isNew"] = false }
+        update("\(d.cleaned().name)", collection("items").document(id), p)
+    }
+
+    func setCountStock(_ item: Item, _ on: Bool) {
+        guard let id = item.id else { return }
+        update("\(item.name)", collection("items").document(id), ["countStock": on])
+    }
+
+    func setPhoto(itemId: String, path: String?) {
+        update("the photo", collection("items").document(itemId), ["photoPath": path ?? NSNull()])
+    }
+
+    /// Soft delete: past counts still refer to it.
+    func deleteItem(_ item: Item) {
+        guard let id = item.id else { return }
+        update("deleting \(item.name)", collection("items").document(id), deleted)
+    }
+
+    func reorderItems(_ ordered: [Item]) {
+        let current = Dictionary(ordered.compactMap { i in i.id.map { ($0, i.sortOrder) } }, uniquingKeysWith: { a, _ in a })
+        let changes = Reorder.sortOrderChanges(orderedIds: ordered.compactMap(\.id), current: current)
+        batch("the new order", changes.map { (collection("items").document($0.key), ["sortOrder": $0.value]) })
+    }
+
+    // MARK: Categories
+
+    func addCategory(name: String, section: StockSection, sortOrder: Int) {
+        var p = Payload.category(name: name)
+        p["section"] = section.rawValue
+        p["sortOrder"] = sortOrder
+        p["isPackaging"] = false
+        create("the new category", collection("categories").document(), p)
+    }
+
+    func renameCategory(_ c: Category, to name: String) {
+        guard let id = c.id else { return }
+        update("the category name", collection("categories").document(id), Payload.category(name: name))
+    }
+
+    /// Deletes a category. Its items move to `target` (after the items already there).
+    func deleteCategory(_ c: Category, moving items: [Item], to target: Category?, targetOrders: [Int]) {
+        guard let id = c.id else { return }
+        var updates: [(DocumentReference, [String: Any])] = [(collection("categories").document(id), deleted)]
+        if let targetId = target?.id {
+            let orders = Reorder.appended(items.compactMap(\.id), after: targetOrders)
+            for (itemId, order) in orders {
+                updates.append((collection("items").document(itemId), ["categoryId": targetId, "sortOrder": order]))
+            }
+        }
+        batch("deleting \(c.name)", updates)
+    }
+
+    func reorderCategories(_ ordered: [Category]) {
+        let current = Dictionary(ordered.compactMap { c in c.id.map { ($0, c.sortOrder) } }, uniquingKeysWith: { a, _ in a })
+        let changes = Reorder.sortOrderChanges(orderedIds: ordered.compactMap(\.id), current: current)
+        batch("the new order", changes.map { (collection("categories").document($0.key), ["sortOrder": $0.value]) })
+    }
+
+    // MARK: Suppliers
+
+    func createSupplier(_ d: SupplierDraft, sortOrder: Int) {
+        var p = Payload.supplier(d)
+        p["sortOrder"] = sortOrder
+        create("the new supplier", collection("suppliers").document(), p)
+    }
+
+    func updateSupplier(_ s: Supplier, _ d: SupplierDraft) {
+        guard let id = s.id else { return }
+        update("\(d.name)", collection("suppliers").document(id), Payload.supplier(d))
+    }
+
+    /// Deletes a supplier; its items are left with no supplier.
+    func deleteSupplier(_ s: Supplier, items: [Item]) {
+        guard let id = s.id else { return }
+        var updates: [(DocumentReference, [String: Any])] = [(collection("suppliers").document(id), deleted)]
+        for item in items {
+            if let itemId = item.id { updates.append((collection("items").document(itemId), ["supplierId": NSNull()])) }
+        }
+        batch("deleting \(s.name)", updates)
+    }
+}

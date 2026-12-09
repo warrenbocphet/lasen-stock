@@ -41,6 +41,7 @@ struct Category: Codable, Identifiable, Hashable {
     var name: String
     var sortOrder: Int
     var isPackaging: Bool?
+    var deletedAt: Date?
 }
 
 struct Supplier: Codable, Identifiable, Hashable {
@@ -53,6 +54,18 @@ struct Supplier: Codable, Identifiable, Hashable {
     /// 1 = Monday … 7 = Sunday
     var cutoffDays: [Int]?
     var sortOrder: Int
+    var deletedAt: Date?
+
+    var channel: OrderChannel { orderChannel.flatMap(OrderChannel.init(rawValue:)) ?? .sms }
+    var cutoff: TimeOfDay { cutoffMinutes ?? TimeOfDay(hour: 16) }
+    var days: [Int] { cutoffDays ?? CutoffDays.all }
+
+    var draft: SupplierDraft {
+        SupplierDraft(name: name, contact: contact ?? "", channel: channel, cutoff: cutoff, days: days)
+    }
+
+    /// "SMS · cut-off 4:00 pm daily"
+    var summary: String { draft.summary }
 }
 
 struct Pack: Codable, Hashable {
@@ -85,6 +98,12 @@ struct Item: Codable, Identifiable, Hashable {
     var otherNames: [String] { alsoCalled ?? [] }
     var packSizes: [Pack] { packs ?? [] }
     var needsOwnerReview: Bool { isNew ?? false }
+
+    var draft: ItemDraft {
+        ItemDraft(name: name, unit: unit, par: parQty, countStock: isCounted, categoryId: categoryId,
+                  supplierId: supplierId, alsoCalled: otherNames,
+                  packs: packSizes.map { PackDraft(name: $0.name, size: $0.size) })
+    }
 
     /// Search by name or any "also called" name, ignoring case and accents ("ot" finds "ớt").
     func matches(_ query: String) -> Bool {

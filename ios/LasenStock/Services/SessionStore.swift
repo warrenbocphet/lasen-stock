@@ -42,6 +42,8 @@ final class SessionStore {
     private(set) var permissions = Permissions(role: .staff)
     /// Live data for the signed-in restaurant.
     private(set) var store: RestaurantStore?
+    /// Saves changes for the signed-in person.
+    private(set) var writer: StockWriter?
 
     /// Code from an invite / reset link, waiting for "Set your password".
     var pendingPasswordCode: String?
@@ -162,6 +164,7 @@ final class SessionStore {
         let store = RestaurantStore(restaurantId: rid)
         store.start()
         self.store = store
+        if let uid { writer = StockWriter(restaurantId: rid, uid: uid, sync: sync) }
         sync.reconcileAfterLaunch()
         phase = .ready
     }
@@ -171,6 +174,7 @@ final class SessionStore {
         listeners = []
         store?.stop()
         store = nil
+        writer = nil
         member = nil
         restaurant = nil
         restaurantId = nil

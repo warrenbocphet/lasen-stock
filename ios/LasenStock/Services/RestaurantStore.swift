@@ -36,7 +36,7 @@ final class RestaurantStore {
 
     // MARK: - Incoming data (from listeners; tests call these directly)
 
-    func receive(categories: [Category]) { self.categories = categories }
+    func receive(categories: [Category]) { self.categories = categories.filter { $0.deletedAt == nil } }
 
     /// Soft-deleted items are kept in the database for history but never shown.
     func receive(items: [Item]) {
@@ -44,7 +44,7 @@ final class RestaurantStore {
         isLoaded = true
     }
 
-    func receive(suppliers: [Supplier]) { self.suppliers = suppliers }
+    func receive(suppliers: [Supplier]) { self.suppliers = suppliers.filter { $0.deletedAt == nil } }
     func receive(recipes: [Recipe]) { self.recipes = recipes.filter { $0.deletedAt == nil } }
     func receive(members: [Member]) { self.members = members }
 
@@ -80,6 +80,29 @@ final class RestaurantStore {
     func items(in category: Category, matching query: String = "") -> [Item] {
         items.filter { $0.categoryId == category.id && $0.matches(query) }
             .sorted { ownerOrder($0, $1, order: \.sortOrder, name: \.name) }
+    }
+
+    /// Suppliers in the owner's order.
+    var sortedSuppliers: [Supplier] {
+        suppliers.sorted { ownerOrder($0, $1, order: \.sortOrder, name: \.name) }
+    }
+
+    func items(supplier id: String?) -> [Item] {
+        items.filter { $0.supplierId == id }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    func items(inCategory id: String?) -> [Item] {
+        items.filter { $0.categoryId == id }.sorted { ownerOrder($0, $1, order: \.sortOrder, name: \.name) }
+    }
+
+    func category(_ id: String?) -> Category? {
+        guard let id else { return nil }
+        return categories.first { $0.id == id }
+    }
+
+    /// Names of the other items in a section, for the duplicate-name check.
+    func otherItemNames(in section: StockSection, excluding id: String?) -> [String] {
+        items.filter { $0.section == section && $0.id != id }.map(\.name)
     }
 
     func itemCount(in section: StockSection) -> Int {

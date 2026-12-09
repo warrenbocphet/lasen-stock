@@ -121,3 +121,32 @@ struct DisplayTests {
         #expect(PasswordRules.problems(password: "", again: "") == (false, false))
     }
 }
+
+@Suite("Typed quantities")
+struct QtyInputTests {
+    @Test func dotOrComma() {
+        #expect(QtyInput.parse("1.5") == Qty("1.5")!)
+        #expect(QtyInput.parse("1,5") == Qty("1.5")!)
+        #expect(QtyInput.parse(" 2 ") == 2)
+        #expect(QtyInput.parse(".25") == Qty("0.25")!)
+        #expect(QtyInput.parse("3.") == 3)
+    }
+
+    @Test func rejectsJunk() {
+        #expect(QtyInput.parse("") == nil)
+        #expect(QtyInput.parse(".") == nil)
+        #expect(QtyInput.parse("1.2.3") == nil)
+        #expect(QtyInput.parse("1,2.3") == nil)
+        #expect(QtyInput.parse("-1") == nil)
+        #expect(QtyInput.parse("abc") == nil)
+        #expect(QtyInput.parse("2kg") == nil)
+        #expect(QtyInput.parse("١٢") == nil)   // non-ASCII digits
+    }
+
+    @Test func textRoundTrip() {
+        #expect(QtyInput.text(Qty("0.75")!, locale: Locale(identifier: "vi_VN")) == "0,75")
+        #expect(QtyInput.text(Qty("0.025")!, locale: Locale(identifier: "en_AU")) == "0.025")
+        #expect(QtyInput.text(nil) == "")
+        #expect(QtyInput.parse(QtyInput.text(Qty("12.5")!, locale: Locale(identifier: "vi_VN"))) == Qty("12.5")!)
+    }
+}

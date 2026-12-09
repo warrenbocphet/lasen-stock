@@ -15,9 +15,10 @@ struct RootView: View {
             case .failed(let message):
                 LoadFailedView(message: message)
             case .ready:
-                if let store = session.store, let uid = session.uid {
+                if let store = session.store, let writer = session.writer, let uid = session.uid {
                     MainTabView(uid: uid)
                         .environment(store)
+                        .environment(writer)
                         .id(uid)
                 } else {
                     LoadingView()

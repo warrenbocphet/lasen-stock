@@ -97,7 +97,7 @@ struct ItemSummaryRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            ItemThumb(name: item.name, section: item.section)
+            ItemPhotoView(path: item.photoPath, name: item.name, section: item.section)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(item.name).font(.headline).foregroundStyle(Theme.ink)

@@ -1,4 +1,5 @@
 import SwiftUI
+import LasenCore
 
 /// Tab bar: Count, Order, Prep, Kitchen, and Cost for the Owner (SPEC §10 Navigation).
 /// Tabs are decided once per session and never change while the app is open.
@@ -27,5 +28,12 @@ struct MainTabView: View {
             SettingsView()
         }
         .environment(router)
+        #if DEBUG
+        .onAppear {
+            // Test hook for simulator screenshots: LASEN_TEST_TAB=kitchen etc.
+            if let t = ProcessInfo.processInfo.environment["LASEN_TEST_TAB"].flatMap(AppTab.init(rawValue:)) { tab = t }
+            if let s = ProcessInfo.processInfo.environment["LASEN_TEST_SECTION"].flatMap(StockSection.init(rawValue:)) { router.section = s }
+        }
+        #endif
     }
 }

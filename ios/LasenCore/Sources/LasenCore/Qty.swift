@@ -96,3 +96,24 @@ public struct Qty: Hashable, Comparable, Sendable, Codable, ExpressibleByInteger
         try c.encode(doubleValue)
     }
 }
+
+/// Reads a quantity typed by a person. Accepts "." or "," as the decimal separator
+/// (phones set to Vietnam use a comma), ignores spaces, and rejects anything else.
+/// Stock is never negative, so "-" is rejected too.
+public enum QtyInput {
+    public static func parse(_ text: String) -> Qty? {
+        let s = text.replacingOccurrences(of: " ", with: "")
+            .replacingOccurrences(of: "\u{00A0}", with: "")
+            .replacingOccurrences(of: ",", with: ".")
+        guard !s.isEmpty, s != ".",
+              s.allSatisfy({ $0.isASCII && ($0.isNumber || $0 == ".") }),
+              s.filter({ $0 == "." }).count <= 1 else { return nil }
+        return Qty(s.hasPrefix(".") ? "0" + s : s)
+    }
+
+    /// The text to put back into an input field for an existing value, in the phone's format.
+    public static func text(_ q: Qty?, locale: Locale = .current) -> String {
+        guard let q else { return "" }
+        return q.formatted(locale: locale, maxFractionDigits: 4)
+    }
+}

@@ -5,8 +5,10 @@ import LasenCore
 struct KitchenHomeView: View {
     @Environment(RestaurantStore.self) private var store
     @Environment(AppRouter.self) private var router
+    @Environment(SessionStore.self) private var session
     @SceneStorage("kitchen.mode") private var mode: Mode = .recipes
     @State private var query = ""
+    @State private var reordering = false
 
     enum Mode: String, CaseIterable, Identifiable {
         case recipes, items
@@ -19,7 +21,14 @@ struct KitchenHomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    MainScreenHeader(title: "Kitchen")
+                    MainScreenHeader(title: "Kitchen") {
+                        if mode == .items && session.permissions.canEditItems {
+                            Button("Reorder") { reordering = true }
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Theme.app)
+                                .frame(minHeight: 44)
+                        }
+                    }
                     Picker("Kitchen", selection: $mode) {
                         ForEach(Mode.allCases) { Text($0.title).tag($0) }
                     }
@@ -29,7 +38,7 @@ struct KitchenHomeView: View {
                     SearchField(text: $query, prompt: mode == .recipes ? "Search recipes" : "Search (also 'ớt', 'hành'…)")
 
                     switch mode {
-                    case .items: ItemListByCategory(section: router.section, query: query)
+                    case .items: ItemsSetupView(section: router.section, query: query)
                     case .recipes: recipeList
                     }
                 }
@@ -38,6 +47,12 @@ struct KitchenHomeView: View {
             }
             .background(Theme.bg)
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $reordering) { ReorderView(section: router.section) }
+            #if DEBUG
+            .onAppear {
+                if let m = ProcessInfo.processInfo.environment["LASEN_TEST_KITCHEN"].flatMap(Mode.init(rawValue:)) { mode = m }
+            }
+            #endif
         }
     }
 
