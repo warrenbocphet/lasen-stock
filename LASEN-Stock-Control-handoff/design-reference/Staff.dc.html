@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Staff accounts</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="L sAPP" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink)">
+  <div class="scroll" style="position:absolute;inset:0;padding:56px 16px 40px;box-sizing:border-box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><a href="Settings.dc.html" style="min-height:44px;display:flex;align-items:center;font-size:17px;color:var(--app)">‹ Settings</a><button onClick="{{openAdd}}" style="min-height:44px;font-size:17px;font-weight:700;color:var(--app)">Add staff</button></div>
+    <h1 style="margin:0;font-size:32px">Staff accounts</h1>
+    <p style="margin:4px 0 12px;font-size:14.5px;color:var(--muted)">Who can sign in to the app. Not a roster.</p>
+    <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-bottom:10px;padding:10px 12px;border-radius:12px;background:var(--ok-soft);font-size:14.5px">{{toast}}</div></sc-if>
+    <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+      <sc-for list="{{people}}" as="p" hint-placeholder-count="6">
+        <button onClick="{{p.open}}" style="width:100%;min-height:60px;padding:6px 14px;display:flex;align-items:center;gap:12px;border-top:1px solid {{p.topLine}};text-align:left;opacity:{{p.op}}">
+          <span style="width:38px;height:38px;border-radius:19px;background:var(--fill);font-weight:700;display:flex;align-items:center;justify-content:center">{{p.i}}</span>
+          <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600">{{p.n}}</span><span style="display:block;font-size:13px;color:var(--muted)">{{p.e}}</span></span>
+          <span style="text-align:right;font-size:12.5px;line-height:17px"><b>{{p.r}}</b><br><span style="color:{{p.sc}}">{{p.s}}</span></span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{adding}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--dim)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:28px 28px 0 0;padding:8px 16px 34px">
+      <div style="width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><button onClick="{{close}}" style="min-height:44px;font-size:16px;color:var(--app)">Cancel</button><b>Add staff</b><button onClick="{{sendInvite}}" style="min-height:44px;font-size:16px;font-weight:700;color:var(--app)">Send invite</button></div>
+      <div style="margin-top:8px;background:var(--surface);border-radius:16px;overflow:hidden">
+        <label style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px"><span style="width:72px;color:var(--muted)">Name</span><input value="Quang" style="flex:1;border:0;background:none;outline:none;font-size:16px"></label>
+        <label style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px;border-top:1px solid var(--line)"><span style="width:72px;color:var(--muted)">Email</span><input type="email" value="quang.v@gmail.com" style="flex:1;border:0;background:none;outline:none;font-size:16px"></label>
+      </div>
+      <div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--fill);border-radius:12px;padding:3px">
+        <span style="height:36px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:var(--surface);font-weight:600">Staff</span><span style="height:36px;display:flex;align-items:center;justify-content:center">Owner</span>
+      </div>
+      <p style="margin:10px 4px 0;font-size:13.5px;color:var(--muted);line-height:19px">They get an email to set a password, then sign in. Staff never see prices, costs or sales.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{detail}}" hint-placeholder-val="{{ false }}">
+    <div class="scroll" style="position:absolute;inset:0;background:var(--bg);padding:56px 16px 34px;box-sizing:border-box">
+      <button onClick="{{close}}" style="min-height:44px;font-size:17px;color:var(--app)">‹ Staff accounts</button>
+      <div style="display:flex;align-items:center;gap:12px;margin:8px 0 16px"><span style="width:56px;height:56px;border-radius:28px;background:var(--fill);font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center">{{d.i}}</span><div><div style="font-size:24px;font-weight:700">{{d.n}}</div><div style="color:var(--muted)">{{d.e}} · {{d.s}}</div></div></div>
+      <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+        <div style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px;opacity:{{d.roleOp}}"><span style="flex:1">Role</span><span style="color:var(--muted)">{{d.r}} ›</span></div>
+        <sc-if value="{{d.invited}}" hint-placeholder-val="{{ false }}"><button style="width:100%;min-height:52px;padding:0 14px;border-top:1px solid var(--line);text-align:left;font-size:16px;color:var(--app)">Resend invite</button></sc-if>
+        <button style="width:100%;min-height:52px;padding:0 14px;border-top:1px solid var(--line);text-align:left;font-size:16px;color:var(--app)">Send password reset email</button>
+      </div>
+      <div style="margin-top:16px;background:var(--surface);border-radius:16px;overflow:hidden">
+        <button onClick="{{d.remove}}" aria-disabled="{{d.locked}}" style="width:100%;min-height:52px;font-size:16px;font-weight:600;color:{{d.rmColor}}">{{d.rmLabel}}</button>
+      </div>
+      <sc-if value="{{d.locked}}" hint-placeholder-val="{{ false }}"><p style="margin:6px 4px 0;font-size:13px;color:var(--muted)">{{d.why}}</p></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{confirm}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--dim);display:flex;align-items:flex-end;padding:8px 8px 30px;box-sizing:border-box">
+      <div style="width:100%;display:flex;flex-direction:column;gap:8px">
+        <div style="background:var(--surface);border-radius:16px;overflow:hidden;text-align:center">
+          <div style="padding:14px 16px;font-size:14px;color:var(--muted);line-height:20px"><b style="color:var(--ink);font-size:15px">Remove access for {{d.n}}?</b><br>They will be signed out and can't open the app any more. Their past counts and prep ticks stay.</div>
+          <button onClick="{{doRemove}}" style="width:100%;min-height:56px;border-top:1px solid var(--line);color:var(--bad);font-size:18px;font-weight:600">Remove access</button>
+        </div>
+        <button onClick="{{noRemove}}" style="width:100%;min-height:56px;border-radius:16px;background:var(--surface);font-size:18px;font-weight:700;color:var(--app)">Cancel</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const P0 = [
+  { id: 'me', n: 'Mai Nguyen (you)', e: 'owner@lasen.com.au', r: 'Owner', s: 'Active' },
+  { id: 'li', n: 'Linh', e: 'linh@lasen.com.au', r: 'Staff', s: 'Active' },
+  { id: 'mi', n: 'Minh', e: 'minh.t@gmail.com', r: 'Staff', s: 'Active' },
+  { id: 'th', n: 'Thảo', e: 'thao.bar@gmail.com', r: 'Staff', s: 'Active' },
+  { id: 'kh', n: 'Khoa', e: 'khoa99@gmail.com', r: 'Staff', s: 'Invited' },
+  { id: 'hu', n: 'Hùng', e: 'hung.k@gmail.com', r: 'Staff', s: 'Removed' }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { people: P0, add: false, sel: null, confirm: false, toast: '' }; }
+  renderVals() {
+    const s = this.state;
+    const SC = { Active: 'var(--ok)', Invited: 'var(--acc)', Removed: 'var(--muted)' };
+    const people = s.people.map((p, n) => ({ ...p, i: p.n[0], sc: SC[p.s], op: p.s === 'Removed' ? 0.6 : 1, topLine: n ? 'var(--line)' : 'transparent', open: () => this.setState({ sel: p.id }) }));
+    const p = s.people.find(x => x.id === s.sel) || P0[1];
+    const me = p.id === 'me'; const rem = p.s === 'Removed';
+    return {
+      people, hasToast: !!s.toast, toast: s.toast,
+      adding: s.add, openAdd: () => this.setState({ add: true }), close: () => this.setState({ add: false, sel: null }),
+      sendInvite: () => this.setState({ add: false, toast: 'Invite sent to quang.v@gmail.com', people: s.people.concat([{ id: 'qu', n: 'Quang', e: 'quang.v@gmail.com', r: 'Staff', s: 'Invited' }]) }),
+      detail: !!s.sel && !s.confirm,
+      d: { n: p.n, e: p.e, s: p.s, r: p.r, i: p.n[0], invited: p.s === 'Invited', locked: me, roleOp: me ? 0.5 : 1,
+        why: 'You can’t remove yourself, and there must always be at least one Owner.',
+        rmLabel: rem ? 'Restore access' : 'Remove access', rmColor: me ? 'var(--muted)' : rem ? 'var(--app)' : 'var(--bad)',
+        remove: () => { if (me) return; if (rem) this.setState({ people: s.people.map(x => x.id === p.id ? { ...x, s: 'Active' } : x), sel: null, toast: `${p.n} can sign in again` }); else this.setState({ confirm: true }); } },
+      confirm: s.confirm,
+      doRemove: () => this.setState({ confirm: false, sel: null, people: s.people.map(x => x.id === p.id ? { ...x, s: 'Removed' } : x), toast: `${p.n} was signed out and removed` }),
+      noRemove: () => this.setState({ confirm: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

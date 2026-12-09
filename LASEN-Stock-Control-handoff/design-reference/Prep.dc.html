@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prep</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="L sBOH" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink)">
+  <div class="scroll" style="position:absolute;inset:0;padding-bottom:120px;box-sizing:border-box">
+    <div style="padding:56px 16px 0;display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--muted)">BOH · Kitchen</span><span style="font-size:13px;color:var(--muted)">Saved on phone</span></div>
+    <h1 style="margin:4px 16px 0;font-size:34px;line-height:41px">Prep</h1>
+    <div style="margin:10px 16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--fill);border-radius:12px;padding:3px">
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
+        <button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="height:36px;border-radius:9px;font-size:15px;font-weight:{{m.weight}};background:{{m.bg}};box-shadow:{{m.shadow}}">{{m.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isToday}}" hint-placeholder-val="{{ true }}">
+      <div style="margin:14px 16px 0">
+        <div style="display:flex;justify-content:space-between;font-size:15px"><span><b>Today · Tue 8 Dec</b></span><span>Done <b>{{doneN}}</b> / {{totalN}}</span></div>
+        <div style="margin-top:6px;height:8px;border-radius:4px;background:var(--fill);overflow:hidden"><div style="height:100%;width:{{pct}}%;background:var(--acc)"></div></div>
+        <div style="margin-top:4px;font-size:12.5px;color:var(--muted)">Planned by Minh at closing · Mon 7 Dec</div>
+      </div>
+      <div style="margin:12px 16px 0;background:var(--surface);border-radius:18px;overflow:hidden">
+        <sc-for list="{{tasks}}" as="t" hint-placeholder-count="6">
+          <div style="padding:10px 12px;border-top:1px solid {{t.topLine}};opacity:{{t.op}};display:flex;gap:10px;align-items:flex-start">
+            <button onClick="{{t.tick}}" aria-pressed="{{t.done}}" aria-label="Done" style="width:44px;height:44px;flex:none;border-radius:22px;border:2px solid {{t.ring}};background:{{t.fill}};color:#fff;display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:3"><path d="{{t.check}}"></path></svg></button>
+            <div style="flex:1;min-width:0;padding-top:2px">
+              <button onClick="{{t.open}}" style="text-align:left;width:100%"><div style="font-size:16px;font-weight:600;text-decoration:{{t.strike}}">{{t.name}}</div><div style="font-size:13px;color:var(--muted);line-height:18px">{{t.sub}}</div></button>
+              <sc-if value="{{t.hasNote}}" hint-placeholder-val="{{ false }}"><div style="margin-top:4px;font-size:13px;color:{{t.noteColor}};font-weight:600">{{t.note}}</div></sc-if>
+              <sc-if value="{{t.open_}}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:8px;display:flex;gap:6px">
+                  <button onClick="{{t.skip}}" style="min-height:38px;padding:0 12px;border-radius:10px;background:var(--fill);font-size:14px;font-weight:600">Skip…</button>
+                  <button onClick="{{t.issue}}" style="min-height:38px;padding:0 12px;border-radius:10px;background:var(--bad-soft);color:var(--bad);font-size:14px;font-weight:600">Raise issue</button>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <p style="margin:8px 20px 0;font-size:13px;color:var(--muted)">Tap a task to see its recipe. Swipe left for Skip or Raise issue.</p>
+    </sc-if>
+
+    <sc-if value="{{isPlan}}" hint-placeholder-val="{{ false }}">
+      <p style="margin:14px 16px 0;font-size:15px;line-height:21px">Planning prep for <b>Tue 8 Dec</b>. Opening staff will see this as their to-do.</p>
+      <div style="margin:14px 20px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Suggested by par level</div>
+      <div style="margin:0 16px;background:var(--surface);border-radius:18px;overflow:hidden">
+        <sc-for list="{{sugg}}" as="g" hint-placeholder-count="2">
+          <div style="min-height:58px;padding:8px 12px;display:flex;align-items:center;gap:10px;border-top:1px solid {{g.topLine}}"><div style="flex:1"><div style="font-size:16px;font-weight:600">{{g.name}}</div><div style="font-size:13px;color:var(--muted)">{{g.sub}}</div></div><button onClick="{{g.add}}" style="min-height:40px;padding:0 14px;border-radius:20px;background:{{g.bg}};color:{{g.fg}};font-weight:700;font-size:14px">{{g.label}}</button></div>
+        </sc-for>
+        <button onClick="{{addAll}}" style="width:100%;min-height:48px;border-top:1px solid var(--line);font-weight:700;color:var(--app);font-size:15px">Add all suggestions</button>
+      </div>
+      <div style="margin:18px 20px 6px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)"><span>Recipes to prep</span><span style="text-transform:none;letter-spacing:0;font-weight:500">Sauces + stocks first</span></div>
+      <div style="margin:0 16px;background:var(--surface);border-radius:18px;overflow:hidden">
+        <sc-for list="{{plan}}" as="p" hint-placeholder-count="4">
+          <div style="min-height:62px;padding:8px 12px;display:flex;align-items:center;gap:8px;border-top:1px solid {{p.topLine}}">
+            <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">{{p.name}}</div><div style="font-size:12.5px;color:var(--muted)">{{p.sub}}</div></div>
+            <button onClick="{{p.minus}}" aria-label="Fewer batches" style="width:40px;height:40px;border-radius:12px;background:var(--app-soft);color:var(--app);font-size:20px;font-weight:700">−</button>
+            <span style="width:40px;text-align:center;font-size:17px;font-weight:700;color:{{p.valColor}}">{{p.b}}</span>
+            <button onClick="{{p.plus}}" aria-label="More batches" style="width:40px;height:40px;border-radius:12px;background:var(--app);color:var(--on-app);font-size:20px;font-weight:700">+</button>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin:18px 20px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Other tasks</div>
+      <div style="margin:0 16px;background:var(--surface);border-radius:18px;overflow:hidden">
+        <div style="min-height:50px;padding:0 12px;display:flex;align-items:center"><span style="flex:1;font-size:16px">Defrost beef brisket</span><span style="color:var(--bad);font-size:14px;font-weight:600">Remove</span></div>
+        <label style="min-height:50px;padding:0 12px;display:flex;align-items:center;border-top:1px solid var(--line);gap:8px"><span style="color:var(--acc);font-size:20px">+</span><input placeholder="Add a task, e.g. Slice cucumbers" style="flex:1;border:0;background:none;outline:none;font-size:16px"></label>
+      </div>
+      <div style="margin:18px 20px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Made in-house</div>
+      <div style="margin:0 16px;padding:12px;background:var(--surface);border-radius:18px">
+        <div style="font-size:16px;font-weight:600">Chilli paste</div>
+        <div style="font-size:13.5px;color:var(--muted);margin-top:2px">Need 3 kg · Have 1 kg · Made by Chilli Paste</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><b style="color:var(--bad);font-size:14px">→ Make 0.4 batch</b><button style="min-height:38px;padding:0 12px;border-radius:10px;background:var(--app-soft);color:var(--app);font-weight:700;font-size:14px">Add to plan</button></div>
+      </div>
+    </sc-if>
+
+    <div style="margin:18px 20px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Ingredient check</div>
+    <div style="margin:0 16px;background:var(--surface);border-radius:18px;overflow:hidden">
+      <sc-for list="{{ingr}}" as="x" hint-placeholder-count="4">
+        <div style="min-height:50px;padding:6px 12px;display:flex;align-items:center;gap:8px;border-top:1px solid {{x.topLine}}"><div style="flex:1"><div style="font-size:15.5px;font-weight:600">{{x.name}}</div><div style="font-size:12.5px;color:var(--muted)">{{x.sub}}</div></div><span style="font-size:14px;font-weight:700;color:{{x.color}}">{{x.st}}</span></div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="position:absolute;left:0;bottom:0"><dc-import name="TabBar" active="prep" owner="{{ true }}" hint-size="390px,96px"></dc-import></div>
+
+  <sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--dim)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:28px 28px 0 0;padding:8px 16px 30px">
+      <div style="width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><button onClick="{{closeSheet}}" style="min-height:44px;font-size:16px;color:var(--app)">Cancel</button><b style="font-size:16px">{{sheetTitle}}</b><button onClick="{{saveSheet}}" style="min-height:44px;font-size:16px;font-weight:700;color:var(--app)">{{sheetSave}}</button></div>
+      <div style="font-size:14px;color:var(--muted);margin:4px 0 10px">{{sheetTask}}</div>
+      <sc-if value="{{isIssue}}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px">
+          <sc-for list="{{types}}" as="ty" hint-placeholder-count="3"><button onClick="{{ty.pick}}" style="min-height:52px;border-radius:12px;font-size:13.5px;font-weight:600;background:{{ty.bg}};color:{{ty.fg}};padding:0 4px">{{ty.label}}</button></sc-for>
+        </div>
+      </sc-if>
+      <div style="background:var(--surface);border-radius:14px;padding:12px;min-height:72px;font-size:16px;color:var(--ink)">{{sheetText}}</div>
+      <sc-if value="{{isIssue}}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:10px;display:flex;gap:8px"><span style="min-height:44px;padding:0 14px;border-radius:12px;background:var(--surface);display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600">＋ Photo (optional)</span></div>
+        <p style="margin:10px 2px 0;font-size:13px;color:var(--muted)">The Owner gets a notification and sees it in their day status.</p>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{cook}}" hint-placeholder-val="{{ false }}">
+    <div class="scroll" style="position:absolute;inset:0;background:var(--bg);padding:56px 16px 30px;box-sizing:border-box">
+      <button onClick="{{closeCook}}" style="min-height:44px;font-size:17px;color:var(--app)">‹ Prep</button>
+      <div style="font-size:13px;font-weight:700;letter-spacing:.6px;color:var(--acc);margin-top:6px">COOK VIEW · BOH</div>
+      <h1 style="margin:2px 0 0;font-size:30px">Beef Pho stock</h1>
+      <div style="margin-top:8px;display:inline-flex;padding:8px 14px;border-radius:12px;background:var(--acc-soft);color:var(--acc);font-weight:700;font-size:16px">× 1.5 batches → 73.5 portion Beef stock</div>
+      <p style="margin:10px 0 0;font-size:15px;color:var(--muted);line-height:21px">Quantities are already multiplied. Note: simmer 8 hours, top up water to 60 L, skim every hour.</p>
+      <div style="margin-top:12px;background:var(--surface);border-radius:18px;overflow:hidden">
+        <sc-for list="{{cookRows}}" as="c" hint-placeholder-count="8">
+          <div style="min-height:50px;padding:0 14px;display:flex;align-items:center;border-top:1px solid {{c.topLine}}"><span style="flex:1;font-size:17px">{{c.n}}</span><b style="font-size:19px">{{c.q}}</b><span style="width:56px;text-align:right;color:var(--muted);font-size:15px">{{c.u}}</span></div>
+        </sc-for>
+      </div>
+      <button onClick="{{closeCook}}" style="margin-top:16px;width:100%;height:56px;border-radius:28px;background:var(--app);color:var(--on-app);font-size:17px;font-weight:700">Mark done</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["Today's prep","Plan for tomorrow"],"default":"Today's prep"},"$preview":{"width":390,"height":844}}'>
+const TASKS = [
+  { id: 'cp', name: 'Chilli Paste', b: '0.5 batch', sub: '1 batch = 5 kg Chilli paste' },
+  { id: 'bs', name: 'Beef Pho stock', b: '1.5 batch', sub: '1 batch = 49 portion Beef stock', cook: true },
+  { id: 'cs', name: 'Chicken Pho stock', b: '1 batch', sub: '1 batch = 49 portion Chicken Pho stock' },
+  { id: 'bbh', name: 'BBH Master Paste', b: '1 batch', sub: '1 batch = 2 kg BBH Master Paste' },
+  { id: 'rice', name: 'Cooked Rice', b: '2 batch', sub: '1 batch = 6 kg Cooked Rice', done: 'Linh · 9:05 am' },
+  { id: 'df', name: 'Defrost beef brisket', b: '', sub: 'Task', done: 'Minh · 8:50 am' },
+  { id: 'cu', name: 'Slice cucumbers', b: '', sub: 'Task', done: 'Linh · 9:20 am' }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: null, done: {}, skipped: { bbh: 'No brisket delivered' }, open: null, sheet: null, issueType: 0, issues: {}, cook: false, plan: { cp: 0.5, bs: 1.5, cs: 1, bbh: 1 }, added: {} }; }
+  renderVals() {
+    const s = this.state; const mode = s.mode || this.props.mode || "Today's prep";
+    const isDone = t => s.done[t.id] !== undefined ? s.done[t.id] : !!t.done;
+    const ordered = TASKS.slice().sort((a, b) => (isDone(a) || s.skipped[a.id] ? 1 : 0) - (isDone(b) || s.skipped[b.id] ? 1 : 0));
+    const tasks = ordered.map((t, n) => {
+      const d = isDone(t); const sk = s.skipped[t.id]; const iss = s.issues[t.id];
+      return { name: t.b ? `${t.name} · ${t.b}` : t.name, sub: d ? `Done · ${t.done || 'You · just now'}` : t.sub, done: d,
+        topLine: n ? 'var(--line)' : 'transparent', op: d || sk ? 0.55 : 1, strike: d ? 'line-through' : 'none',
+        ring: d ? 'var(--ok)' : 'var(--app)', fill: d ? 'var(--ok)' : 'transparent', check: d ? 'M5 12.5l4.5 4.5L19 7.5' : '',
+        hasNote: !!(sk || iss), note: sk ? `Skipped · ${sk}` : iss ? `Issue raised · ${iss}` : '', noteColor: sk ? 'var(--muted)' : 'var(--bad)',
+        open_: s.open === t.id && !d,
+        tick: () => this.setState({ done: { ...s.done, [t.id]: !d } }),
+        open: () => t.cook ? this.setState({ cook: true }) : this.setState({ open: s.open === t.id ? null : t.id }),
+        skip: () => this.setState({ sheet: { kind: 'skip', id: t.id, name: t.name } }),
+        issue: () => this.setState({ sheet: { kind: 'issue', id: t.id, name: t.name } }) };
+    });
+    const doneN = TASKS.filter(isDone).length;
+    const sugg = [['bs', 'Beef Pho stock', 'Have 12 / Par 49 portion → Make 1.5 batch'], ['cs', 'Chicken Pho stock', 'Have 20 / Par 49 portion → Make 1 batch']].map(([id, name, sub], n) => {
+      const a = s.added[id]; return { name, sub, topLine: n ? 'var(--line)' : 'transparent', label: a ? 'Added ✓' : 'Add', bg: a ? 'var(--ok-soft)' : 'var(--app)', fg: a ? 'var(--ok)' : 'var(--on-app)', add: () => this.setState({ added: { ...s.added, [id]: true } }) }; });
+    const P = [['cp', 'Chilli Paste', '1 batch = 5 kg Chilli paste · sauce'], ['bbh', 'BBH Master Paste', '1 batch = 2 kg · sauce'], ['bs', 'Beef Pho stock', '1 batch = 49 portion Beef stock'], ['cs', 'Chicken Pho stock', '1 batch = 49 portion'], ['rice', 'Cooked Rice', '1 batch = 6 kg']];
+    const plan = P.map(([id, name, sub], n) => { const b = s.plan[id] || 0; const set = d => this.setState({ plan: { ...s.plan, [id]: Math.max(0, Math.round((b + d) * 10) / 10) } });
+      return { name, sub, topLine: n ? 'var(--line)' : 'transparent', b: String(b), valColor: b ? 'var(--ink)' : 'var(--muted)', minus: () => set(-0.5), plus: () => set(0.5) }; });
+    const ingr = [['Beef Brisket', 'Need 4.5 kg · Have 0.5 kg', 'Short 4 kg', 'var(--bad)'], ['Beef bones', 'Need 15 kg · Have 20 kg', 'OK', 'var(--ok)'], ['Long red chilli', 'Need 1.2 kg · Have 0.5 kg', 'Short 0.7 kg', 'var(--bad)'], ['Onion', 'Need 3 kg · Have 3 kg', 'OK', 'var(--ok)'], ['Star anise', 'Need 0.05 kg', 'No count', 'var(--muted)']]
+      .map(([name, sub, st, color], n) => ({ name, sub, st, color, topLine: n ? 'var(--line)' : 'transparent' }));
+    const sh = s.sheet; const TY = ['Out of an ingredient', 'Equipment', 'Other'];
+    const cookRows = [['Beef bones', '15', 'kg'], ['Beef Brisket', '4.5', 'kg'], ['Onion', '3', 'kg'], ['Ginger', '0.6', 'kg'], ['Star anise', '45', 'g'], ['Cinnamon', '30', 'g'], ['Rock sugar', '0.3', 'kg'], ['Fish sauce', '0.45', 'L'], ['Salt', '0.15', 'kg'], ['Water', '60', 'L']]
+      .map(([n, q, u], k) => ({ n, q, u, topLine: k ? 'var(--line)' : 'transparent' }));
+    return {
+      modes: ["Today's prep", 'Plan for tomorrow'].map(l => ({ label: l, on: l === mode, weight: l === mode ? 600 : 500, bg: l === mode ? 'var(--surface)' : 'transparent', shadow: l === mode ? '0 1px 3px rgba(0,0,0,.12)' : 'none', pick: () => this.setState({ mode: l }) })),
+      isToday: mode === "Today's prep", isPlan: mode !== "Today's prep",
+      tasks, doneN, totalN: TASKS.length, pct: Math.round(doneN / TASKS.length * 100), sugg, plan, ingr,
+      addAll: () => this.setState({ added: { bs: true, cs: true } }),
+      sheet: !!sh, isIssue: sh && sh.kind === 'issue', sheetTitle: sh ? (sh.kind === 'skip' ? 'Skip task' : 'Raise issue') : '', sheetSave: sh && sh.kind === 'skip' ? 'Skip' : 'Send',
+      sheetTask: sh ? sh.name : '', sheetText: sh ? (sh.kind === 'skip' ? 'Reason: Not enough time before lunch' : 'Stock pot thermostat not working. Using small pot.') : '',
+      types: TY.map((l, i) => ({ label: l, bg: s.issueType === i ? 'var(--bad)' : 'var(--surface)', fg: s.issueType === i ? '#fff' : 'var(--ink)', pick: () => this.setState({ issueType: i }) })),
+      closeSheet: () => this.setState({ sheet: null }),
+      saveSheet: () => sh.kind === 'skip' ? this.setState({ sheet: null, open: null, skipped: { ...s.skipped, [sh.id]: 'Not enough time before lunch' } }) : this.setState({ sheet: null, open: null, issues: { ...s.issues, [sh.id]: TY[s.issueType] } }),
+      cook: s.cook, cookRows, closeCook: () => this.setState({ cook: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

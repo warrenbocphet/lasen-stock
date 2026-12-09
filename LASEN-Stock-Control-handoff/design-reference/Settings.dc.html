@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="L sAPP" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink)">
+  <div class="scroll" style="position:absolute;inset:0;padding:56px 16px 40px;box-sizing:border-box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><a href="Main.dc.html" style="min-height:44px;display:flex;align-items:center;font-size:17px;color:var(--app)">‹ Count</a></div>
+    <h1 style="margin:0 0 12px;font-size:34px">Settings</h1>
+    <div style="padding:14px;border-radius:18px;background:var(--surface);display:flex;gap:12px;align-items:center">
+      <span style="width:52px;height:52px;border-radius:26px;background:var(--app-soft);color:var(--app);font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center">{{initial}}</span>
+      <div style="flex:1"><div style="font-size:18px;font-weight:700">{{name}}</div><div style="font-size:14px;color:var(--muted)">{{email}}</div></div>
+      <span style="padding:4px 10px;border-radius:10px;background:var(--fill);font-size:13px;font-weight:700">{{role}}</span>
+    </div>
+
+    <sc-if value="{{owner}}" hint-placeholder-val="{{ true }}">
+      <div style="margin:20px 4px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Restaurant · Owner only</div>
+      <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+        <a href="Staff.dc.html" style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px"><span style="flex:1">Staff accounts</span><span style="color:var(--muted)">9 people ›</span></a>
+        <div style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px;border-top:1px solid var(--line)"><span style="flex:1">Trading day starts at</span><span style="color:var(--muted)">4:00 am ›</span></div>
+        <div style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px;border-top:1px solid var(--line)"><span style="flex:1">Price-change alert above</span><span style="color:var(--muted)">5% ›</span></div>
+        <div style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px;border-top:1px solid var(--line)"><span style="flex:1">Shared device mode</span><button onClick="{{flipShared}}" role="switch" aria-checked="{{shared}}" aria-label="Shared device mode" style="width:51px;height:31px;border-radius:16px;background:{{sharedBg}};position:relative"><span style="position:absolute;top:2px;left:{{sharedKnob}}px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2)"></span></button></div>
+      </div>
+      <p style="margin:6px 4px 0;font-size:13px;color:var(--muted)">Shared mode: staff unlock this phone with their 4-digit PIN. Locks after 3 minutes.</p>
+
+      <div style="margin:20px 4px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Square</div>
+      <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+        <div style="min-height:60px;padding:8px 14px;display:flex;align-items:center;gap:12px"><span style="width:36px;height:36px;border-radius:8px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center"><span style="width:14px;height:14px;border:3px solid var(--bg);border-radius:3px"></span></span><div style="flex:1"><div style="font-size:16px;font-weight:600">{{sqTitle}}</div><div style="font-size:13px;color:{{sqColor}}">{{sqSub}}</div></div></div>
+        <sc-if value="{{sq}}" hint-placeholder-val="{{ true }}">
+          <div style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px;border-top:1px solid var(--line)"><span style="flex:1">Location</span><span style="color:var(--muted)">LA'SEN · Docklands ›</span></div>
+        </sc-if>
+        <button onClick="{{flipSq}}" style="width:100%;min-height:52px;border-top:1px solid var(--line);font-size:16px;font-weight:600;color:{{sqBtnColor}}">{{sqBtn}}</button>
+      </div>
+      <p style="margin:6px 4px 0;font-size:13px;color:var(--muted)">Sales come in ex GST for food cost % and Expected vs actual.</p>
+    </sc-if>
+
+    <div style="margin:20px 4px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Notifications</div>
+    <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+      <sc-for list="{{notes}}" as="n" hint-placeholder-count="4">
+        <div style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px;border-top:1px solid {{n.topLine}}"><span style="flex:1">{{n.k}}</span><button onClick="{{n.flip}}" role="switch" aria-checked="{{n.on}}" aria-label="{{n.k}}" style="width:51px;height:31px;border-radius:16px;background:{{n.bg}};position:relative"><span style="position:absolute;top:2px;left:{{n.knob}}px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2)"></span></button></div>
+      </sc-for>
+    </div>
+
+    <div style="margin:20px 4px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Account</div>
+    <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+      <a href="SharedPIN.dc.html" style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px"><span style="flex:1">My PIN (shared phones)</span><span style="color:var(--muted)">Set ›</span></a>
+      <div style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px;border-top:1px solid var(--line)"><span style="flex:1">Change password</span><span style="color:var(--muted)">›</span></div>
+      <div style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px;border-top:1px solid var(--line)"><span style="flex:1">Privacy policy</span><span style="color:var(--muted)">›</span></div>
+      <a href="SignIn.dc.html" style="min-height:52px;padding:0 14px;display:flex;align-items:center;font-size:16px;border-top:1px solid var(--line);color:var(--app)">Sign out</a>
+    </div>
+    <div style="margin-top:16px;background:var(--surface);border-radius:16px;overflow:hidden">
+      <button onClick="{{askDelete}}" aria-disabled="{{lastOwner}}" style="width:100%;min-height:52px;font-size:16px;color:{{delColor}}">Delete my account</button>
+    </div>
+    <sc-if value="{{lastOwner}}" hint-placeholder-val="{{ false }}"><p style="margin:6px 4px 0;font-size:13px;color:var(--muted)">You are the only Owner. Make someone else an Owner first.</p></sc-if>
+    <p style="margin:18px 0 0;text-align:center;font-size:12.5px;color:var(--muted)">Stock Control 1.0 (42) · LASEN</p>
+  </div>
+
+  <sc-if value="{{del}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--bg);padding:80px 24px 34px;box-sizing:border-box;display:flex;flex-direction:column">
+      <sc-if value="{{delAsk}}" hint-placeholder-val="{{ true }}">
+        <h1 style="margin:0;font-size:28px">Delete your account?</h1>
+        <p style="margin:12px 0 0;font-size:17px;line-height:25px">Your sign-in, email and PIN are deleted. You can't open the app any more.</p>
+        <p style="margin:12px 0 0;font-size:17px;line-height:25px">Your past counts, deliveries and prep ticks <b>stay as restaurant records</b>, shown as "Former staff".</p>
+        <label style="margin-top:20px;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 14px;border-radius:14px;background:var(--surface);font-size:16px"><span style="color:var(--muted)">Password</span><input type="password" value="kitchen2026" style="flex:1;border:0;background:none;outline:none;font-size:17px"></label>
+        <button onClick="{{doDelete}}" style="margin-top:auto;height:56px;border-radius:28px;background:var(--bad);color:#fff;font-size:17px;font-weight:700">Delete my account</button>
+        <button onClick="{{cancelDelete}}" style="min-height:48px;font-size:16px;color:var(--app)">Cancel</button>
+      </sc-if>
+      <sc-if value="{{delDone}}" hint-placeholder-val="{{ false }}">
+        <h1 style="margin:0;font-size:28px">Account deleted</h1>
+        <p style="margin:12px 0 0;font-size:17px;line-height:25px">Your account was deleted on Mon 7 Dec at 9:52 pm. Thanks for your work at LASEN.</p>
+        <a href="SignIn.dc.html" style="margin-top:auto;height:56px;border-radius:28px;background:var(--app);color:var(--on-app);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center">Done</a>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"owner":{"editor":"boolean","default":true},"lastOwner":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { shared: false, sq: true, n: { a: true, b: true, c: true, d: true }, del: null }; }
+  renderVals() {
+    const s = this.state; const owner = this.props.owner ?? true; const last = owner && !!this.props.lastOwner;
+    const N = [['a', 'Invoice ready to check'], ['b', 'Order cut-off reminders']].concat(owner ? [['c', 'Prep issues raised'], ['d', 'Closing count missing at night']] : []);
+    return {
+      owner, name: owner ? 'Mai Nguyen' : 'Linh', initial: owner ? 'A' : 'L', email: owner ? 'owner@lasen.com.au' : 'linh@lasen.com.au', role: owner ? 'Owner' : 'Staff',
+      shared: s.shared, sharedBg: s.shared ? 'var(--ok)' : 'var(--line)', sharedKnob: s.shared ? 22 : 2, flipShared: () => this.setState({ shared: !s.shared }),
+      sq: s.sq, sqTitle: s.sq ? 'Square connected' : 'Square not connected', sqSub: s.sq ? 'Last sync 9:40 pm · today' : 'Connect to bring in daily sales',
+      sqColor: s.sq ? 'var(--ok)' : 'var(--muted)', sqBtn: s.sq ? 'Disconnect' : 'Connect Square', sqBtnColor: s.sq ? 'var(--bad)' : 'var(--app)', flipSq: () => this.setState({ sq: !s.sq }),
+      notes: N.map(([k, label], i) => ({ k: label, on: s.n[k], bg: s.n[k] ? 'var(--ok)' : 'var(--line)', knob: s.n[k] ? 22 : 2, topLine: i ? 'var(--line)' : 'transparent', flip: () => this.setState({ n: { ...s.n, [k]: !s.n[k] } }) })),
+      lastOwner: last, delColor: last ? 'var(--muted)' : 'var(--bad)',
+      askDelete: () => { if (!last) this.setState({ del: 'ask' }); },
+      del: !!s.del, delAsk: s.del === 'ask', delDone: s.del === 'done',
+      doDelete: () => this.setState({ del: 'done' }), cancelDelete: () => this.setState({ del: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today's invoices</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="L sBOH" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink)">
+  <div class="scroll" style="position:absolute;inset:0;padding-bottom:150px;box-sizing:border-box">
+    <div style="padding:56px 16px 0"><a href="Opening.dc.html" style="min-height:44px;display:inline-flex;align-items:center;font-size:17px;color:var(--app)">‹ Opening</a></div>
+    <h1 style="margin:0 16px;font-size:32px;line-height:39px">Today's invoices</h1>
+    <p style="margin:4px 16px 0;font-size:14.5px;color:var(--muted);line-height:20px">Deliveries for Tue 8 Dec. Nothing changes stock until a person checks and confirms.</p>
+
+    <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+      <div style="margin:12px 16px 0;padding:10px 12px;border-radius:14px;background:var(--fill);font-size:14px;line-height:19px">No connection. Your scan is saved and will send when you're back online.</div>
+    </sc-if>
+
+    <sc-for list="{{days}}" as="d" hint-placeholder-count="2">
+      <div style="margin:18px 20px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">{{d.label}}</div>
+      <div style="margin:0 16px;background:var(--surface);border-radius:18px;overflow:hidden">
+        <sc-for list="{{d.rows}}" as="r" hint-placeholder-count="2">
+          <a href="{{r.href}}" style="min-height:64px;padding:10px 12px;display:flex;align-items:center;gap:12px;border-top:1px solid {{r.topLine}}">
+            <div aria-hidden="true" style="width:42px;height:52px;border-radius:6px;background:var(--fill);border:1px solid var(--line);display:flex;align-items:flex-end;justify-content:flex-end;padding:3px;box-sizing:border-box;font-size:10px;font-weight:700;color:var(--muted)">{{r.pages}}</div>
+            <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">{{r.sup}}</div><div style="font-size:13px;color:var(--muted)">{{r.sub}}</div><sc-if value="{{r.hasHelp}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:var(--bad);margin-top:2px">{{r.help}}</div></sc-if></div>
+            <span style="padding:4px 9px;border-radius:10px;font-size:12.5px;font-weight:700;white-space:nowrap;background:{{r.stBg}};color:{{r.stFg}}">{{r.st}}</span>
+          </a>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="position:absolute;left:16px;right:16px;bottom:34px">
+    <button onClick="{{startScan}}" style="width:100%;height:58px;border-radius:29px;background:var(--app);color:var(--on-app);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--shadow)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M7 12h10"></path></svg>Scan a delivery invoice</button>
+  </div>
+
+  <sc-if value="{{banner}}" hint-placeholder-val="{{ false }}">
+    <a href="InvoiceReview.dc.html" class="glass" style="position:absolute;top:12px;left:10px;right:10px;border-radius:22px;padding:12px 14px;display:flex;gap:10px;align-items:center">
+      <img src="/_blob/6bb85f45f505bc48bd9de61adc4cd1df" alt="" style="width:38px;height:38px;border-radius:9px">
+      <div style="flex:1"><div style="font-size:14px;font-weight:700">Stock Control <span style="font-weight:400;color:var(--muted);float:right">now</span></div><div style="font-size:14.5px">Invoice from Fresh Veg Co is ready to check</div></div>
+    </a>
+  </sc-if>
+
+  <sc-if value="{{choose}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--dim)"></div>
+    <div style="position:absolute;left:8px;right:8px;bottom:30px;display:flex;flex-direction:column;gap:8px">
+      <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+        <button onClick="{{openScanner}}" style="width:100%;min-height:58px;font-size:18px;color:var(--app);display:flex;align-items:center;justify-content:center;gap:8px">Scan document (several pages)</button>
+        <button onClick="{{openScanner}}" style="width:100%;min-height:58px;font-size:18px;color:var(--app);border-top:1px solid var(--line)">Choose from Photos</button>
+        <button onClick="{{openScanner}}" style="width:100%;min-height:58px;font-size:18px;color:var(--app);border-top:1px solid var(--line)">Open a PDF invoice</button>
+      </div>
+      <button onClick="{{cancel}}" style="width:100%;min-height:58px;border-radius:16px;background:var(--surface);font-size:18px;font-weight:700;color:var(--app)">Cancel</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{notice}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--bg);padding:90px 28px 34px;box-sizing:border-box;display:flex;flex-direction:column">
+      <div style="width:64px;height:64px;border-radius:18px;background:var(--acc-soft);color:var(--acc);display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:34px;height:34px"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"></path></svg></div>
+      <h1 style="margin:20px 0 8px;font-size:28px;line-height:34px">Before your first scan</h1>
+      <p style="margin:0;font-size:17px;line-height:25px">Invoice photos and PDFs are sent to an <b>outside AI service (Anthropic's Claude)</b> to read the supplier, items, quantities and prices.</p>
+      <p style="margin:12px 0 0;font-size:17px;line-height:25px">Only the invoice is sent. A person always checks the result before stock or prices change.</p>
+      <span style="margin-top:14px;font-size:16px;color:var(--app);font-weight:600">Read the privacy policy</span>
+      <button onClick="{{acceptNotice}}" style="margin-top:auto;height:56px;border-radius:28px;background:var(--app);color:var(--on-app);font-size:17px;font-weight:700">Continue</button>
+      <button onClick="{{cancel}}" style="min-height:48px;font-size:16px;color:var(--app)">Not now</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{scanner}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:#0E1211;color:#fff;display:flex;flex-direction:column">
+      <div style="padding:58px 16px 0;display:flex;justify-content:space-between"><button onClick="{{cancel}}" style="min-height:44px;font-size:17px;color:#fff">Cancel</button><span style="padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.14);font-size:14px;align-self:center">Auto · page found</span></div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center">
+        <div style="width:250px;height:340px;transform:rotate(-3deg);background:#F2EFE6;border:3px solid #6FCB9F;box-shadow:0 0 0 2000px rgba(111,203,159,.07);padding:18px;box-sizing:border-box;color:#3A3A3A;font-size:9px;line-height:14px;font-family:ui-monospace,Menlo,monospace">
+          <b style="font-size:12px">FRESH VEG CO PTY LTD</b><br>TAX INVOICE #FV-20419 · 08/12/26<br><br>LONG RED CHILLI 1KG ...... 2 &nbsp; $18.00<br>ONION BROWN 10KG BAG ...... 1 &nbsp; $14.50<br>CUCUMBER LEB KG ...... 4 &nbsp; $15.60<br>CHIPS 3/8 CUT 2X10KG CTN .. 1 &nbsp; $42.00<br>LEMONGRASS KG ...... 1 &nbsp; $9.80<br>FREIGHT ...... 1 &nbsp; $5.00<br><br>TOTAL INC GST &nbsp; $115.39
+        </div>
+      </div>
+      <div style="padding:0 16px 34px;display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:6px"><span style="width:36px;height:48px;border-radius:4px;background:#F2EFE6"></span><span style="width:36px;height:48px;border-radius:4px;background:#F2EFE6"></span><span style="align-self:center;font-size:14px;margin-left:4px">2 pages</span></div>
+        <span aria-hidden="true" style="width:70px;height:70px;border-radius:35px;border:4px solid #fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center"><span style="width:56px;height:56px;border-radius:28px;background:#fff"></span></span>
+        <button onClick="{{send}}" style="min-height:44px;padding:0 18px;border-radius:22px;background:#6FCB9F;color:#0E1211;font-weight:700;font-size:16px">Send (3)</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dup}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--dim);display:flex;align-items:center;justify-content:center;padding:36px">
+      <div role="alertdialog" style="background:var(--surface);border-radius:22px;padding:20px 18px 14px;text-align:center">
+        <div style="font-size:18px;font-weight:700">Already scanned?</div>
+        <p style="margin:6px 0 14px;font-size:15px;line-height:21px">This invoice looks already scanned (Mon 7 Dec · Harbour Drinks #HD-8812 · $96.20).</p>
+        <a href="InvoiceReview.dc.html" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--app);color:var(--on-app);font-weight:700;font-size:16px">Open it</a>
+        <button onClick="{{dupScan}}" style="width:100%;min-height:48px;font-size:16px;color:var(--app);margin-top:4px">Scan anyway</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"firstScan":{"editor":"boolean","default":true},"offline":{"editor":"boolean","default":false},"showDuplicate":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: null, sent: false, seen: false, banner: false, dupDone: false }; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const s = this.state; const first = (this.props.firstScan ?? true) && !s.seen;
+    const ST = { reading: ['Reading…', 'var(--fill)', 'var(--muted)'], ready: ['Ready to check', 'var(--acc-soft)', 'var(--acc)'], conf: ['Confirmed', 'var(--ok-soft)', 'var(--ok)'], saved: ['Saved only', 'var(--fill)', 'var(--muted)'], bad: ["Couldn't read", 'var(--bad-soft)', 'var(--bad)'] };
+    const row = (sup, sub, st, pages, href, help) => ({ sup, sub, pages, href, help: help || '', hasHelp: !!help, st: ST[st][0], stBg: ST[st][1], stFg: ST[st][2] });
+    const today = [];
+    if (s.sent) today.push(row('New invoice', s.banner ? 'Fresh Veg Co · 5 lines · just now' : 'Sent 8:14 am · takes up to 2 min', s.banner ? 'ready' : 'reading', '3p', 'InvoiceReview.dc.html'));
+    today.push(row('Southside Meats', '6 lines · scanned by Linh 7:58 am', 'ready', '1p', 'InvoiceReview.dc.html'));
+    today.push(row('Saigon Pantry', '— · scanned by Minh 7:51 am', 'bad', '1p', 'Invoices.dc.html', 'Try a clearer, flatter photo'));
+    const yday = [row('Harbour Drinks', '4 lines · Confirmed by Mai 10:12 am', 'conf', '2p', 'InvoiceReview.dc.html'), row('Fresh Veg Co', '7 lines · Saved by Linh', 'saved', '1p', 'InvoiceReview.dc.html')];
+    const mark = rows => rows.map((r, n) => ({ ...r, topLine: n ? 'var(--line)' : 'transparent' }));
+    return {
+      offline: !!this.props.offline,
+      days: [{ label: 'Today · Tue 8 Dec', rows: mark(today) }, { label: 'Mon 7 Dec', rows: mark(yday) }],
+      choose: s.step === 'choose', notice: s.step === 'notice', scanner: s.step === 'scan', banner: s.banner,
+      dup: !!this.props.showDuplicate && !s.dupDone,
+      dupScan: () => this.setState({ dupDone: true }),
+      startScan: () => this.setState({ step: first ? 'notice' : 'choose' }),
+      acceptNotice: () => this.setState({ seen: true, step: 'choose' }),
+      openScanner: () => this.setState({ step: 'scan' }),
+      cancel: () => this.setState({ step: null }),
+      send: () => { this.setState({ step: null, sent: true, banner: false }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ banner: true }), 2500); }
+    };
+  }
+}
+</script>
+</body>
+</html>

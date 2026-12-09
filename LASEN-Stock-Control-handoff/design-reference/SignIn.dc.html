@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="L sAPP" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:0 24px;box-sizing:border-box">
+  <sc-if value="{{demo}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;top:54px;left:0;right:0;display:flex;justify-content:center"><span style="padding:5px 12px;border-radius:14px;background:#5B3FA8;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.6px">DEMO RESTAURANT · NOT REAL DATA</span></div>
+  </sc-if>
+  <div style="margin-top:132px;display:flex;flex-direction:column;align-items:center;gap:6px">
+    <img src="/_blob/6bb85f45f505bc48bd9de61adc4cd1df" alt="LASEN" style="width:112px;height:112px;border-radius:26px;box-shadow:0 10px 30px rgba(0,74,173,.25)">
+    <div style="font-size:20px;font-weight:600;margin-top:10px">Stock Control</div>
+  </div>
+
+  <sc-if value="{{isSign}}" hint-placeholder-val="{{ true }}">
+    <div style="margin-top:36px;display:flex;flex-direction:column;gap:12px">
+      <div style="background:var(--surface);border-radius:14px;overflow:hidden">
+        <label style="display:flex;align-items:center;min-height:54px;padding:0 14px;gap:10px"><span style="width:76px;font-size:16px;color:var(--muted)">Email</span><input type="email" value="linh@lasen.com.au" style="flex:1;border:0;background:none;outline:none;font-size:17px"></label>
+        <label style="display:flex;align-items:center;min-height:54px;padding:0 14px;gap:10px;border-top:1px solid var(--line)"><span style="width:76px;font-size:16px;color:var(--muted)">Password</span><input type="password" value="kitchen2026" style="flex:1;border:0;background:none;outline:none;font-size:17px"></label>
+      </div>
+      <sc-if value="{{hasMsg}}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="padding:10px 12px;border-radius:12px;background:{{msgBg}};font-size:14.5px;line-height:20px;display:flex;gap:8px;align-items:flex-start"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:{{msgFg}};margin-top:1px"><path d="{{msgIcon}}"></path></svg><span>{{msg}}</span></div>
+      </sc-if>
+      <button onClick="{{signIn}}" style="height:54px;border-radius:27px;background:var(--app);color:var(--on-app);font-size:17px;font-weight:700">Sign in</button>
+      <button onClick="{{forgot}}" style="min-height:44px;font-size:15px;color:var(--app);font-weight:600">Forgot password?</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isSet}}" hint-placeholder-val="{{ false }}">
+    <div style="margin-top:28px;display:flex;flex-direction:column;gap:12px">
+      <div><h1 style="margin:0;font-size:24px">Set your password</h1><p style="margin:4px 0 0;font-size:15px;color:var(--muted);line-height:21px">Hi Linh. Mai added you to LASEN as <b style="color:var(--ink)">Staff</b>. Choose a password to sign in.</p></div>
+      <div style="background:var(--surface);border-radius:14px;overflow:hidden">
+        <label style="display:flex;align-items:center;min-height:54px;padding:0 14px;gap:10px"><span style="width:110px;font-size:16px;color:var(--muted)">Password</span><input type="password" value="kitchen2026" style="flex:1;border:0;background:none;outline:none;font-size:17px"></label>
+        <label style="display:flex;align-items:center;min-height:54px;padding:0 14px;gap:10px;border-top:1px solid var(--line)"><span style="width:110px;font-size:16px;color:var(--muted)">Type it again</span><input type="password" value="kitchen2026" style="flex:1;border:0;background:none;outline:none;font-size:17px"></label>
+      </div>
+      <div style="font-size:14px;color:var(--ok);display:flex;gap:6px;align-items:center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>At least 8 characters · Both match</div>
+      <a href="Main.dc.html" style="height:54px;border-radius:27px;background:var(--app);color:var(--on-app);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center">Save and sign in</a>
+    </div>
+  </sc-if>
+
+  <div style="margin-top:auto;padding-bottom:28px;text-align:center;font-size:13px;color:var(--muted);line-height:19px">No account? Ask the owner to add you.<br><span style="color:var(--app)">Privacy policy</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["Sign in","Wrong password","No connection","Account disabled","Reset sent","Set your password"],"default":"Sign in"},"demo":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+const MSG = {
+  'Wrong password': ['Email or password is wrong. Try again, or tap Forgot password.', 'bad'],
+  'No connection': ['No internet. Sign in needs a connection the first time. Try again when you have Wi-Fi.', 'muted'],
+  'Account disabled': ['This account can’t open the app any more. Ask the owner if this is a mistake.', 'bad'],
+  'Reset sent': ['We sent a reset link to linh@lasen.com.au.', 'ok']
+};
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { local: null }; }
+  renderVals() {
+    const screen = this.state.local || this.props.screen || 'Sign in';
+    const m = MSG[screen];
+    const tone = m ? m[1] : 'muted';
+    return {
+      demo: !!this.props.demo, isSign: screen !== 'Set your password', isSet: screen === 'Set your password',
+      hasMsg: !!m, msg: m ? m[0] : '',
+      msgBg: tone === 'bad' ? 'var(--bad-soft)' : tone === 'ok' ? 'var(--ok-soft)' : 'var(--fill)',
+      msgFg: tone === 'bad' ? 'var(--bad)' : tone === 'ok' ? 'var(--ok)' : 'var(--muted)',
+      msgIcon: tone === 'ok' ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 4l9 16H3zM12 10v4M12 17h.01',
+      signIn: () => this.setState({ local: screen === 'Sign in' ? 'Wrong password' : 'Set your password' }),
+      forgot: () => this.setState({ local: 'Reset sent' })
+    };
+  }
+}
+</script>
+</body>
+</html>

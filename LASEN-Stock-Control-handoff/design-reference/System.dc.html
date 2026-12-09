@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Navigation and design system</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="L sBOH" style="width:1440px;height:1000px;box-sizing:border-box;padding:44px 48px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div><h1 style="margin:0;font-size:36px;letter-spacing:-.3px">LASEN Stock Control · navigation + design system</h1><p style="margin:6px 0 0;font-size:16px;color:var(--muted)">iOS 26 · SF Pro with Dynamic Type · tabular numbers · neutral glass bars, section colour lives in the content</p></div>
+    <div style="display:flex;align-items:center;gap:14px"><img src="/_blob/6bb85f45f505bc48bd9de61adc4cd1df" alt="LASEN app icon" style="width:72px;height:72px;border-radius:16px"><img src="/_blob/6bb85f45f505bc48bd9de61adc4cd1df" alt="" style="width:40px;height:40px;border-radius:9px"><img src="/_blob/6bb85f45f505bc48bd9de61adc4cd1df" alt="" style="width:29px;height:29px;border-radius:7px"><span style="font-size:13px;color:var(--muted);line-height:18px">App icon: the LASEN logo<br>Press Play on any phone screen to try it</span></div>
+  </div>
+
+  <div style="flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;min-height:0">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <section style="background:var(--surface);border-radius:20px;padding:18px">
+        <h2 style="margin:0 0 10px;font-size:18px">Tab bar · 4 tabs for Staff, 5 for Owner</h2>
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+          <div style="display:flex;gap:12px;padding:7px 0;border-top:1px solid {{t.line}}"><b style="width:74px;font-size:15px;color:var(--app)">{{t.k}}</b><span style="flex:1;font-size:14px;line-height:19px;color:var(--muted)">{{t.v}}</span></div>
+        </sc-for>
+        <p style="margin:10px 0 0;font-size:13px;color:var(--muted);line-height:18px">Settings + Staff accounts sit behind the person button (top right) on every tab. Tabs never change while the app is open; a Manager role would only change what is inside them.</p>
+      </section>
+      <section style="background:var(--surface);border-radius:20px;padding:18px">
+        <h2 style="margin:0 0 10px;font-size:18px">Owner vs Staff</h2>
+        <div style="display:grid;grid-template-columns:1.6fr 1fr 1fr;font-size:14px;row-gap:7px">
+          <b>Feature</b><b>Staff</b><b>Owner</b>
+          <span>Cost tab</span><span style="color:var(--muted)">hidden</span><span style="color:var(--ok)">✓</span>
+          <span>Staff accounts</span><span style="color:var(--muted)">hidden</span><span style="color:var(--ok)">✓</span>
+          <span>Prices in invoice review</span><span style="color:var(--muted)">hidden</span><span style="color:var(--ok)">✓</span>
+          <span>Undo invoice</span><span style="color:var(--muted)">hidden</span><span style="color:var(--ok)">✓</span>
+          <span>Day status line</span><span style="color:var(--muted)">hidden</span><span style="color:var(--ok)">✓</span>
+        </div>
+      </section>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <section style="background:var(--surface);border-radius:20px;padding:18px">
+        <h2 style="margin:0 0 10px;font-size:18px">Colour tokens · light / dark</h2>
+        <sc-for list="{{tokens}}" as="c" hint-placeholder-count="12">
+          <div style="display:flex;align-items:center;gap:7px;padding:3px 0">
+            <span style="width:88px;font-size:13px;font-weight:600">{{c.k}}</span>
+            <span style="width:26px;height:26px;border-radius:7px;background:{{c.l}};border:1px solid rgba(0,0,0,.1)"></span><code style="width:62px;font-size:11.5px;color:var(--muted)">{{c.l}}</code>
+            <span style="width:26px;height:26px;border-radius:7px;background:{{c.d}};border:1px solid rgba(0,0,0,.1)"></span><code style="width:62px;font-size:11.5px;color:var(--muted)">{{c.d}}</code>
+                      </div>
+        </sc-for>
+        <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:17px">Refined from the web app: Muted and the section blue darkened a little so small text passes 4.5:1. LASEN blue (from the logo) is the one fixed app colour: selected tab, links, every button and stepper. One section blue (FOH and BOH alike) marks the section: switch, headers, progress bar, item tiles.</p>
+      </section>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <section style="background:var(--surface);border-radius:20px;padding:18px">
+        <h2 style="margin:0 0 8px;font-size:18px">Type · SF Pro, Dynamic Type</h2>
+        <div style="font-size:34px;font-weight:700;line-height:40px">Title 34</div>
+        <div style="font-size:22px;font-weight:700">Title 22 · Pho stock</div>
+        <div style="font-size:17px;font-weight:600">Headline 17 · Finish</div>
+        <div style="font-size:16px">Body 16 · Chilli paste</div>
+        <div style="font-size:13px;color:var(--muted)">Footnote 13 · Par 3 kg · Opening 2.5</div>
+        <div style="font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Section header 13</div>
+        <div style="font-size:40px;font-weight:700;font-variant-numeric:tabular-nums">12.75 <span style="font-size:15px;color:var(--muted);font-weight:500">keypad 40 · tabular</span></div>
+      </section>
+      <section style="background:var(--surface);border-radius:20px;padding:18px;font-size:14px;line-height:20px">
+        <h2 style="margin:0 0 8px;font-size:18px">Interactions</h2>
+        <b>Stepper</b> LASEN blue in every section. − / + step 1 (0.5 for kg and L); hold to repeat. Light haptic on each tap.<br>
+        <b>Keypad</b> tap the value: in-app pad with ¼ ½ ¾, Out (= 0), pack +/− and Save · Next, which jumps to the next uncounted item.<br>
+        <b>Swipe</b> left on a row: Mark low / Skip / Raise issue / Delete (red, confirms).<br>
+        <b>Haptics</b> success on save, warning on a count check, error on a failed save.<br>
+        <b>Saving</b> every tap saves on the phone; status shows in place, never a pop-up.
+      </section>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <section style="background:var(--surface);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px">
+        <h2 style="margin:0;font-size:18px">Components</h2>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+          <span style="min-height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surface);color:var(--foh);border:1.5px solid var(--line)"><b style="letter-spacing:.6px">FOH</b><span style="font-size:12px">Floor · Bar</span></span>
+          <span style="min-height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--boh);color:#fff"><b style="letter-spacing:.6px">BOH</b><span style="font-size:12px">Kitchen · Storeroom</span></span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+          <span style="width:44px;height:44px;border-radius:12px;background:var(--app-soft);color:var(--app);font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center">−</span>
+          <span style="width:58px;height:44px;border-radius:12px;border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1"><b style="font-size:18px">2.5</b><span style="font-size:10.5px;color:var(--muted)">kg</span></span>
+          <span style="width:44px;height:44px;border-radius:12px;background:var(--app);color:var(--on-app);font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center">+</span>
+          <span style="width:58px;height:44px;border-radius:12px;border:1.5px dashed var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:var(--muted)"><span style="font-size:18px">3</span><span style="font-size:10.5px">pre-filled</span></span>
+          <span style="font-size:12.5px;color:var(--muted);line-height:16px">Stepper 44 pt<br>solid = confirmed</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+          <span style="height:44px;border-radius:12px;background:var(--app-soft);color:var(--app);font-size:19px;font-weight:600;display:flex;align-items:center;justify-content:center">¼</span><span style="height:44px;border-radius:12px;background:var(--app-soft);color:var(--app);font-size:19px;font-weight:600;display:flex;align-items:center;justify-content:center">½</span><span style="height:44px;border-radius:12px;background:var(--app-soft);color:var(--app);font-size:19px;font-weight:600;display:flex;align-items:center;justify-content:center">¾</span><span style="height:44px;border-radius:12px;background:var(--bad-soft);color:var(--bad);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center">Out</span>
+        </div>
+        <span style="height:56px;border-radius:28px;background:var(--app);color:var(--on-app);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center">Finish BOH closing</span>
+        <div style="padding:8px 8px 8px 10px;border-radius:10px;background:var(--bad-soft);display:flex;align-items:center;gap:8px;font-size:13.5px"><span style="flex:1">Out? Expected 24 pcs</span><span style="padding:8px 12px;border-radius:10px;background:var(--surface);font-weight:600">It's right</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;font-weight:700">
+          <span style="padding:4px 9px;border-radius:10px;background:var(--fill);color:var(--muted)">Reading…</span>
+          <span style="padding:4px 9px;border-radius:10px;background:var(--boh-soft);color:var(--boh)">Ready to check</span>
+          <span style="padding:4px 9px;border-radius:10px;background:var(--ok-soft);color:var(--ok)">Confirmed</span>
+          <span style="padding:4px 9px;border-radius:10px;background:var(--bad-soft);color:var(--bad)">Couldn't read</span>
+          <span style="padding:4px 9px;border-radius:10px;background:var(--boh);color:#fff">NEW</span>
+          <span style="padding:4px 9px;border-radius:10px;background:#5B3FA8;color:#fff">DEMO RESTAURANT</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)">
+          <span>☁︎✓ All synced</span><span>☁︎↑ Syncing 3 changes…</span><span>☁︎⁄ Offline · Saved on phone · 3 waiting</span>
+          <span style="font-size:12px">Calm grey text in the top-left, never red, never a pop-up.</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tabs = [['Count', 'Opening / Closing switch inside · FOH/BOH · today’s invoices (from Opening) · Owner day status line'], ['Order', 'Grouped by supplier · cut-off times · Send / Copy / Send all'], ['Prep', 'Today’s prep (opening) · Plan for tomorrow (closing)'], ['Kitchen', 'Recipes + Items, Suppliers inside Items'], ['Cost', 'Owner only · Food cost, Prices, Price updates, Expected vs actual, Menu links']]
+      .map(([k, v], i) => ({ k, v, line: i ? 'var(--line)' : 'transparent' }));
+    const tokens = [['Background', '#EEF1EC', '#151C1A', 'app'], ['Surface', '#FFFFFF', '#1F2826', 'cards, rows'], ['Ink', '#1E2B28', '#E8EFEC', 'main text'], ['Muted', '#56635F', '#9AA8A3', 'secondary'], ['Line', '#D9DFD8', '#2F3A37', 'separators'], ['FOH accent', '#2A6787', '#6BB3D3', 'Floor · Bar'], ['FOH soft', '#DCEBF2', '#1E3440', 'tints'], ['BOH accent', '#2A6787', '#6BB3D3', 'same as FOH'], ['BOH soft', '#DCEBF2', '#1E3440', 'same as FOH'], ['Bad / short', '#B3402F', '#E58A78', 'warnings'], ['OK', '#2B7656', '#6FCB9F', 'done, enough'], ['LASEN blue', '#004AAD', '#7FA8F0', 'app colour']]
+      .map(([k, l, d, u]) => ({ k, l, d, u }));
+    return { tabs, tokens };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opening count</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink)">
+  <div class="scroll" style="position:absolute;inset:0;padding-bottom:190px;box-sizing:border-box">
+    <div style="padding:56px 16px 0;display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18zM9.5 13.5l2 2 3.5-3.5"></path></svg>
+        <span>All synced</span>
+      </div>
+      <a href="Settings.dc.html" aria-label="Account and settings" class="glass" style="width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1.4-3.6 4.2-5 7.5-5s6.1 1.4 7.5 5"></path></svg>
+      </a>
+    </div>
+    <div style="padding:4px 16px 0;display:flex;align-items:flex-end;justify-content:space-between">
+      <h1 style="margin:0;font-size:34px;line-height:41px;font-weight:700">Opening</h1>
+      <span style="min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--app)">Today · Tue 8 Dec</span>
+    </div>
+
+    <div style="margin:12px 16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--fill);border-radius:12px;padding:3px">
+      <span aria-current="page" style="height:34px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;border-radius:9px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12)">Opening</span>
+      <a href="Main.dc.html" style="height:34px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;border-radius:9px">Closing</a>
+    </div>
+
+    <div style="margin:10px 16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <sc-for list="{{sections}}" as="s" hint-placeholder-count="2">
+        <button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="min-height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:{{s.bg}};color:{{s.fg}};border:1.5px solid {{s.border}}">
+          <span style="font-size:16px;font-weight:700;letter-spacing:.6px">{{s.k}}</span><span style="font-size:12px;opacity:.9">{{s.sub}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <a href="Invoices.dc.html" style="margin:12px 16px 0;padding:12px 14px;border-radius:16px;background:var(--surface);display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"></path></svg></div>
+      <div style="flex:1"><div style="font-size:16px;font-weight:700">Today's invoices</div><div style="font-size:13.5px;color:var(--muted)">1 ready to check · 1 reading… · Scan a delivery</div></div>
+      <span style="min-width:24px;height:24px;border-radius:12px;background:var(--bad);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span>
+    </a>
+
+    <a href="Prep.dc.html" style="margin:8px 16px 0;padding:0 14px;min-height:48px;border-radius:14px;background:var(--app-soft);display:flex;align-items:center;gap:8px;font-size:15px">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--acc)"><path d="M10 6h10M10 12h10M10 18h10M4 6l1.2 1.2L7.5 5M4 12l1.2 1.2L7.5 11M4.5 18h2"></path></svg>
+      <span style="flex:1"><b>3 prep tasks waiting</b></span><span style="font-weight:600;color:var(--acc)">Open Prep ›</span>
+    </a>
+
+    <div style="margin:14px 16px 0">
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span><b style="color:var(--acc)">{{sec}}</b> · Counted <b>{{done}}</b> / {{total}}</span><span style="color:var(--muted)">{{preCount}} pre-filled</span></div>
+      <div style="margin-top:6px;height:8px;border-radius:4px;background:var(--fill);overflow:hidden"><div style="height:100%;width:{{pct}}%;background:var(--acc)"></div></div>
+    </div>
+
+    <div style="margin:10px 16px 0;padding:10px 12px;border-radius:14px;background:var(--surface);display:flex;align-items:center;gap:10px">
+      <div style="flex:1;font-size:13.5px;line-height:18px;color:var(--muted)"><span style="display:inline-block;width:22px;height:14px;border:1.5px dashed var(--muted);border-radius:4px;vertical-align:-3px"></span> Pre-filled = last closing + today's delivery. Change only what's different.</div>
+      <button onClick="{{acceptAll}}" style="min-height:44px;padding:0 12px;border-radius:12px;background:var(--app);color:var(--on-app);font-weight:700;font-size:14px">Accept all</button>
+    </div>
+
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+      <div style="margin:16px 16px 0">
+        <div style="display:flex;align-items:center;gap:8px;padding:0 4px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)"><span style="width:8px;height:8px;border-radius:4px;background:var(--acc)"></span>{{g.cat}}</div>
+        <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+          <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+            <div style="padding:10px 12px;border-top:1px solid {{it.topLine}};display:flex;align-items:center;gap:10px">
+              <div aria-hidden="true" style="width:40px;height:40px;border-radius:10px;background:var(--acc-soft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">{{it.thumb}}</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:16px;font-weight:600">{{it.name}}</div>
+                <div style="font-size:12.5px;color:{{it.subColor}};line-height:17px">{{it.sub}}</div>
+              </div>
+              <button aria-label="Less" style="width:40px;height:44px;border-radius:12px;background:var(--app-soft);color:var(--app);font-size:22px;font-weight:600">−</button>
+              <button onClick="{{it.tap}}" aria-label="Confirm or type amount" style="width:60px;height:44px;border-radius:12px;border:1.5px {{it.border}} {{it.borderColor}};background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1">
+                <span style="font-size:18px;font-weight:{{it.weight}};color:{{it.valColor}}">{{it.value}}</span><span style="font-size:10.5px;color:var(--muted);margin-top:2px">{{it.unit}}</span>
+              </button>
+              <button aria-label="More" style="width:40px;height:44px;border-radius:12px;background:var(--app);color:var(--on-app);font-size:22px;font-weight:600">+</button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="margin:20px 16px 0">
+      <div style="padding:0 4px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Not counted items · 3</div>
+      <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+        <div style="min-height:56px;padding:0 12px;display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:16px;font-weight:600">Beef Brisket</div><div style="font-size:13px;color:var(--bad)">Marked low · Linh · yesterday</div></div><span style="min-height:40px;padding:0 14px;border-radius:20px;background:var(--bad);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center">Low ✓</span></div>
+        <div style="min-height:56px;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)"><div style="flex:1"><div style="font-size:16px;font-weight:600">Chicken Marryland</div><div style="font-size:13px;color:var(--muted)">Fresh · not counted</div></div><span style="min-height:40px;padding:0 14px;border-radius:20px;background:var(--fill);font-weight:600;font-size:14px;display:flex;align-items:center">Mark low</span></div>
+        <div style="min-height:56px;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)"><div style="flex:1"><div style="font-size:16px;font-weight:600">Cucumber</div><div style="font-size:13px;color:var(--muted)">Fresh · not counted</div></div><span style="min-height:40px;padding:0 14px;border-radius:20px;background:var(--fill);font-weight:600;font-size:14px;display:flex;align-items:center">Mark low</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:16px;right:16px;bottom:104px"><a href="Main.dc.html" style="width:100%;height:56px;border-radius:28px;background:var(--app);color:var(--on-app);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)">Finish {{sec}} opening</a></div>
+  <div style="position:absolute;left:0;bottom:0"><dc-import name="TabBar" active="count" owner="{{ false }}" hint-size="390px,96px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const DATA = { BOH: [
+  { cat: 'Sauce', items: [
+    { id: 'cp', name: 'Chilli paste', unit: 'kg', v: 2, src: 'Last closing 2', who: 'Linh · 7:42 am', conf: true },
+    { id: 'hp', name: 'Hoisin Peanut sauce', unit: 'kg', v: 1.5, src: 'Last closing 1.5' },
+    { id: 'ao', name: 'Annatto oil', unit: 'L', v: 0.75, src: 'Last closing 0.75' } ] },
+  { cat: 'Frozen Ingredients', items: [
+    { id: 'ch', name: 'Chips', unit: 'kg', v: 23, src: 'Closing 3 + delivered 20 (Fresh Veg Co)' },
+    { id: 'fd', name: 'Frozen Dough', unit: 'pcs', v: 24, src: 'Last closing 24' },
+    { id: 'fp', name: 'Frozen Pate', unit: 'kg', v: 1, src: 'Last closing 1' } ] },
+  { cat: 'Veggies', items: [
+    { id: 'lc', name: 'Long red chilli', unit: 'kg', v: 0.5, src: 'Last closing 0.5' },
+    { id: 'on', name: 'Onion', unit: 'kg', v: 3, src: 'Last closing 3', who: 'Minh · 7:40 am', conf: true } ] } ],
+  FOH: [
+  { cat: 'Soft Drink', items: [
+    { id: 'pe', name: 'Pepsi', unit: 'can', v: 38, src: 'Closing 14 + delivered 24 (Harbour Drinks)' },
+    { id: 'pm', name: 'Pepsi Max', unit: 'can', v: 6, src: 'Last closing 6' },
+    { id: 'le', name: 'Lemonade', unit: 'can', v: 4, src: 'Last closing 4' } ] },
+  { cat: 'Milk & Cream', items: [
+    { id: 'fm', name: 'Full-cream Milk', unit: 'bottle', v: 1, src: 'Last closing 1', who: 'Thảo · 7:30 am', conf: true },
+    { id: 'om', name: 'Milklab Oatmilk', unit: 'bottle', v: 1, src: 'Last closing 1' } ] } ] };
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sec: 'BOH', conf: {} }; }
+  renderVals() {
+    const s = this.state; const all = []; DATA[s.sec].forEach(g => g.items.forEach(i => all.push(i)));
+    const isC = i => i.conf || s.conf[i.id];
+    const done = all.filter(isC).length;
+    const groups = DATA[s.sec].map(g => ({ cat: g.cat, items: g.items.map((i, n) => {
+      const c = isC(i);
+      return { name: i.name, unit: i.unit, thumb: i.name[0], value: String(i.v), topLine: n ? 'var(--line)' : 'transparent',
+        sub: c ? (i.who || 'You · just now') : 'Pre-filled · ' + i.src, subColor: c ? 'var(--muted)' : 'var(--acc)',
+        border: c ? 'solid' : 'dashed', borderColor: c ? 'var(--line)' : 'var(--muted)', weight: c ? 700 : 500, valColor: c ? 'var(--ink)' : 'var(--muted)',
+        tap: () => this.setState({ conf: { ...s.conf, [i.id]: !s.conf[i.id] } }) };
+    }) }));
+    const sections = [['FOH', 'Floor · Bar'], ['BOH', 'Kitchen · Storeroom']].map(([k, sub]) => {
+      const on = s.sec === k; const c = k === 'FOH' ? 'var(--foh)' : 'var(--boh)';
+      return { k, sub, on, bg: on ? c : 'var(--surface)', fg: on ? 'var(--on-acc)' : c, border: on ? c : 'var(--line)', pick: () => this.setState({ sec: k }) };
+    });
+    return { rootClass: 'L s' + s.sec, sec: s.sec, sections, groups, done, total: all.length, preCount: all.length - done,
+      pct: Math.round(done / all.length * 100),
+      acceptAll: () => { const c = { ...s.conf }; all.forEach(i => c[i.id] = true); this.setState({ conf: c }); } };
+  }
+}
+</script>
+</body>
+</html>

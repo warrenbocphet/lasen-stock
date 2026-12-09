@@ -99,7 +99,7 @@ const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return fmt(d)};
 const r2=x=>Math.round(x*10000)/10000;
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)||n<0?null:r2(n)};
-const S={inv:[],invp:{},invOpen:null,openCat:null,adding:null,q:'',owner:false,team:{},plog:[],scan:null,mgr:false,price:{},fin:{},ct:'day',sec:'FOH',tab:'open',date:fmt(new Date()),items:[],cats:[],recipes:[],prep:{},pt:'plan',counts:{},ready:false,del:null,err:''};
+const S={inv:[],invp:{},invOpen:null,openCat:null,adding:null,q:'',owner:false,plog:[],scan:null,mgr:false,price:{},fin:{},ct:'day',sec:'FOH',tab:'open',date:fmt(new Date()),items:[],cats:[],recipes:[],prep:{},pt:'plan',counts:{},ready:false,del:null,err:''};
 const TABS=[['open','Open'],['close','Close'],['order','Order'],['prep','Prep'],['rec','Recipes'],['cat','Items']];
 const SEED={FOH:{'Soft Drink':[],'Packaging':[],'Syrup':[],'Powder Ingredients':[]},BOH:{'Veggies':[],'Meat':[],'Frozen Ingredients':[],'Sauce':[],'Soup base':[],'Dry Ingredients':[]}};
 let db=null,unsubC=null,unsubP=null,pending=false;
@@ -432,11 +432,10 @@ const unitCost=(id,seen={})=>{
 };
 const money=v=>(v<0?'-':'')+'$'+Math.abs(v).toFixed(2);
 const PKG='kil68wmitdmndhqwthdi';
-function costTabs(){const T=[['day','Daily cost'],['price','Prices'],['scan','Scan invoice']];if(S.owner)T.push(['team','Team']);return `<div class="secs" style="margin-top:0;grid-template-columns:repeat(${T.length},1fr)">${T.map(t=>`<button data-a="ct" data-v="${t[0]}" class="${S.ct===t[0]?'on':''}" style="font-size:13px">${t[1]}</button>`).join('')}</div>`}
+function costTabs(){const T=[['day','Daily cost'],['price','Prices'],['scan','Scan invoice']];return `<div class="secs" style="margin-top:0;grid-template-columns:repeat(${T.length},1fr)">${T.map(t=>`<button data-a="ct" data-v="${t[0]}" class="${S.ct===t[0]?'on':''}" style="font-size:13px">${t[1]}</button>`).join('')}</div>`}
 function costView(){
   if(S.ct==='price')return costTabs()+priceView();
   if(S.ct==='scan')return costTabs()+scanView();
-  if(S.ct==='team'&&S.owner)return costTabs()+teamView();
   const D=S.date,rows=[],unp=[];let nc=0;
   S.items.forEach(i=>{
     const c=cnt(D,i.id),o=haveQty(i.id,D);
@@ -532,13 +531,6 @@ function scanView(deliv){
   if(!deliv&&S.mgr&&S.plog.length)h+=`<div class="hd"><h2>Recent price updates</h2></div>`+S.plog.slice(0,8).map(l=>`<div class="row"><div class="nm"><b>${esc(l.supplier||'Invoice')}</b><small>${esc(l.date)} · ${(l.lines||[]).length} prices updated</small></div></div>`).join('');
   return h;
 }
-function teamView(){
-  const L=Object.keys(S.team).map(id=>({id,...S.team[id]})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  return `<div class="hd"><h2>Team access</h2><span>Owner only</span></div>
-  <div class="empty" style="padding:10px;text-align:left">To let someone open the app, add their email in this artifact’s <b>Share</b> menu: <b>Contributor</b> for staff (counts, prep, recipes), <b>Editor</b> for managers (also sees Cost). Prices and sales are hidden from Contributors. This list is your own record of who has access.</div>
-  ${L.map(m=>`<div class="row"><div class="nm"><b>${esc(m.name)}</b><small>${esc(m.contact)}</small><select class="cs" data-trole="${m.id}"><option ${m.role==='Staff'?'selected':''}>Staff</option><option ${m.role==='Manager'?'selected':''}>Manager</option></select></div><button class="del ${S.del===m.id?'sure':''}" data-a="delteam" data-id="${m.id}">${S.del===m.id?'Remove?':'Remove'}</button></div>`).join('')||'<div class="empty">No team members yet.</div>'}
-  <div class="add"><h3>Add team member</h3><div class="g2"><input id="tn" placeholder="Name"><input id="tc" placeholder="Email or phone"></div><select class="cs" id="tr"><option>Staff</option><option>Manager</option></select><button class="btn" data-a="addteam">Add</button></div>`;
-}
 function priceView(){
   const L=S.items.filter(match).sort((a,b)=>(a.section<b.section?1:a.section>b.section?-1:0)||String(catLbl(a)).localeCompare(catLbl(b))||byName(a,b));
   let last='';
@@ -609,11 +601,6 @@ document.addEventListener('click',async e=>{
   else if(a==='scansave'){if(S.scan&&S.scan.res){saveInvoice(S.scan);toast('Invoice saved');S.scan=null}}
   else if(a==='invopen'){S.invOpen=S.invOpen===id?null:id}
   else if(a==='deliv'){S.q='';S.tab='deliv'}
-  else if(a==='addteam'){
-    const n=$('#tn').value.trim(),c=$('#tc').value.trim();if(!n||!c){toast('Enter a name and an email or phone');return}
-    try{await db.collection('team').add({name:n,contact:c,role:$('#tr').value,at:Date.now()});toast('Added '+n)}catch(x){fail(x)}
-  }
-  else if(a==='delteam'){if(S.del===id){S.del=null;db.collection('team').doc(id).delete().catch(fail)}else S.del=id}
   else if(a==='mv'){if(!db)return;moveItem(b.dataset.k,id,+b.dataset.d)}
   else if(a==='sugadd'){if(!db)return;setBatch(id,+b.dataset.n)}
   else if(a==='sugall'){if(!db)return;suggestions(prepDate()).filter(x=>x.st==='make').forEach(x=>setBatch(x.r.id,x.b))}
@@ -689,7 +676,6 @@ document.addEventListener('change',e=>{
   else if(t.dataset.sp!==undefined){const r=S.scan.res[+t.dataset.sp];r.price=t.value.trim();r.apply=!!(r.item&&(num(r.qty)>0||(S.mgr&&num(r.price)>0)));render(true)}
   else if(t.dataset.sq!==undefined){const r=S.scan.res[+t.dataset.sq];r.qty=t.value.trim();r.apply=!!(r.item&&(num(r.qty)>0||(S.mgr&&num(r.price)>0)));render(true)}
   else if(t.dataset.ename){const [k,id]=t.dataset.ename.split('|'),nm=t.value.trim();if(nm)db.collection(k==='cat'?'cats':k==='rec'?'recipes':'items').doc(id).update({name:nm}).catch(fail)}
-  else if(t.dataset.trole){db.collection('team').doc(t.dataset.trole).update({role:t.value}).catch(fail)}
   else if(t.dataset.cnt){db.collection('items').doc(t.dataset.cnt).update({off:!t.checked}).catch(fail)}
   else if(t.dataset.sales!==undefined){const v=t.value.trim()===''?null:num(t.value);db.collection('fin').doc(S.date).set({date:S.date,sales:v}).catch(fail)}
   else if(t.dataset.pr){const v=t.value.trim()===''?null:num(t.value);const p={...S.price};if(v==null)delete p[t.dataset.pr];else p[t.dataset.pr]=v;S.price=p;db.collection('prices').doc('all').set({p}).catch(fail)}
@@ -748,7 +734,6 @@ async function init(){
   if(S.mgr){
     db.collection('prices').doc('all').onSnapshot(d=>{const x=d&&d.data&&d.data();S.price=(x&&x.p)||{};render()},()=>{});
     db.collection('pricelog').onSnapshot(q=>{S.plog=q.docs.map(d=>d.data()).sort((a,b)=>(b.at||0)-(a.at||0));render()},()=>{});
-    if(S.owner)db.collection('team').onSnapshot(q=>{S.team={};q.docs.forEach(d=>{S.team[d.id]=d.data()});render()},()=>{});
     db.collection('fin').onSnapshot(q=>{S.fin={};q.docs.forEach(d=>{S.fin[d.id]=d.data()});render()},()=>{});
   }
   render(true);

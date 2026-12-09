@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cost</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{mode}} sAPP" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink)">
+  <div class="scroll" style="position:absolute;inset:0;padding-bottom:120px;box-sizing:border-box">
+    <div style="padding:56px 16px 0;display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--muted)">Owner only · Square synced 9:40 pm</span><span class="glass" style="min-height:40px;padding:0 14px;border-radius:20px;font-size:14px;font-weight:600;color:var(--app);display:flex;align-items:center">Last 7 days ▾</span></div>
+    <h1 style="margin:4px 16px 0;font-size:34px">Cost</h1>
+    <div class="scroll" style="margin:10px 0 0;padding:0 16px;display:flex;gap:6px;overflow-x:auto">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex:none;min-height:38px;padding:0 14px;border-radius:19px;font-size:14.5px;font-weight:600;background:{{t.bg}};color:{{t.fg}}">{{t.k}}</button></sc-for>
+    </div>
+
+    <sc-if value="{{isFood}}" hint-placeholder-val="{{ true }}">
+      <div style="margin:14px 16px 0;padding:16px;border-radius:20px;background:var(--surface)">
+        <div style="font-size:14px;color:var(--muted)">Food cost · Tue 1 – Mon 7 Dec</div>
+        <div style="font-size:38px;font-weight:800;letter-spacing:-.5px;margin-top:2px">$6,284.50</div>
+        <div style="font-size:17px"><b>30.8%</b> of sales <span style="color:var(--muted)">($20,404 ex GST)</span></div>
+        <div aria-label="Food cost percent per day" style="margin-top:14px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:110px">
+          <sc-for list="{{bars}}" as="b" hint-placeholder-count="7"><button onClick="{{b.pick}}" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:110px"><span style="font-size:11px;color:var(--muted)">{{b.p}}</span><span style="width:100%;height:{{b.h}}px;border-radius:6px;background:{{b.c}}"></span><span style="font-size:11.5px;font-weight:{{b.w}}">{{b.d}}</span></button></sc-for>
+        </div>
+        <div style="margin-top:6px;font-size:12.5px;color:var(--muted)">Red = over 31% of sales · tap a day for its detail</div>
+      </div>
+      <div style="margin:10px 16px 0;background:var(--surface);border-radius:18px;overflow:hidden">
+        <sc-for list="{{split}}" as="x" hint-placeholder-count="4"><div style="min-height:50px;padding:0 14px;display:flex;align-items:center;gap:8px;border-top:1px solid {{x.topLine}}"><span style="width:8px;height:8px;border-radius:4px;background:{{x.dot}}"></span><span style="flex:1;font-size:15.5px;font-weight:{{x.w}}">{{x.k}}</span><span style="font-size:15.5px;font-weight:{{x.w}}">{{x.v}}</span><span style="width:52px;text-align:right;color:var(--muted);font-size:14px">{{x.p}}</span></div></sc-for>
+      </div>
+      <div style="margin:10px 16px 0;padding:12px 14px;border-radius:16px;background:var(--bad-soft);font-size:14px;line-height:21px">
+        <b>Check before trusting the number</b><br>• 3 items have no price<br>• 1 item used a negative amount (Frozen Pate) — check invoices<br>• 2 priced items not counted on Sun 6 Dec
+      </div>
+      <div style="margin:18px 20px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Usage × price · highest first</div>
+      <div style="margin:0 16px;background:var(--surface);border-radius:18px;overflow:hidden">
+        <sc-for list="{{usage}}" as="u" hint-placeholder-count="5"><div style="min-height:54px;padding:6px 14px;display:flex;align-items:center;border-top:1px solid {{u.topLine}}"><div style="flex:1"><div style="font-size:15.5px;font-weight:600">{{u.n}}</div><div style="font-size:12.5px;color:var(--muted)">{{u.d}}</div></div><b style="font-size:15.5px;color:{{u.c}}">{{u.v}}</b></div></sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isPrices}}" hint-placeholder-val="{{ false }}">
+      <div style="margin:18px 20px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--boh)">BOH › Sauce</div>
+      <div style="margin:0 16px;background:var(--surface);border-radius:18px;overflow:hidden">
+        <div style="min-height:52px;padding:0 14px;display:flex;align-items:center"><span style="flex:1;font-size:16px">Chilli paste</span><span style="color:var(--muted);font-style:italic">$6.84 /kg · from recipe</span></div>
+        <div style="min-height:52px;padding:0 14px;display:flex;align-items:center;border-top:1px solid var(--line)"><span style="flex:1;font-size:16px">Hoisin Peanut sauce</span><span style="padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);font-weight:600">$9.50</span><span style="color:var(--muted);margin-left:6px">/kg</span></div>
+        <div style="min-height:52px;padding:0 14px;display:flex;align-items:center;border-top:1px solid var(--line)"><span style="flex:1;font-size:16px">Annatto oil</span><span style="padding:6px 10px;border-radius:8px;border:1.5px dashed var(--bad);color:var(--bad);font-weight:600">No price</span><span style="color:var(--muted);margin-left:6px">/L</span></div>
+      </div>
+      <div style="margin:18px 20px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--foh)">FOH › Soft Drink</div>
+      <div style="margin:0 16px;background:var(--surface);border-radius:18px;overflow:hidden">
+        <div style="min-height:52px;padding:0 14px;display:flex;align-items:center"><span style="flex:1;font-size:16px">Pepsi</span><span style="padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);font-weight:600">$1.05</span><span style="color:var(--muted);margin-left:6px">/can</span></div>
+        <div style="min-height:52px;padding:0 14px;display:flex;align-items:center;border-top:1px solid var(--line)"><span style="flex:1;font-size:16px">Coconut Water</span><span style="padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);font-weight:600">$3.20</span><span style="color:var(--muted);margin-left:6px">/bottle</span></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isUpd}}" hint-placeholder-val="{{ false }}">
+      <div style="margin:18px 20px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">What went up this week</div>
+      <div style="margin:0 16px;background:var(--surface);border-radius:18px;overflow:hidden">
+        <sc-for list="{{ups}}" as="u" hint-placeholder-count="3"><div style="min-height:54px;padding:6px 14px;display:flex;align-items:center;border-top:1px solid {{u.topLine}}"><div style="flex:1"><div style="font-size:15.5px;font-weight:600">{{u.n}}</div><div style="font-size:12.5px;color:var(--muted)">{{u.d}}</div></div><b style="color:var(--bad)">{{u.v}}</b></div></sc-for>
+      </div>
+      <div style="margin:18px 20px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Price changes from invoices</div>
+      <div style="margin:0 16px;background:var(--surface);border-radius:18px;overflow:hidden">
+        <div style="min-height:54px;padding:6px 14px;display:flex;align-items:center"><div style="flex:1"><div style="font-size:15.5px;font-weight:600">Fresh Veg Co</div><div style="font-size:12.5px;color:var(--muted)">Tue 8 Dec · 2 prices updated</div></div><span style="color:var(--muted)">›</span></div>
+        <div style="padding:4px 14px 10px;font-size:14px;color:var(--muted);line-height:21px">Long red chilli $8.20 → <b style="color:var(--bad)">$9.00</b> (+10%)<br>Onion $1.40 → $1.45 (+4%)</div>
+        <div style="min-height:54px;padding:6px 14px;display:flex;align-items:center;border-top:1px solid var(--line)"><div style="flex:1"><div style="font-size:15.5px;font-weight:600">Southside Meats</div><div style="font-size:12.5px;color:var(--muted)">Thu 3 Dec · 3 prices updated</div></div><span style="color:var(--muted)">›</span></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isEva}}" hint-placeholder-val="{{ false }}">
+      <p style="margin:14px 20px 0;font-size:14px;color:var(--muted);line-height:20px">Expected = dishes sold in Square × their recipes. Actual = opening − closing, deliveries included. Biggest $ gap first.</p>
+      <div style="margin:10px 16px 0;background:var(--surface);border-radius:18px;overflow:hidden">
+        <sc-for list="{{eva}}" as="e" hint-placeholder-count="4"><div style="padding:10px 14px;border-top:1px solid {{e.topLine}}"><div style="display:flex;justify-content:space-between"><b style="font-size:15.5px">{{e.n}}</b><b style="color:{{e.c}}">{{e.usd}}</b></div><div style="font-size:13px;color:var(--muted);margin-top:2px">{{e.d}}</div></div></sc-for>
+      </div>
+      <div style="margin:10px 16px 0;padding:12px 14px;border-radius:16px;background:var(--surface);font-size:14px;line-height:20px">4 items aren't used by any dish · 2 dishes have no recipe. <b style="color:var(--app)">Fix in Menu links ›</b></div>
+    </sc-if>
+
+    <sc-if value="{{isMenu}}" hint-placeholder-val="{{ false }}">
+      <div style="margin:14px 16px 0;padding:12px 14px;border-radius:16px;background:var(--bad-soft);font-size:15px"><b>6 menu items not linked</b> · Expected vs actual skips them</div>
+      <div style="margin:10px 16px 0;background:var(--surface);border-radius:18px;overflow:hidden">
+        <sc-for list="{{menu}}" as="m" hint-placeholder-count="5"><div style="min-height:56px;padding:6px 14px;display:flex;align-items:center;gap:8px;border-top:1px solid {{m.topLine}}"><div style="flex:1;min-width:0"><div style="font-size:15.5px;font-weight:600">{{m.n}}</div><div style="font-size:13px;color:{{m.c}}">{{m.d}}</div></div><span style="color:var(--muted)">›</span></div></sc-for>
+      </div>
+    </sc-if>
+  </div>
+  <div style="position:absolute;left:0;bottom:0"><dc-import name="TabBar" active="cost" owner="{{ true }}" dark="{{dark}}" hint-size="390px,96px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+const rows = (a, f) => a.map((x, n) => ({ ...f(x), topLine: n ? 'var(--line)' : 'transparent' }));
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'Food cost', day: 6 }; }
+  renderVals() {
+    const s = this.state; const dark = !!this.props.dark;
+    const T = ['Food cost', 'Prices', 'Price updates', 'Expected vs actual', 'Menu links'];
+    const D = [['Tue', 29.1], ['Wed', 31.4], ['Thu', 30.2], ['Fri', 28.7], ['Sat', 30.1], ['Sun', 33.5], ['Mon', 32.6]];
+    return {
+      mode: dark ? 'D' : 'L', dark,
+      tabs: T.map(k => ({ k, on: k === s.tab, bg: k === s.tab ? 'var(--ink)' : 'var(--surface)', fg: k === s.tab ? 'var(--bg)' : 'var(--ink)', pick: () => this.setState({ tab: k }) })),
+      isFood: s.tab === 'Food cost', isPrices: s.tab === 'Prices', isUpd: s.tab === 'Price updates', isEva: s.tab === 'Expected vs actual', isMenu: s.tab === 'Menu links',
+      bars: D.map(([d, p], i) => ({ d, p: p + '%', h: Math.round((p - 20) * 5), w: i === s.day ? 800 : 500,
+        c: i === s.day ? 'var(--app)' : p > 31 ? 'var(--bad)' : 'var(--line)', pick: () => this.setState({ day: i }) })),
+      split: rows([['Kitchen (BOH)', '$5,120.30', '25.1%', 'var(--boh)', 500], ['Bar / FOH', '$812.40', '4.0%', 'var(--foh)', 500], ['Packaging', '$351.80', '1.7%', 'var(--muted)', 500], ['Total incl. packaging', '$6,284.50', '30.8%', 'var(--ink)', 700]],
+        ([k, v, p, dot, w]) => ({ k, v, p, dot, w })),
+      usage: rows([['Beef Brisket', 'BOH · 41 kg × $14.20', '$582.20'], ['Chicken Marryland', 'BOH · 62 kg × $6.80', '$421.60'], ['Beef bones', 'BOH · 70 kg × $3.10', '$217.00'], ['Pepsi', 'FOH · 96 can × $1.05', '$100.80'], ['Frozen Pate', 'BOH · −0.5 kg × $18.00 · stock went up', '−$9.00']],
+        ([n, d, v]) => ({ n, d, v, c: v[0] === '−' ? 'var(--bad)' : 'var(--ink)' })),
+      ups: rows([['Beef Brisket', 'Southside Meats · +6%', '+$42 this week'], ['Long red chilli', 'Fresh Veg Co · +10%', '+$6 this week'], ['Onion', 'Fresh Veg Co · +4%', '+$2 this week']], ([n, d, v]) => ({ n, d, v })),
+      eva: rows([['Beef Brisket', 'expected 8.2 kg · actual 9.6 kg · +1.4 kg', '$20', 'var(--bad)'], ['Chicken Marryland', 'expected 14.0 kg · actual 15.1 kg · +1.1 kg', '$7', 'var(--bad)'], ['Rice noodle', 'expected 22 kg · actual 22.6 kg · +0.6 kg', '$2', 'var(--muted)'], ['Pepsi', 'expected 40 can · actual 38 can · −2 can', '−$2', 'var(--ok)']],
+        ([n, d, usd, c]) => ({ n, d, usd, c })),
+      menu: rows([['Pho Dac Biet', 'Not linked · pick a dish recipe', 'var(--bad)'], ['Extra Meat (modifier)', 'Not linked', 'var(--bad)'], ['Iced Coffee', 'Not linked', 'var(--bad)'], ['Roasted Chicken Vermi', '→ Roasted Chicken Vermi (dish)', 'var(--muted)'], ['Beef Pho', '→ Beef Pho (dish)', 'var(--muted)']], ([n, d, c]) => ({ n, d, c }))
+    };
+  }
+}
+</script>
+</body>
+</html>

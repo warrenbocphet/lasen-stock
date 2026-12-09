@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recipes</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="L sBOH" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink)">
+  <sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
+    <div class="scroll" style="position:absolute;inset:0;padding-bottom:120px;box-sizing:border-box">
+      <div style="padding:56px 16px 0;display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--muted)">Kitchen book</span><button class="glass" aria-label="Add recipe" style="width:44px;height:44px;border-radius:22px;font-size:24px;color:var(--app)">+</button></div>
+      <h1 style="margin:4px 16px 0;font-size:34px">Kitchen</h1>
+      <div style="margin:10px 16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--fill);border-radius:12px;padding:3px">
+        <span aria-current="page" style="height:34px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;border-radius:9px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12)">Recipes</span>
+        <a href="Items.dc.html" style="height:34px;display:flex;align-items:center;justify-content:center;font-size:15px">Items</a>
+      </div>
+      <div style="margin:10px 16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        <span style="min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--foh);border:1.5px solid var(--line);font-weight:700">FOH</span>
+        <span style="min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--boh);color:#fff;font-weight:700">BOH</span>
+      </div>
+      <label style="margin:10px 16px 0;height:40px;border-radius:12px;background:var(--fill);display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--muted)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden">Search recipes</span><input placeholder="Search recipes" style="flex:1;border:0;background:none;outline:none;font-size:16px"></label>
+      <div style="margin:16px 16px 0;background:var(--surface);border-radius:18px;overflow:hidden">
+        <sc-for list="{{recipes}}" as="r" hint-placeholder-count="5">
+          <button onClick="{{r.open}}" style="width:100%;min-height:62px;padding:8px 12px;display:flex;align-items:center;gap:10px;border-top:1px solid {{r.topLine}};text-align:left">
+            <span aria-hidden="true" style="color:var(--muted);font-size:18px">≡</span>
+            <span style="flex:1"><span style="display:block;font-size:16px;font-weight:600">{{r.name}}</span><span style="display:block;font-size:13px;color:var(--muted)">{{r.sub}}</span></span>
+            <span style="color:var(--muted)">›</span>
+          </button>
+        </sc-for>
+      </div>
+      <p style="margin:8px 20px;font-size:13px;color:var(--muted)">Drag ≡ to reorder. Prep uses this order.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isDetail}}" hint-placeholder-val="{{ true }}">
+    <div class="scroll" style="position:absolute;inset:0;padding-bottom:120px;box-sizing:border-box">
+      <div style="padding:56px 12px 0;display:flex;justify-content:space-between"><button onClick="{{back}}" style="min-height:44px;font-size:17px;color:var(--app)">‹ Recipes</button><button style="min-height:44px;font-size:17px;color:var(--app);font-weight:600">Edit</button></div>
+      <div style="padding:0 16px"><div style="font-size:12.5px;font-weight:700;letter-spacing:.6px;color:var(--acc)">BOH · SAUCE</div><h1 style="margin:2px 0 0;font-size:30px">Chilli Paste</h1></div>
+      <div style="margin:12px 16px 0;padding:12px 14px;border-radius:16px;background:var(--acc-soft);display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">1 batch makes</span><b style="font-size:17px">5 kg · Chilli paste</b></div>
+      <div style="margin:10px 16px 0;padding:12px 14px;border-radius:16px;background:var(--surface);font-size:15px;line-height:21px;color:var(--muted)"><b style="color:var(--ink)">Notes</b> · Blend chilli, garlic and shallot. Fry in oil on low heat 40 min, stir often. Cool before storing.</div>
+
+      <div style="margin:18px 16px 0;padding:14px;border-radius:18px;background:var(--surface);border:2px solid var(--acc)">
+        <div style="font-size:17px;font-weight:700">How many can I make?</div>
+        <div style="margin-top:6px;font-size:22px;font-weight:700;color:var(--acc)">0.25 batch <span style="font-size:15px;color:var(--muted);font-weight:500">· limited by Long red chilli</span></div>
+        <div style="margin-top:12px;font-size:14px;color:var(--muted)">Or type what you have:</div>
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px">
+          <span>I have</span>
+          <button onClick="{{dec}}" aria-label="Less" style="width:40px;height:40px;border-radius:12px;background:var(--app-soft);color:var(--app);font-size:20px;font-weight:700">−</button>
+          <span style="min-width:54px;height:40px;border-radius:10px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px">{{have}}</span>
+          <button onClick="{{inc}}" aria-label="More" style="width:40px;height:40px;border-radius:12px;background:var(--app);color:var(--on-app);font-size:20px;font-weight:700">+</button>
+          <span>kg Long red chilli</span>
+        </div>
+        <div style="margin-top:10px;font-size:16px">= <b>{{batches}} batches</b> · makes {{yield}} kg</div>
+      </div>
+
+      <div style="margin:18px 20px 6px;display:flex;justify-content:space-between;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)"><span>Ingredients</span><span style="text-transform:none;letter-spacing:0">for 1 batch · for {{batches}}</span></div>
+      <div style="margin:0 16px;background:var(--surface);border-radius:18px;overflow:hidden">
+        <sc-for list="{{ingr}}" as="x" hint-placeholder-count="9">
+          <div style="min-height:52px;padding:6px 12px;display:flex;align-items:center;gap:8px;border-top:1px solid {{x.topLine}}">
+            <div style="flex:1"><div style="font-size:15.5px;font-weight:600">{{x.n}}</div><sc-if value="{{x.hasMade}}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:var(--acc)">made by {{x.made}}</div></sc-if></div>
+            <span style="width:64px;text-align:right;font-size:15px">{{x.q}} {{x.u}}</span>
+            <b style="width:72px;text-align:right;font-size:15px;color:{{x.col}}">{{x.need}}</b>
+          </div>
+        </sc-for>
+        <button style="width:100%;min-height:48px;border-top:1px solid var(--line);color:var(--app);font-weight:700;font-size:15px">+ Add ingredient</button>
+      </div>
+      <button style="margin:18px 16px 0;width:calc(100% - 32px);min-height:48px;border-radius:14px;background:var(--surface);color:var(--bad);font-weight:600;font-size:16px">Delete recipe</button>
+    </div>
+  </sc-if>
+  <div style="position:absolute;left:0;bottom:0"><dc-import name="TabBar" active="kitchen" owner="{{ true }}" hint-size="390px,96px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["List","Detail"],"default":"Detail"},"$preview":{"width":390,"height":844}}'>
+const ING = [['Long red chilli', 2, 'kg', 0.5], ['Garlic', 0.5, 'kg', 1.2], ['Shallot', 0.5, 'kg', 2], ['Annatto oil', 0.3, 'L', 0.75, 'Annatto Oil'], ['Lemongrass', 0.4, 'kg', 1], ['Sugar', 0.3, 'kg', 5], ['Fish sauce', 0.2, 'L', 4], ['Salt', 0.05, 'kg', 3], ['Vegetable oil', 1, 'L', 10]];
+const R = [['Beef Pho stock', '10 ingredients · 1 batch = 49 portion Beef stock'], ['Chicken Pho stock', '11 ingredients · 1 batch = 49 portion'], ['Chilli Paste', '9 ingredients · 1 batch = 5 kg'], ['BBH Master Paste', '12 ingredients · 1 batch = 2 kg · uses Chilli Paste'], ['Cooked Rice', '2 ingredients · 1 batch = 6 kg (est.)']];
+const f = n => String(Math.round(n * 100) / 100);
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { view: null, have: 2.5 }; }
+  renderVals() {
+    const s = this.state; const view = s.view || this.props.view || 'Detail';
+    const b = s.have / 2;
+    return {
+      isList: view === 'List', isDetail: view !== 'List',
+      recipes: R.map(([name, sub], n) => ({ name, sub, topLine: n ? 'var(--line)' : 'transparent', open: () => this.setState({ view: 'Detail' }) })),
+      back: () => this.setState({ view: 'List' }),
+      have: f(s.have), batches: f(b), yield: f(b * 5),
+      inc: () => this.setState({ have: Math.round((s.have + 0.5) * 10) / 10 }), dec: () => this.setState({ have: Math.max(0.5, Math.round((s.have - 0.5) * 10) / 10) }),
+      ingr: ING.map(([n, q, u, stock, made], k) => ({ n, q: f(q), u, made: made || '', hasMade: !!made, topLine: k ? 'var(--line)' : 'transparent',
+        need: f(q * b) + ' ' + u, col: q * b > stock ? 'var(--bad)' : 'var(--ok)' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

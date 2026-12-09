@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order list</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{mode}} sAPP" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink)">
+  <div class="scroll" style="position:absolute;inset:0;padding-bottom:180px;box-sizing:border-box">
+    <div style="padding:56px 16px 0;display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:13px;color:var(--muted)">From closing · Mon 7 Dec</span>
+      <button onClick="{{sendAll}}" class="glass" style="min-height:44px;padding:0 16px;border-radius:22px;font-size:15px;font-weight:700;color:var(--app)">Send all</button>
+    </div>
+    <h1 style="margin:4px 16px 0;font-size:34px;line-height:41px">Order</h1>
+    <div style="margin:8px 16px 0;padding:14px;border-radius:16px;background:var(--surface)">
+      <div style="font-size:17px"><b style="font-size:28px">{{toOrder}}</b> items to order · <span style="color:var(--muted)">3 not counted yet</span></div>
+      <div style="margin-top:4px;font-size:13px;color:var(--muted)">Order qty = Par − closing stock. Marked-low items are added too.</div>
+    </div>
+    <label style="margin:10px 16px 0;height:40px;border-radius:12px;background:var(--fill);display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--muted)">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
+      <span style="position:absolute;width:1px;height:1px;overflow:hidden">Search</span>
+      <input placeholder="Search items or suppliers" style="flex:1;border:0;background:none;outline:none;font-size:16px">
+    </label>
+
+    <sc-for list="{{sups}}" as="s" hint-placeholder-count="3">
+      <div style="margin:18px 16px 0;background:var(--surface);border-radius:18px;overflow:hidden">
+        <div style="padding:12px 14px 10px;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--line)">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:18px;font-weight:700">{{s.name}}</div>
+            <div style="font-size:13px;color:{{s.cutColor}};font-weight:{{s.cutWeight}};display:flex;align-items:center;gap:4px;margin-top:2px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"></path></svg>{{s.cut}}</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:1px">{{s.via}}</div>
+          </div>
+          <sc-if value="{{s.hasItems}}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;gap:6px">
+              <button onClick="{{s.copy}}" style="min-height:40px;padding:0 12px;border-radius:12px;background:var(--fill);font-size:14px;font-weight:600">{{s.copyLabel}}</button>
+              <button onClick="{{s.send}}" style="min-height:40px;padding:0 14px;border-radius:12px;background:{{s.sendBg}};color:{{s.sendFg}};font-size:14px;font-weight:700">{{s.sendLabel}}</button>
+            </div>
+          </sc-if>
+        </div>
+        <sc-for list="{{s.rows}}" as="r" hint-placeholder-count="3">
+          <div style="min-height:58px;padding:8px 14px;display:flex;align-items:center;gap:10px;border-top:1px solid {{r.topLine}}">
+            <span style="font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:3px 6px;border-radius:6px;background:{{r.tagBg}};color:{{r.tagFg}}">{{r.sec}}</span>
+            <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">{{r.name}}</div><div style="font-size:12.5px;color:var(--muted)">{{r.sub}}</div></div>
+            <sc-if value="{{r.isLow}}" hint-placeholder-val="{{ false }}"><button onClick="{{r.clear}}" style="min-height:36px;padding:0 10px;border-radius:10px;background:var(--fill);font-size:13px;font-weight:600">Clear</button></sc-if>
+            <span style="font-size:15px;font-weight:700;color:{{r.qColor}};white-space:nowrap">{{r.q}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+  <div style="position:absolute;left:0;bottom:0"><dc-import name="TabBar" active="order" owner="{{ true }}" dark="{{dark}}" hint-size="390px,96px"></dc-import></div>
+
+  <sc-if value="{{sharing}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--dim)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:28px 28px 0 0;padding:8px 16px 30px">
+      <div style="width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><button onClick="{{closeShare}}" style="min-height:44px;font-size:16px;color:var(--app)">Cancel</button><b style="font-size:16px">{{shareTitle}}</b><span style="width:52px"></span></div>
+      <div style="margin-top:8px;padding:14px;border-radius:16px;background:var(--surface);font-size:15px;line-height:22px;white-space:pre-line">{{shareText}}</div>
+      <div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        <button onClick="{{doSend}}" style="height:54px;border-radius:27px;background:var(--app);color:var(--on-app);font-size:16px;font-weight:700">{{shareVia}}</button>
+        <button onClick="{{doSend}}" style="height:54px;border-radius:27px;background:var(--surface);font-size:16px;font-weight:600">More… (Share)</button>
+      </div>
+      <p style="margin:10px 4px 0;font-size:13px;color:var(--muted)">{{shareStep}}</p>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+const SUPS = [
+  { id: 'fv', name: 'Fresh Veg Co', cut: 'Order by 4:00 pm · closes in 25 min', soon: true, via: 'Takes orders by SMS', btn: 'SMS', rows: [
+    { sec: 'BOH', name: 'Long red chilli', sub: 'On hand 0.25 / Par 1 kg · Used 0.25', q: 0.75, unit: 'kg' },
+    { sec: 'BOH', name: 'Onion', sub: 'On hand 3 / Par 5 kg · Used 0', q: 2, unit: 'kg' },
+    { sec: 'BOH', name: 'Cucumber', sub: 'Marked low · Minh · 9:12 pm', low: true, unit: 'kg' },
+    { sec: 'BOH', name: 'Crushed Peanut', sub: 'Not counted yet', none: true } ] },
+  { id: 'sm', name: 'Southside Meats', cut: 'Order by 2:00 pm · Mon–Sat', via: 'Takes orders by WhatsApp', btn: 'WhatsApp', rows: [
+    { sec: 'BOH', name: 'Beef Brisket', sub: 'Marked low · Linh · 8:40 pm', low: true, unit: 'kg' },
+    { sec: 'BOH', name: 'Frozen Dough', sub: 'On hand 0 / Par 40 pcs · Used 24', q: 40, unit: 'pcs' } ] },
+  { id: 'hd', name: 'Harbour Drinks', cut: 'Order by 4:00 pm · Mon, Thu', via: 'Takes orders by email', btn: 'Email', rows: [
+    { sec: 'FOH', name: 'Pepsi Max', sub: 'On hand 6 / Par 10 can · Used 0', q: 4, unit: 'can' },
+    { sec: 'FOH', name: 'Lemonade', sub: 'On hand 4 / Par 5 can · Used 0', q: 1, unit: 'can' },
+    { sec: 'FOH', name: 'Pepsi', sub: 'On hand 14 / Par 10 can', ok: true } ] },
+  { id: 'ns', name: 'No supplier', cut: 'Set a supplier in Items', via: 'Buy yourself or ask the owner', rows: [
+    { sec: 'FOH', name: 'Cling wrap', sub: 'On hand 0 / Par 0.5 roll · Used 0.5', q: 0.5, unit: 'roll' } ] }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cleared: {}, sent: {}, copied: null, share: null, queue: [] }; }
+  lines(s) { return s.rows.filter(r => !this.state.cleared[r.name] && (r.q || r.low)).map(r => `${r.name} – ${r.low ? 'please send (running low)' : r.q + ' ' + r.unit}`); }
+  renderVals() {
+    const st = this.state; const dark = !!this.props.dark;
+    let count = 0;
+    const sups = SUPS.map(s => {
+      const rows = s.rows.filter(r => !st.cleared[r.name]).map((r, n) => {
+        if (r.q || r.low) count++;
+        const acc = r.sec === 'FOH' ? 'var(--foh)' : 'var(--boh)';
+        return { ...r, topLine: n ? 'var(--line)' : 'transparent', isLow: !!r.low,
+          tagBg: r.sec === 'FOH' ? 'var(--foh-soft)' : 'var(--boh-soft)', tagFg: acc,
+          q: r.low ? 'Low' : r.none ? '—' : r.ok ? 'OK' : `Order ${r.q} ${r.unit}`,
+          qColor: r.ok ? 'var(--ok)' : r.none ? 'var(--muted)' : r.low ? 'var(--bad)' : acc,
+          clear: () => this.setState({ cleared: { ...st.cleared, [r.name]: true } }) };
+      });
+      const sent = st.sent[s.id];
+      return { name: s.name, cut: sent ? 'Sent 3:36 pm · Linh' : s.cut, cutColor: sent ? 'var(--ok)' : s.soon ? 'var(--bad)' : 'var(--muted)', cutWeight: s.soon && !sent ? 600 : 400,
+        via: s.via, rows, hasItems: !!s.btn,
+        sendLabel: sent ? 'Sent ✓' : 'Send', sendBg: sent ? 'var(--ok-soft)' : 'var(--app)', sendFg: sent ? 'var(--ok)' : 'var(--on-app)',
+        copyLabel: st.copied === s.id ? 'Copied' : 'Copy',
+        copy: () => this.setState({ copied: s.id }),
+        send: () => this.setState({ share: s.id, queue: [] }) };
+    });
+    const cur = SUPS.find(s => s.id === st.share);
+    return { mode: dark ? 'D' : 'L', dark, sups, toOrder: count,
+      sharing: !!cur, shareTitle: cur ? cur.name : '', shareVia: cur ? 'Open ' + cur.btn : '',
+      shareText: cur ? `Hi ${cur.name}, order for LASEN (Docklands), Tue 8 Dec:\n` + this.lines(cur).map(l => '• ' + l).join('\n') + '\nThanks! – Linh' : '',
+      shareStep: st.queue.length ? `Send all · next: ${SUPS.find(x => x.id === st.queue[0]).name}` : 'The message opens ready to send. You can still edit it.',
+      closeShare: () => this.setState({ share: null, queue: [] }),
+      doSend: () => { const q = st.queue.slice(); const next = q.shift(); this.setState({ sent: { ...st.sent, [st.share]: true }, share: next || null, queue: q }); },
+      sendAll: () => { const ids = SUPS.filter(s => s.btn && !st.sent[s.id]).map(s => s.id); this.setState({ share: ids[0] || null, queue: ids.slice(1) }); } };
+  }
+}
+</script>
+</body>
+</html>

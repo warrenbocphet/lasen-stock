@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Closing count</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink)">
+  <div class="scroll" style="position:absolute;inset:0;padding-bottom:190px;box-sizing:border-box">
+    <div style="padding:56px 16px 0;display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px"><path d="{{syncIcon}}"></path></svg>
+        <span>{{syncText}}</span>
+      </div>
+      <a href="Settings.dc.html" aria-label="Account and settings" class="glass" style="width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1.4-3.6 4.2-5 7.5-5s6.1 1.4 7.5 5"></path></svg>
+      </a>
+    </div>
+
+    <div style="padding:4px 16px 0;display:flex;align-items:flex-end;justify-content:space-between">
+      <h1 style="margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.2px">Closing</h1>
+      <button onClick="{{toggleDay}}" style="min-height:44px;display:flex;align-items:center;gap:4px;font-size:15px;font-weight:600;color:var(--app)">{{dayLabel}}
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"></path></svg>
+      </button>
+    </div>
+
+    <sc-if value="{{owner}}" hint-placeholder-val="{{ true }}">
+      <div style="margin:6px 16px 0;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px">
+        <span style="font-weight:600;color:var(--ink)">Today:</span><span>Opening <b style="color:var(--ok)">✓</b></span><span>· Closing <b style="color:var(--bad)">✗</b></span><span>· Invoices 2</span><span>· Prep 5/7</span><span>· Issues 1</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{past}}" hint-placeholder-val="{{ false }}">
+      <div style="margin:10px 16px 0;padding:10px 12px;border-radius:14px;background:var(--bad-soft);color:var(--ink);font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span><b>Not today.</b> You are fixing Sun 6 Dec.</span>
+        <button onClick="{{toggleDay}}" style="min-height:36px;padding:0 12px;border-radius:18px;background:var(--surface);font-weight:600;font-size:14px">Back to today</button>
+      </div>
+    </sc-if>
+
+    <div style="margin:12px 16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--fill);border-radius:12px;padding:3px">
+      <a href="Opening.dc.html" style="height:34px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;border-radius:9px">Opening</a>
+      <span aria-current="page" style="height:34px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;border-radius:9px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12)">Closing</span>
+    </div>
+
+    <div style="margin:10px 16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <sc-for list="{{sections}}" as="s" hint-placeholder-count="2">
+        <button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="min-height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:{{s.bg}};color:{{s.fg}};border:1.5px solid {{s.border}}">
+          <span style="font-size:16px;font-weight:700;letter-spacing:.6px">{{s.k}}</span>
+          <span style="font-size:12px;opacity:.9">{{s.sub}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <label style="margin:10px 16px 0;height:40px;border-radius:12px;background:var(--fill);display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--muted)">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
+      <span style="position:absolute;width:1px;height:1px;overflow:hidden">Search items</span>
+      <input value="{{query}}" onInput="{{onSearch}}" placeholder="Search (also 'ớt', 'hành'…)" style="flex:1;border:0;background:none;outline:none;font-size:16px;color:var(--ink)">
+    </label>
+
+    <div style="margin:14px 16px 4px">
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span><b style="color:var(--acc)">{{sec}}</b> · Counted <b>{{counted}}</b> / {{total}}</span><span style="color:var(--muted)">Minh is counting too</span></div>
+      <div style="margin-top:6px;height:8px;border-radius:4px;background:var(--fill);overflow:hidden"><div style="height:100%;width:{{pct}}%;background:var(--acc);border-radius:4px"></div></div>
+    </div>
+
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <div style="margin:16px 16px 0">
+        <div style="display:flex;align-items:center;gap:8px;padding:0 4px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">
+          <span style="width:8px;height:8px;border-radius:4px;background:var(--acc)"></span>{{g.cat}}
+        </div>
+        <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+          <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+            <div style="padding:10px 12px;border-top:1px solid {{it.topLine}};background:{{it.rowBg}}">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div aria-hidden="true" style="width:40px;height:40px;border-radius:10px;background:var(--acc-soft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none">{{it.thumb}}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:16px;font-weight:600;line-height:20px">{{it.name}}</div>
+                  <div style="font-size:13px;color:var(--muted);line-height:18px">{{it.meta}}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;flex:none">
+                  <button onClick="{{it.minus}}" aria-label="Less" style="width:44px;height:44px;border-radius:12px;background:var(--app-soft);color:var(--app);display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M6 12h12"></path></svg></button>
+                  <button onClick="{{it.open}}" aria-label="Type amount" style="width:58px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1">
+                    <span style="font-size:18px;font-weight:700;color:{{it.valColor}}">{{it.value}}</span>
+                    <span style="font-size:10.5px;color:var(--muted);margin-top:2px">{{it.unit}}</span>
+                  </button>
+                  <button onClick="{{it.plus}}" aria-label="More" style="width:44px;height:44px;border-radius:12px;background:var(--app);color:var(--on-app);display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M12 6v12M6 12h12"></path></svg></button>
+                </div>
+              </div>
+              <sc-if value="{{it.hasWho}}" hint-placeholder-val="{{ false }}">
+                <div style="margin:4px 0 0 50px;font-size:12.5px;color:var(--muted)">{{it.who}}</div>
+              </sc-if>
+              <sc-if value="{{it.hasWarn}}" hint-placeholder-val="{{ false }}">
+                <div style="margin:8px 0 0 50px;padding:6px 6px 6px 10px;border-radius:10px;background:var(--bad-soft);display:flex;align-items:center;gap:8px">
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px;color:var(--bad)"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"></path></svg>
+                  <span style="flex:1;font-size:13.5px;line-height:18px">{{it.warn}}</span>
+                  <button onClick="{{it.confirm}}" style="min-height:36px;padding:0 12px;border-radius:10px;background:var(--surface);font-size:14px;font-weight:600">It's right</button>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="margin:12px 16px 0">
+      <button onClick="{{addItem}}" style="width:100%;min-height:48px;border-radius:14px;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600;color:var(--app)">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg>Add item
+      </button>
+    </div>
+
+    <sc-if value="{{hasNC}}" hint-placeholder-val="{{ true }}">
+      <div style="margin:20px 16px 0">
+        <button onClick="{{toggleNC}}" aria-expanded="{{showNC}}" style="width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 4px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">
+          <span>Not counted items · {{ncCount}}</span><span style="text-transform:none;letter-spacing:0;color:var(--app);font-size:14px">{{ncToggle}}</span>
+        </button>
+        <sc-if value="{{showNC}}" hint-placeholder-val="{{ true }}">
+          <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+            <sc-for list="{{nc}}" as="n" hint-placeholder-count="3">
+              <div style="min-height:56px;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:1px solid {{n.topLine}}">
+                <div style="flex:1"><div style="font-size:16px;font-weight:600">{{n.name}}</div><div style="font-size:13px;color:{{n.subColor}}">{{n.sub}}</div></div>
+                <button onClick="{{n.toggle}}" aria-pressed="{{n.low}}" style="min-height:40px;padding:0 14px;border-radius:20px;font-size:14px;font-weight:600;background:{{n.bg}};color:{{n.fg}}">{{n.btn}}</button>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="position:absolute;left:16px;right:16px;bottom:104px">
+    <button onClick="{{openReview}}" style="width:100%;height:56px;border-radius:28px;background:var(--app);color:var(--on-app);font-size:17px;font-weight:700;box-shadow:var(--shadow)">Finish {{sec}} closing</button>
+  </div>
+  <div style="position:absolute;left:0;bottom:0">
+    <dc-import name="TabBar" active="count" owner="{{owner}}" dark="{{dark}}" hint-size="390px,96px"></dc-import>
+  </div>
+
+  <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--dim)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:28px 28px 0 0;padding:8px 16px 28px;box-shadow:var(--shadow)">
+      <div style="width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div><div style="font-size:12px;font-weight:700;letter-spacing:.6px;color:var(--acc)">{{sec}} · {{pad.cat}}</div><div style="font-size:22px;font-weight:700">{{pad.name}}</div><div style="font-size:14px;color:var(--muted)">{{pad.meta}}</div></div>
+        <button onClick="{{closePad}}" style="min-height:44px;padding:0 14px;border-radius:22px;background:var(--fill);font-weight:600;font-size:15px">Done</button>
+      </div>
+      <div style="margin:12px 0;height:72px;border-radius:16px;background:var(--acc-soft);display:flex;align-items:center;justify-content:center;gap:8px">
+        <span style="font-size:40px;font-weight:700">{{pad.display}}</span><span style="font-size:18px;color:var(--muted)">{{pad.unit}}</span>
+      </div>
+      <sc-if value="{{pad.hasPack}}" hint-placeholder-val="{{ false }}">
+        <div style="margin-bottom:10px;display:flex;align-items:center;gap:8px">
+          <button onClick="{{packMinus}}" aria-label="One pack less" style="width:44px;height:44px;border-radius:12px;background:var(--fill);font-size:22px;font-weight:600">−</button>
+          <div style="flex:1;text-align:center;font-size:15px"><b>{{pad.packN}}</b> × {{pad.packLabel}}<div style="font-size:12.5px;color:var(--muted)">{{pad.packSum}}</div></div>
+          <button onClick="{{packPlus}}" aria-label="One pack more" style="width:44px;height:44px;border-radius:12px;background:var(--fill);font-size:22px;font-weight:600">+</button>
+        </div>
+      </sc-if>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px">
+        <sc-for list="{{fracs}}" as="f" hint-placeholder-count="4">
+          <button onClick="{{f.press}}" style="height:46px;border-radius:12px;background:{{f.bg}};color:{{f.fg}};font-size:19px;font-weight:600">{{f.k}}</button>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+          <button onClick="{{k.press}}" aria-label="{{k.aria}}" style="height:50px;border-radius:12px;background:var(--bg);font-size:24px;font-weight:500">{{k.k}}</button>
+        </sc-for>
+      </div>
+      <button onClick="{{next}}" style="margin-top:10px;width:100%;height:56px;border-radius:28px;background:var(--app);color:var(--on-app);font-size:18px;font-weight:700">Save · Next</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{adding}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--dim)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:28px 28px 0 0;padding:8px 16px 32px">
+      <div style="width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><button onClick="{{closeAdd}}" style="min-height:44px;font-size:16px;color:var(--app)">Cancel</button><span style="font-weight:700;font-size:16px">Add {{sec}} item</span><button onClick="{{closeAdd}}" style="min-height:44px;font-size:16px;font-weight:700;color:var(--app)">Add</button></div>
+      <div style="background:var(--surface);border-radius:16px;margin-top:8px">
+        <label style="display:flex;align-items:center;min-height:52px;padding:0 14px;gap:10px;font-size:16px"><span style="width:84px;color:var(--muted)">Name</span><input value="Lemongrass" style="flex:1;border:0;background:none;outline:none;font-size:16px"></label>
+        <div style="display:flex;align-items:center;min-height:52px;padding:0 14px;gap:10px;font-size:16px;border-top:1px solid var(--line)"><span style="width:84px;color:var(--muted)">Unit</span><span style="flex:1">kg</span><span style="color:var(--muted)">›</span></div>
+        <div style="display:flex;align-items:center;min-height:52px;padding:0 14px;gap:10px;font-size:16px;border-top:1px solid var(--line)"><span style="width:84px;color:var(--muted)">Category</span><span style="flex:1">Veggies</span><span style="color:var(--muted)">›</span></div>
+      </div>
+      <p style="margin:10px 4px 0;font-size:13.5px;color:var(--muted);line-height:19px">It gets a <b style="color:var(--acc)">New</b> badge until the Owner adds par, supplier and price.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{reviewing}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--dim)"></div>
+    <div class="scroll" style="position:absolute;left:0;right:0;bottom:0;top:54px;background:var(--bg);border-radius:28px 28px 0 0;padding:8px 16px 24px;box-sizing:border-box">
+      <div style="width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><button onClick="{{closeReview}}" style="min-height:44px;font-size:16px;color:var(--app)">Go back</button><span style="font-weight:700;font-size:16px">Finish count</span><span style="width:60px"></span></div>
+      <h2 style="margin:8px 0 2px;font-size:24px">{{left}} not counted yet</h2>
+      <p style="margin:0 0 12px;font-size:15px;color:var(--muted);line-height:20px">{{sec}} closing · {{dayShort}}. Nothing is set to 0 unless you choose.</p>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px">
+        <button onClick="{{allZero}}" style="min-height:44px;border-radius:12px;background:var(--surface);font-weight:600;font-size:15px">Count all as 0</button>
+        <button onClick="{{allSkip}}" style="min-height:44px;border-radius:12px;background:var(--surface);font-weight:600;font-size:15px">Skip all</button>
+      </div>
+      <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+        <sc-for list="{{todo}}" as="t" hint-placeholder-count="4">
+          <div style="padding:10px 12px;border-top:1px solid {{t.topLine}}">
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;font-weight:600">{{t.name}}</span><span style="font-size:13px;color:{{t.stColor}};font-weight:600">{{t.status}}</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px">
+              <button onClick="{{t.zero}}" style="min-height:40px;border-radius:10px;background:var(--fill);font-size:14px;font-weight:600">Count as 0</button>
+              <button onClick="{{t.skip}}" style="min-height:40px;border-radius:10px;background:var(--fill);font-size:14px;font-weight:600">Skip</button>
+              <button onClick="{{t.back}}" style="min-height:40px;border-radius:10px;background:var(--app-soft);color:var(--app);font-size:14px;font-weight:600">Count it</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <button onClick="{{finish}}" style="margin-top:16px;width:100%;height:56px;border-radius:28px;background:var(--app);color:var(--on-app);font-size:18px;font-weight:700">Save closing count</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;gap:10px">
+      <div style="width:84px;height:84px;border-radius:42px;background:var(--ok-soft);color:var(--ok);display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:44px;height:44px;stroke-width:2.4"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+      <h2 style="margin:6px 0 0;font-size:26px">Closing saved</h2>
+      <p style="margin:0;font-size:16px;color:var(--muted);line-height:22px">{{sec}} · {{dayShort}} · {{counted}} counted<br>Saved on phone · syncs when online</p>
+      <a href="Order.dc.html" style="margin-top:14px;width:100%;height:56px;border-radius:28px;background:var(--app);color:var(--on-app);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center">Open Order list</a>
+      <a href="Prep.dc.html" style="width:100%;height:52px;border-radius:26px;background:var(--surface);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center">Plan tomorrow's prep</a>
+      <button onClick="{{restart}}" style="min-height:44px;font-size:15px;color:var(--app)">Back to count</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"owner":{"editor":"boolean","default":true},"sync":{"editor":"enum","options":["synced","syncing","offline"],"default":"offline"},"$preview":{"width":390,"height":844}}'>
+const DATA = {
+  BOH: [
+    { cat: 'Sauce', items: [
+      { id: 'cp', name: 'Chilli paste', unit: 'kg', par: 3, open: 2.5, v: 2, who: 'Minh changed 2.5 → 2 · just now' },
+      { id: 'hp', name: 'Hoisin Peanut sauce', unit: 'kg', par: 2, open: 1.5, v: null },
+      { id: 'ao', name: 'Annatto oil', unit: 'L', par: 1, open: 0.75, v: null } ] },
+    { cat: 'Dry Ingredients', items: [
+      { id: 'fs', name: 'Fried Shallots', unit: 'kg', par: 1, open: 0.5, v: 1.5, who: 'Linh · 6 min ago', aka: 'hành phi' },
+      { id: 'pn', name: 'Crushed Peanut', unit: 'kg', par: 1.5, open: 1, v: null, aka: 'đậu phộng' } ] },
+    { cat: 'Frozen Ingredients', items: [
+      { id: 'ch', name: 'Chips', unit: 'kg', par: 10, open: 6, v: null, pack: { name: 'carton', size: 10 } },
+      { id: 'fd', name: 'Frozen Dough', unit: 'pcs', par: 40, open: 24, v: 0, who: 'Linh · 1 min ago' },
+      { id: 'fp', name: 'Frozen Pate', unit: 'kg', par: 2, open: 1, v: null } ] },
+    { cat: 'Veggies', items: [
+      { id: 'lc', name: 'Long red chilli', unit: 'kg', par: 1, open: 0.5, v: null, aka: 'ớt' },
+      { id: 'on', name: 'Onion', unit: 'kg', par: 5, open: 3, v: 3, who: 'Linh · 8 min ago', pack: { name: 'bag', size: 10 }, aka: 'hành' } ] },
+    { cat: 'Soup base', items: [
+      { id: 'bs', name: 'Beef stock', unit: 'portion', par: 49, open: 30, v: 12, who: 'Minh · 9 min ago' },
+      { id: 'cs', name: 'Chicken Pho stock', unit: 'portion', par: 49, open: 20, v: null } ] }
+  ],
+  FOH: [
+    { cat: 'Soft Drink', items: [
+      { id: 'pe', name: 'Pepsi', unit: 'can', par: 10, open: 8, v: 14, who: 'Thảo · 4 min ago', pack: { name: 'tray', size: 24 } },
+      { id: 'pm', name: 'Pepsi Max', unit: 'can', par: 10, open: 6, v: null, pack: { name: 'tray', size: 24 } },
+      { id: 'le', name: 'Lemonade', unit: 'can', par: 5, open: 4, v: null },
+      { id: 'cw', name: 'Coconut Water', unit: 'bottle', par: 2, open: 2, v: 2, who: 'Thảo · 5 min ago' } ] },
+    { cat: 'Milk & Cream', items: [
+      { id: 'cm', name: 'Condensed Milk', unit: 'can', par: 2, open: 3, v: null },
+      { id: 'fm', name: 'Full-cream Milk', unit: 'bottle', par: 1, open: 1, v: null },
+      { id: 'om', name: 'Milklab Oatmilk', unit: 'bottle', par: 2, open: 1, v: null, pack: { name: 'case', size: 6 } } ] },
+    { cat: 'Powder Ingredients', items: [
+      { id: 'cg', name: 'Coffee ground', unit: 'kg', par: 2, open: 1.5, v: null },
+      { id: 'mp', name: 'Matcha powder', unit: 'kg', par: 2, open: 1, v: null } ] },
+    { cat: 'Packaging', items: [
+      { id: 'na', name: 'Napkins', unit: 'pack', par: 2, open: 2, v: null },
+      { id: 'bb', name: 'Burger Box', unit: 'sleeve', par: 1, open: 1, v: null },
+      { id: 'cl', name: 'Cling wrap', unit: 'roll', par: 0.5, open: 0.5, v: null } ] }
+  ]
+};
+const NC = { BOH: [
+  { id: 'bb1', name: 'Beef Brisket', sub: 'Fresh · not counted' },
+  { id: 'cm1', name: 'Chicken Marryland', sub: 'Fresh · not counted' },
+  { id: 'cu1', name: 'Cucumber', sub: 'Fresh · not counted' } ], FOH: [] };
+const fmt = (n) => (n == null ? '–' : String(Math.round(n * 100) / 100));
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sec: 'BOH', vals: {}, who: {}, ok: {}, edit: null, buf: '', packN: 0, review: false, dec: {}, done: false, past: false, showNC: true, low: { bb1: true }, query: '' };
+  }
+  flat() { const out = []; DATA[this.state.sec].forEach(g => g.items.forEach(i => out.push({ ...i, cat: g.cat }))); return out; }
+  val(i) { const s = this.state; return s.vals[i.id] !== undefined ? s.vals[i.id] : i.v; }
+  check(v, i) {
+    const e = i.open; if (!(e > 0)) return '';
+    if (v === 0) return `Out? Expected ${fmt(e)} ${i.unit}`;
+    if (v > 2 * e && v - e >= 1) return `Much more than expected (${fmt(e)} ${i.unit}). Typo?`;
+    if (v > e) return `Higher than opening (${fmt(e)} ${i.unit}). Missing invoice?`;
+    return '';
+  }
+  setVal(id, v) {
+    const s = this.state; const ok = { ...s.ok }; delete ok[id];
+    this.setState({ vals: { ...s.vals, [id]: v }, who: { ...s.who, [id]: 'You · just now' }, ok });
+  }
+  step(i, d) {
+    const inc = (i.unit === 'kg' || i.unit === 'L') ? 0.5 : 1;
+    const v = this.val(i);
+    this.setVal(i.id, Math.max(0, Math.round(((v == null ? i.open || 0 : v) + d * inc) * 100) / 100));
+  }
+  padTotal() {
+    const s = this.state; const i = this.flat().find(x => x.id === s.edit); if (!i) return null;
+    if (s.buf === '' && !s.packN) return null;
+    return Math.round(((s.packN && i.pack ? s.packN * i.pack.size : 0) + (parseFloat(s.buf) || 0)) * 100) / 100;
+  }
+  commit() { const t = this.padTotal(); if (t != null) this.setVal(this.state.edit, t); }
+  goNext() {
+    const f = this.flat(); const idx = f.findIndex(x => x.id === this.state.edit);
+    const later = f.slice(idx + 1).concat(f.slice(0, idx));
+    const n = later.find(x => this.val(x) == null && x.id !== this.state.edit);
+    if (n) this.setState({ edit: n.id, buf: '', packN: 0 });
+    else this.setState({ edit: null, buf: '', packN: 0, review: true });
+  }
+  key(k) {
+    const s = this.state;
+    if (k === 'del') return this.setState({ buf: s.buf.slice(0, -1) });
+    if (k === '.' && s.buf.includes('.')) return;
+    if (s.buf.length >= 6) return;
+    this.setState({ buf: (s.buf === '' && k === '.') ? '0.' : s.buf + k });
+  }
+  renderVals() {
+    const s = this.state; const dark = !!this.props.dark; const owner = this.props.owner ?? true;
+    const sync = this.props.sync ?? 'offline';
+    const f = this.flat(); const counted = f.filter(i => this.val(i) != null).length;
+    const q = (s.query || '').toLowerCase();
+    const groups = DATA[s.sec].map(g => ({ cat: g.cat, items: g.items
+      .filter(i => !q || i.name.toLowerCase().includes(q) || (i.aka || '').includes(q))
+      .map((i, n) => {
+        const v = this.val(i); const warn = (v == null || s.ok[i.id]) ? '' : this.check(v, i);
+        const who = s.who[i.id] || i.who || '';
+        return { name: i.name, unit: i.unit, thumb: i.name[0], meta: `Par ${fmt(i.par)} ${i.unit} · Opening ${fmt(i.open)}`,
+          value: fmt(v), valColor: v == null ? 'var(--muted)' : 'var(--ink)', hasWho: v != null && !!who, who,
+          warn, hasWarn: !!warn, rowBg: s.edit === i.id ? 'var(--acc-soft)' : 'var(--surface)', topLine: n ? 'var(--line)' : 'transparent',
+          minus: () => this.step(i, -1), plus: () => this.step(i, 1),
+          open: () => this.setState({ edit: i.id, buf: '', packN: 0 }),
+          confirm: () => this.setState({ ok: { ...s.ok, [i.id]: true } }) };
+      }) })).filter(g => g.items.length);
+    const cur = f.find(x => x.id === s.edit);
+    const t = this.padTotal();
+    const pad = cur ? { name: cur.name, cat: cur.cat, unit: cur.unit, meta: `Par ${fmt(cur.par)} · Opening ${fmt(cur.open)} ${cur.unit} · Now ${fmt(this.val(cur))}`,
+      display: t != null ? fmt(t) : (s.buf || fmt(this.val(cur))), hasPack: !!cur.pack, packN: s.packN,
+      packLabel: cur.pack ? `${cur.pack.name} (${cur.pack.size} ${cur.unit})` : '',
+      packSum: cur.pack ? `${s.packN} ${cur.pack.name} + ${s.buf || 0} ${cur.unit} = ${fmt(t == null ? 0 : t)} ${cur.unit}` : '' } : {};
+    const fr = [['¼', 0.25], ['½', 0.5], ['¾', 0.75]].map(([k, x]) => ({ k, bg: 'var(--app-soft)', fg: 'var(--app)',
+      press: () => this.setState({ buf: String(Math.floor(parseFloat(s.buf) || 0) + x) }) }));
+    fr.push({ k: 'Out', bg: 'var(--bad-soft)', fg: 'var(--bad)', press: () => { this.setVal(s.edit, 0); this.goNext(); } });
+    const keys = ['1','2','3','4','5','6','7','8','9','.','0','del'].map(k => ({ k: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Delete' : k, press: () => this.key(k) }));
+    const todo = f.filter(i => this.val(i) == null || s.dec[i.id]).map((i, n) => ({
+      name: i.name, topLine: n ? 'var(--line)' : 'transparent',
+      status: s.dec[i.id] === 'zero' ? 'Counted as 0' : s.dec[i.id] === 'skip' ? 'Skipped' : 'Not counted',
+      stColor: s.dec[i.id] ? 'var(--ok)' : 'var(--muted)',
+      zero: () => { this.setVal(i.id, 0); this.setState({ dec: { ...this.state.dec, [i.id]: 'zero' } }); },
+      skip: () => this.setState({ dec: { ...s.dec, [i.id]: 'skip' } }),
+      back: () => this.setState({ review: false, edit: i.id, buf: '', packN: 0 }) }));
+    const left = todo.filter(x => x.status === 'Not counted').length;
+    const syncMap = { synced: ['All synced', 'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18zM9.5 13.5l2 2 3.5-3.5'],
+      syncing: ['Syncing 3 changes…', 'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18zM12 11v5M9.8 13.2L12 11l2.2 2.2'],
+      offline: ['Offline · Saved on phone · 3 waiting', 'M7 18h10M17.5 10A6 6 0 0 0 8 6.5M6 9.5A4.3 4.3 0 0 0 7 18M3 3l18 18'] };
+    const nc = NC[s.sec].map((n, k) => { const low = !!s.low[n.id]; return { name: n.name, low, topLine: k ? 'var(--line)' : 'transparent',
+      sub: low ? 'Marked low · on Order list' : n.sub, subColor: low ? 'var(--bad)' : 'var(--muted)',
+      btn: low ? 'Low ✓' : 'Mark low', bg: low ? 'var(--bad)' : 'var(--fill)', fg: low ? '#fff' : 'var(--ink)',
+      toggle: () => this.setState({ low: { ...s.low, [n.id]: !low } }) }; });
+    const sections = [['FOH', 'Floor · Bar'], ['BOH', 'Kitchen · Storeroom']].map(([k, sub]) => {
+      const on = s.sec === k; const c = k === 'FOH' ? 'var(--foh)' : 'var(--boh)';
+      return { k, sub, on, bg: on ? c : 'var(--surface)', fg: on ? 'var(--on-acc)' : c, border: on ? c : 'var(--line)',
+        pick: () => this.setState({ sec: k, edit: null, query: '' }) }; });
+    return {
+      rootClass: (dark ? 'D' : 'L') + ' s' + s.sec, dark, owner, sec: s.sec, sections, groups,
+      counted, total: f.length, pct: Math.round(counted / f.length * 100),
+      syncText: syncMap[sync][0], syncIcon: syncMap[sync][1],
+      past: s.past, dayLabel: s.past ? 'Sun 6 Dec' : 'Today · Mon 7 Dec', dayShort: s.past ? 'Sun 6 Dec' : 'Mon 7 Dec',
+      toggleDay: () => this.setState({ past: !s.past }),
+      query: s.query, onSearch: (e) => this.setState({ query: e.target.value }),
+      hasNC: nc.length > 0, nc, ncCount: nc.length, showNC: s.showNC, ncToggle: s.showNC ? 'Hide' : 'Show',
+      toggleNC: () => this.setState({ showNC: !s.showNC }),
+      addItem: () => this.setState({ adding: true }), adding: !!s.adding, closeAdd: () => this.setState({ adding: false }),
+      editing: !!cur && !s.review, pad, fracs: fr, keys,
+      closePad: () => { this.commit(); this.setState({ edit: null, buf: '', packN: 0 }); },
+      next: () => { this.commit(); this.goNext(); },
+      packPlus: () => this.setState({ packN: s.packN + 1 }), packMinus: () => this.setState({ packN: Math.max(0, s.packN - 1) }),
+      reviewing: s.review && !s.done, todo, left,
+      openReview: () => this.setState({ review: true, edit: null }), closeReview: () => this.setState({ review: false }),
+      allZero: () => { const v = { ...s.vals }, d = { ...s.dec }; f.forEach(i => { if (this.val(i) == null) { v[i.id] = 0; d[i.id] = 'zero'; } }); this.setState({ vals: v, dec: d }); },
+      allSkip: () => { const d = { ...s.dec }; f.forEach(i => { if (this.val(i) == null) d[i.id] = 'skip'; }); this.setState({ dec: d }); },
+      finish: () => this.setState({ done: true, review: false }),
+      done: s.done, restart: () => this.setState({ done: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

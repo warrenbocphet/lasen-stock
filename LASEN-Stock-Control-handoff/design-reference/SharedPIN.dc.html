@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shared device PIN</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="L sBOH" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink)">
+  <sc-if value="{{locked}}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;align-items:center;padding:84px 32px 0;box-sizing:border-box;height:100%">
+      <span style="padding:5px 12px;border-radius:14px;background:var(--fill);font-size:13px;font-weight:600;color:var(--muted)">Kitchen phone · shared</span>
+      <h1 style="margin:22px 0 4px;font-size:26px">Who's counting?</h1>
+      <p style="margin:0;font-size:16px;color:var(--muted);text-align:center">Type your 4-digit PIN</p>
+      <div aria-label="PIN entered" style="margin:28px 0 8px;display:flex;gap:18px">
+        <sc-for list="{{dots}}" as="d" hint-placeholder-count="4"><span style="width:18px;height:18px;border-radius:9px;border:2px solid var(--ink);background:{{d.bg}}"></span></sc-for>
+      </div>
+      <div style="height:22px;font-size:14px;color:var(--bad)">{{err}}</div>
+      <div style="margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 26px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+          <button onClick="{{k.press}}" aria-label="{{k.aria}}" style="width:78px;height:78px;border-radius:39px;background:{{k.bg}};font-size:30px;font-weight:400">{{k.k}}</button>
+        </sc-for>
+      </div>
+      <p style="margin-top:auto;padding-bottom:30px;font-size:13px;color:var(--muted);text-align:center;line-height:19px">Locks after 3 minutes of no use.<br>Forgot your PIN? Change it in Settings on your own phone.</p>
+    </div>
+  </sc-if>
+  <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+    <div style="padding:56px 16px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <button onClick="{{lock}}" style="min-height:40px;padding:0 6px 0 4px;border-radius:20px;background:var(--surface);display:flex;align-items:center;gap:8px;font-size:14.5px">
+          <span style="width:30px;height:30px;border-radius:15px;background:var(--boh-soft);color:var(--boh);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px">L</span>
+          <span>Counting as <b>Linh</b></span><span style="padding:0 10px;height:30px;border-radius:15px;background:var(--fill);display:flex;align-items:center;font-weight:600;color:var(--app)">Switch</span>
+        </button>
+        <span style="font-size:13px;color:var(--muted)">Locks in 2:41</span>
+      </div>
+      <h1 style="margin:14px 0 0;font-size:34px">Closing</h1>
+      <p style="margin:4px 0 0;color:var(--muted);font-size:15px">Today · Mon 7 Dec · Every number you enter is saved as Linh.</p>
+      <a href="Main.dc.html" style="margin-top:22px;height:56px;border-radius:28px;background:var(--app);color:var(--on-app);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center">Continue BOH closing</a>
+      <div style="margin-top:28px;padding:14px;border-radius:16px;background:var(--surface);font-size:14px;line-height:20px;color:var(--muted)"><b style="color:var(--ink)">Shared device mode</b> is switched on by the Owner in Settings. Staff identify with a PIN only — no name list, no email. Cost and Staff accounts are never shown on a shared phone.</div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pin: '', open: false, err: '' }; }
+  press(k) {
+    const s = this.state;
+    if (k === 'del') return this.setState({ pin: s.pin.slice(0, -1), err: '' });
+    if (k === '' || s.pin.length >= 4) return;
+    const pin = s.pin + k;
+    if (pin.length === 4) {
+      if (pin === '0000') return this.setState({ pin: '', err: 'PIN not found. Try again.' });
+      return this.setState({ pin, open: true });
+    }
+    this.setState({ pin, err: '' });
+  }
+  renderVals() {
+    const s = this.state;
+    return {
+      locked: !s.open, open: s.open, err: s.err,
+      dots: [0, 1, 2, 3].map(n => ({ bg: n < s.pin.length ? 'var(--ink)' : 'transparent' })),
+      keys: ['1','2','3','4','5','6','7','8','9','','0','del'].map(k => ({ k: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Delete' : (k || 'blank'),
+        bg: (k === '' || k === 'del') ? 'transparent' : 'var(--surface)', press: () => this.press(k) })),
+      lock: () => this.setState({ open: false, pin: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

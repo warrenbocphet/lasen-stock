@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Items setup</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="L sBOH" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--ink)">
+  <div class="scroll" style="position:absolute;inset:0;padding-bottom:120px;box-sizing:border-box">
+    <div style="padding:56px 16px 0;display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--muted)">Kitchen book</span><button class="glass" style="min-height:44px;padding:0 16px;border-radius:22px;font-size:15px;font-weight:600;color:var(--app)">Reorder</button></div>
+    <h1 style="margin:4px 16px 0;font-size:34px">Kitchen</h1>
+    <div style="margin:10px 16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--fill);border-radius:12px;padding:3px">
+      <a href="Recipes.dc.html" style="height:34px;display:flex;align-items:center;justify-content:center;font-size:15px">Recipes</a>
+      <span aria-current="page" style="height:34px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;border-radius:9px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12)">Items</span>
+    </div>
+    <div style="margin:10px 16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <span style="min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--foh);border:1.5px solid var(--line);font-weight:700">FOH · 40</span>
+      <span style="min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--boh);color:#fff;font-weight:700">BOH · 140</span>
+    </div>
+    <button onClick="{{openSup}}" style="margin:10px 16px 0;width:calc(100% - 32px);min-height:52px;border-radius:14px;background:var(--surface);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:16px;font-weight:600;text-align:left">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--app)"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path></svg><span style="flex:1">Suppliers</span><span style="color:var(--muted);font-weight:400">6 ›</span>
+    </button>
+
+    <sc-for list="{{cats}}" as="c" hint-placeholder-count="5">
+      <div style="margin:10px 16px 0;background:var(--surface);border-radius:16px;overflow:hidden">
+        <button onClick="{{c.toggle}}" aria-expanded="{{c.open}}" style="width:100%;min-height:52px;padding:0 12px;display:flex;align-items:center;gap:10px;text-align:left">
+          <span aria-hidden="true" style="color:var(--muted)">≡</span><span style="flex:1;font-size:16px;font-weight:700">{{c.name}}</span>
+          <sc-if value="{{c.hasNew}}" hint-placeholder-val="{{ false }}"><span style="padding:2px 7px;border-radius:8px;background:var(--acc);color:var(--on-acc);font-size:11.5px;font-weight:800">1 NEW</span></sc-if>
+          <span style="font-size:14px;color:var(--muted)">{{c.count}}</span><span style="color:var(--muted);transform:rotate({{c.rot}}deg)">›</span>
+        </button>
+        <sc-if value="{{c.open}}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{c.items}}" as="it" hint-placeholder-count="3">
+            <div style="padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center">
+              <span aria-hidden="true" style="color:var(--muted)">≡</span>
+              <button onClick="{{it.open}}" style="flex:1;min-width:0;text-align:left">
+                <span style="display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600">{{it.name}}<sc-if value="{{it.isNew}}" hint-placeholder-val="{{ false }}"><span style="padding:1px 6px;border-radius:6px;background:var(--acc);color:var(--on-acc);font-size:11px;font-weight:800">NEW</span></sc-if></span>
+                <span style="display:block;font-size:12.5px;color:{{it.subColor}}">{{it.sub}}</span>
+              </button>
+              <span style="font-size:12px;color:var(--muted);text-align:right;line-height:15px">Count<br>stock</span>
+              <button onClick="{{it.flip}}" role="switch" aria-checked="{{it.counted}}" aria-label="Count stock" style="width:51px;height:31px;border-radius:16px;background:{{it.swBg}};position:relative;flex:none"><span style="position:absolute;top:2px;left:{{it.knob}}px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2)"></span></button>
+            </div>
+          </sc-for>
+          <button style="width:100%;min-height:46px;border-top:1px solid var(--line);color:var(--app);font-weight:700;font-size:15px">+ Add item to {{c.name}}</button>
+        </sc-if>
+      </div>
+    </sc-for>
+    <button style="margin:10px 16px 0;width:calc(100% - 32px);min-height:48px;border-radius:14px;border:1.5px dashed var(--line);color:var(--app);font-weight:700;font-size:15px">+ Add category</button>
+  </div>
+  <div style="position:absolute;left:0;bottom:0"><dc-import name="TabBar" active="kitchen" owner="{{ true }}" hint-size="390px,96px"></dc-import></div>
+
+  <sc-if value="{{detail}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--dim)"></div>
+    <div class="scroll" style="position:absolute;left:0;right:0;bottom:0;top:50px;background:var(--bg);border-radius:28px 28px 0 0;padding:8px 16px 30px;box-sizing:border-box">
+      <div style="width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><button onClick="{{closeAll}}" style="min-height:44px;font-size:16px;color:var(--app)">Cancel</button><b>Item</b><button onClick="{{closeAll}}" style="min-height:44px;font-size:16px;font-weight:700;color:var(--app)">Save</button></div>
+      <div style="display:flex;gap:14px;align-items:center;margin:10px 0 14px">
+        <div style="width:84px;height:84px;border-radius:18px;background:var(--acc-soft);color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:600;gap:2px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:26px;height:26px"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg>Add photo</div>
+        <div><div style="font-size:22px;font-weight:700">Long red chilli</div><div style="font-size:14px;color:var(--muted)">BOH · Veggies · optional photo helps staff find it</div></div>
+      </div>
+      <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+        <sc-for list="{{fields}}" as="fd" hint-placeholder-count="6"><div style="min-height:50px;padding:0 14px;display:flex;align-items:center;border-top:1px solid {{fd.topLine}};font-size:16px"><span style="width:110px;color:var(--muted)">{{fd.k}}</span><span style="flex:1">{{fd.v}}</span><span style="color:var(--muted)">›</span></div></sc-for>
+      </div>
+      <div style="margin:16px 4px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Also called</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><span style="min-height:36px;padding:0 12px;border-radius:18px;background:var(--surface);display:flex;align-items:center;font-size:15px">ớt ✕</span><span style="min-height:36px;padding:0 12px;border-radius:18px;background:var(--surface);display:flex;align-items:center;font-size:15px">ớt sừng ✕</span><span style="min-height:36px;padding:0 12px;border-radius:18px;border:1.5px dashed var(--line);display:flex;align-items:center;font-size:15px;color:var(--app)">+ Add</span></div>
+      <p style="margin:6px 4px 0;font-size:13px;color:var(--muted)">Used by search and invoice matching. Screens stay in English.</p>
+      <div style="margin:16px 4px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Pack sizes</div>
+      <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+        <div style="min-height:50px;padding:0 14px;display:flex;align-items:center;font-size:16px"><span style="flex:1">1 box</span><b>= 5 kg</b></div>
+        <div style="min-height:50px;padding:0 14px;display:flex;align-items:center;font-size:16px;border-top:1px solid var(--line);color:var(--app)">+ Add pack size</div>
+      </div>
+      <button style="margin-top:16px;width:100%;min-height:48px;border-radius:14px;background:var(--surface);color:var(--bad);font-weight:600;font-size:16px">Delete item</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sup}}" hint-placeholder-val="{{ false }}">
+    <div class="scroll" style="position:absolute;inset:0;background:var(--bg);padding:56px 16px 30px;box-sizing:border-box">
+      <button onClick="{{closeAll}}" style="min-height:44px;font-size:17px;color:var(--app)">‹ Items</button>
+      <h1 style="margin:2px 0 10px;font-size:30px">Suppliers</h1>
+      <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+        <sc-for list="{{sups}}" as="s" hint-placeholder-count="4"><div style="min-height:58px;padding:6px 14px;display:flex;align-items:center;border-top:1px solid {{s.topLine}}"><div style="flex:1"><div style="font-size:16px;font-weight:600">{{s.n}}</div><div style="font-size:13px;color:var(--muted)">{{s.d}}</div></div><span style="color:var(--muted)">›</span></div></sc-for>
+      </div>
+      <div style="margin:20px 4px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)">Fresh Veg Co · detail</div>
+      <div style="background:var(--surface);border-radius:16px;overflow:hidden">
+        <div style="min-height:50px;padding:0 14px;display:flex;align-items:center;font-size:16px"><span style="width:120px;color:var(--muted)">Contact</span>0412 555 018</div>
+        <div style="min-height:50px;padding:0 14px;display:flex;align-items:center;font-size:16px;border-top:1px solid var(--line)"><span style="width:120px;color:var(--muted)">Takes orders</span>SMS ›</div>
+        <div style="min-height:50px;padding:0 14px;display:flex;align-items:center;font-size:16px;border-top:1px solid var(--line)"><span style="width:120px;color:var(--muted)">Order cut-off</span><b>4:00 pm</b></div>
+        <div style="padding:10px 14px 14px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7"><button onClick="{{d.t}}" aria-pressed="{{d.on}}" style="height:40px;border-radius:20px;font-size:13px;font-weight:700;background:{{d.bg}};color:{{d.fg}}">{{d.k}}</button></sc-for>
+        </div>
+      </div>
+      <p style="margin:6px 4px 0;font-size:13px;color:var(--muted)">A reminder goes out 30 min before cut-off when there are items to order. 14 items use this supplier.</p>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const CATS = [
+  { name: 'Meat', count: 18, items: [] },
+  { name: 'Veggies', count: 24, items: [
+    { name: 'Long red chilli', sub: 'kg · Par 1 · Fresh Veg Co', c: true },
+    { name: 'Onion', sub: 'kg · Par 5 · Fresh Veg Co', c: true },
+    { name: 'Cucumber', sub: 'kg · not counted · Fresh Veg Co', c: false },
+    { name: 'Lemongrass', sub: 'kg · added by Linh during count · needs par, supplier, price', c: true, isNew: true } ] },
+  { name: 'Sauce', count: 12, items: [] },
+  { name: 'Dry Ingredients', count: 31, items: [] },
+  { name: 'Frozen Ingredients', count: 15, items: [] },
+  { name: 'Soup base', count: 6, items: [] }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: { Veggies: true }, flip: {}, detail: false, sup: false, days: [1, 1, 1, 1, 1, 1, 1] }; }
+  renderVals() {
+    const s = this.state;
+    return {
+      cats: CATS.map(c => ({ name: c.name, count: c.count, open: !!s.open[c.name], rot: s.open[c.name] ? 90 : 0, hasNew: c.items.some(i => i.isNew),
+        toggle: () => this.setState({ open: { ...s.open, [c.name]: !s.open[c.name] } }),
+        items: c.items.map(i => { const on = s.flip[i.name] !== undefined ? s.flip[i.name] : i.c;
+          return { name: i.name, isNew: !!i.isNew, sub: i.sub, subColor: i.isNew ? 'var(--acc)' : 'var(--muted)', counted: on,
+            swBg: on ? 'var(--ok)' : 'var(--line)', knob: on ? 22 : 2,
+            flip: () => this.setState({ flip: { ...s.flip, [i.name]: !on } }), open: () => this.setState({ detail: true }) }; }) })),
+      detail: s.detail, sup: s.sup, openSup: () => this.setState({ sup: true }), closeAll: () => this.setState({ detail: false, sup: false }),
+      fields: [['Name', 'Long red chilli'], ['Unit', 'kg'], ['Par level', '1 kg'], ['Category', 'Veggies'], ['Supplier', 'Fresh Veg Co'], ['Count stock', 'On']].map(([k, v], n) => ({ k, v, topLine: n ? 'var(--line)' : 'transparent' })),
+      sups: [['Fresh Veg Co', 'SMS · cut-off 4:00 pm daily'], ['Southside Meats', 'WhatsApp · 2:00 pm Mon–Sat'], ['Harbour Drinks', 'Email · 4:00 pm Mon, Thu'], ['Saigon Pantry', 'Phone · 4:00 pm daily']].map(([n, d], k) => ({ n, d, topLine: k ? 'var(--line)' : 'transparent' })),
+      days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((k, i) => ({ k, on: !!s.days[i], bg: s.days[i] ? 'var(--app)' : 'var(--fill)', fg: s.days[i] ? 'var(--on-app)' : 'var(--muted)',
+        t: () => { const d = s.days.slice(); d[i] = d[i] ? 0 : 1; this.setState({ days: d }); } }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -12,24 +12,35 @@ The owner speaks Vietnamese; **the app UI must stay in English**. Talk to the ow
 - **Opening stock = last closing count (up to 7 days back) + deliveries.** `autoOpen()` fills it; the field `recv` on a count doc records the delivered quantity and `setRecv()` adds it to `open`. Cost usage is `open − close` (delivery is already inside open).
 - **Today's invoices** (button on the Open tab only): scan an invoice photo with the camera, Claude reads and matches lines to items, staff confirm, quantities are added to that day's Opening stock; managers also update prices. Every scan is saved (photo + lines) under the delivery date; tapping a saved invoice shows its confirmed items grouped FOH/BOH › category, plus the photo. "Save invoice only" stores it without changing stock.
 - **Not counted items**: items with "Count stock" off are not counted; staff mark them **low** in the Not counted list (Open/Close) and they appear on the Order list until cleared or delivered.
-- **Cost tab (owner/Editor only)**: daily food cost = (opening + received − closing) × price, split Kitchen / Bar / Packaging, food cost % from entered sales, price editor, invoice price updates, owner-only **Team** roster.
+- **Cost tab (owner/Editor only)**: daily food cost = (opening + received − closing) × price, split Kitchen / Bar / Packaging, food cost % from entered sales, price editor, invoice price updates. (The Team roster was removed on 2026-12-07; scope is food stock and food cost only.)
 - Search bar on every list tab.
 
 ## Files
 - `kiem-kho.html` — the whole app, single file, vanilla JS, innerHTML re-render pattern, Be Vietnam Pro font, light/dark tokens (FOH blue `--foh`, BOH amber `--boh`).
 - `data/` — export of the database (items, cats, recipes, prices) taken on 2026-11-30 (see Open questions). Doc id = file name. `prices/all.json` holds `{p:{itemId: pricePerUnit}}` and is sensitive (owner only).
+- `docs/` — `design-brief.md` (brief for Claude Design, iOS app) and `competitor-research.md` (competitors, user sentiment, iOS design rules; Part 3 is a list of proposals still waiting for the owner's Yes/Later/No).
 - `scripts/` — Python used for the one-off imports from the Google Sheet "Lasen_Food Cost" (items, prices, recipes). They contain absolute paths of the old scratchpad; treat them as reference, not as runnable tools.
 
 ## Runtime — important
 The app was built as a **claude.ai Artifact** and talks to `window.claude`:
 - `claude.use('db')` — shared document database (collections below), `onSnapshot`, `add/set/update/delete`.
-- `claude.use('user')` — `isOwner()`, `canEdit()` (Editor), used to show Cost/Team.
+- `claude.use('user')` — `isOwner()`, `canEdit()` (Editor), used to show Cost.
 - `claude.use('sample')` with images — invoice reading (runs on the viewer's own Claude account).
 Capabilities declared on publish:
-`{db:{rules:[{path:"prices",read:"admin",write:"admin"},{path:"fin",read:"admin",write:"admin"},{path:"pricelog",read:"admin",write:"admin"},{path:"team",read:"admin",write:"owner"}]}, user:{}, sample:{images:true}, assets:{upload:"interact"}}`
-Access is controlled by the artifact's Share menu: Contributor = staff, Editor = manager (sees Cost), Owner = owner (sees Team).
+`{db:{rules:[{path:"prices",read:"admin",write:"admin"},{path:"fin",read:"admin",write:"admin"},{path:"pricelog",read:"admin",write:"admin"}]}, user:{}, sample:{images:true}, assets:{upload:"interact"}}`
+Access is controlled by the artifact's Share menu: Contributor = staff, Editor = manager (sees Cost), Owner = owner.
 **`kiem-kho.html` only works inside that runtime.** Opening it from disk shows "Cannot connect to the data".
-To run it outside claude.ai it needs a new data/auth/AI layer (the planned route is Firebase Auth with email/phone login + Firestore, hosted as a PWA, and a server-side call to a Claude API key for invoice reading). Keep the data model below so the existing export can be imported.
+**Direction (decided 2026-12-07): a native iOS app (owner has an Apple Developer account) with a cloud-hosted database and login with owner/staff privilege levels. No web app / PWA route.** Backend: **Firebase** (Firestore, Firebase Auth, Cloud Functions; chosen over AWS 2026-12-07 for built-in offline + realtime sync). Decisions: a **new** Firebase project just for LASEN; **email + password** login; two roles only, **Staff** and **Owner** (Manager role later if needed; Owner sees Cost/prices/sales). The Owner adds and removes staff accounts inside the app (invite by email, change role, remove access): this is access control, not the removed roster. Design brief for the iOS app: `docs/design-brief.md`. Also decided 2026-12-07: minimum iOS 26; no in-app theme setting; a `supplier` per item with one order message per supplier; in-app account deletion and a first-scan AI notice (Apple rules); all data under a restaurant ID so a demo restaurant can exist for App Review/testing; no storage-area count order. Counts use a trading day that changes at 4 am (owner-adjustable); FOH/BOH colour goes in the content, bars stay neutral. Research decisions (2026-12-07, full list in `docs/competitor-research.md` Part 3, folded into `docs/design-brief.md`): count checks are fixed rules, not AI; invoice reading runs in the background (Cloud Function → Claude, push notification when ready, always confirmed by a person; the Claude API key lives only in Cloud Functions secrets, never in the app, and the function only runs for signed-in members of the restaurant, with App Check and a per-restaurant daily scan limit), multi-page document scanner + PDF; one store-wide price-change threshold, default 5%; supplier order cut-off default 4 pm daily with a reminder; prep "Raise issue" and "How many can I make?" in v1; no torch button; item photos and "also called" names; shared-device mode with 4-digit PIN only (v1); system font SF Pro; Xero not now; no storage locations. **Square** (Orders API, server-side token) feeds sales and Expected-vs-actual usage in v1: the Square account has two locations (LA'SEN `LQ85ZC5CQS2A4` and another business), so always filter by location; orders carry `catalog_object_id`, quantity and modifiers, so menu items/modifiers must be linked to dish recipes (needs the "Giá bán" dishes import). It needs this new data/auth/AI layer and a server-side call to a Claude API key for invoice reading. Keep the data model below so the existing export can be imported.
+
+## iOS build spec (Claude Design handoff, received 2026-12-07)
+`LASEN-Stock-Control-handoff/SPEC.md` is the build spec (with `design-reference/` screens and icon); build in its §15 milestone order. Owner decisions on it (2026-12-07):
+- **Backend stays Firebase**, not the spec's Supabase. Map its Postgres model to Firestore under `restaurants/{id}`; keep its sync rules (§7). Prices (incl. invoice-line prices) live in owner-only docs so Staff never receive them.
+- Staff-confirmed invoices with price changes go to an "Owner to check" list in Cost › Price updates.
+- Opening pre-fill = last closing within 7 days (LA'SEN is closed weekends), not just yesterday's.
+- Import real data from a fresh export of the live claude.ai app before switching over (`data/` is stale).
+- §19 defaults accepted: Staff can edit items (behind `canEditItems`), one Order list for FOH+BOH, missing-close alert 1:00 am, red days above 31% food cost, FOH › Packaging counts as packaging.
+- One section colour for FOH and BOH, LASEN blue `#004AAD` for buttons (owner's choice); keep separate FOH/BOH tokens in code.
+- Build started 2026-12-09. Code: `ios/` (XcodeGen + SwiftUI app, `LasenCore` package for pure rules) and `firebase/` (rules, emulator, demo seed, rule tests); how to run is in `ios/README.md`. Milestone 1 (foundation) done; next is milestone 2 (Items, categories, suppliers). Xcode 26.6 is used until Xcode 27 is installed. Needed during the build: Firebase project access, Apple Team ID + bundle ID, Anthropic API key (server secret only), Square Developer app, privacy policy URL, Xcode 27.
 
 ## Data model (collections)
 - `items`: `{name, unit, par, section:'FOH'|'BOH', cat:catId, ord?, off?:true (not counted), low?:true (marked low)}`
@@ -39,7 +50,8 @@ To run it outside claude.ai it needs a new data/auth/AI layer (the planned route
 - `recipes`: `{name, section, ings:[{item, qty}], out:itemId, outQty, outEst?, note?, ord?}` (ids `rc_*`)
 - `prep`: id `date_recipeId` or auto → `{date, section, recipe|null, title, batches, done}`
 - `prices/all`: `{p:{itemId: price per item unit, ex GST}}` (admin only)
-- `fin/<date>`: `{date, sales}` (admin only); `pricelog`: invoice price updates (admin only); `team`: roster `{name, contact, role}` (owner writes).
+- `fin/<date>`: `{date, sales}` (admin only); `pricelog`: invoice price updates (admin only).
+- `team` (old roster) is no longer used by the app; leave it out of the rebuild.
 Ids: `boh_*` / `foh_*` original items, `boh_i_*`/`foh_i_*` raw/intermediate, `s_*` items imported from the sheet.
 
 ## Core logic (search these in kiem-kho.html)
@@ -56,6 +68,6 @@ Ids: `boh_*` / `foh_*` original items, `boh_i_*`/`foh_i_*` raw/intermediate, `s_
 - Not yet imported: the dishes and selling prices from the sheet's "Giá bán" tab (would give per-dish food cost).
 - Par levels are mostly 0, so Order and prep suggestions are mostly empty until the owner fills them in.
 - Recipes tab still has its own Reorder button; the Items tab no longer does.
-- Planned: connect Square sales reports, import dishes + per-dish recipes from the sheet's "Giá bán" tab, and compare theoretical usage (sales × recipe) with actual usage (open − close). Square needs a server-side token, so this belongs to the stand-alone web app route.
-- Data export in `data/` is a snapshot from 2026-11-30 (plus the Black Pepper sauce unit/price change). It does not include staff edits made later, counts, prep tasks, invoices, sales or the team roster. The live database is the source of truth.
+- Planned: connect Square sales reports, import dishes + per-dish recipes from the sheet's "Giá bán" tab, and compare theoretical usage (sales × recipe) with actual usage (open − close). Square needs a server-side token, so this belongs to the stand-alone iOS app + cloud backend route.
+- Data export in `data/` is a snapshot from 2026-11-30 (plus the Black Pepper sauce unit/price change). It does not include staff edits made later, counts, prep tasks, invoices or sales. The live database is the source of truth.
 - Last published app version: 27 (artifact id 45010439-3746-4991-9ae5-72f484f3564f).
