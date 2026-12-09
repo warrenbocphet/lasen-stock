@@ -69,12 +69,31 @@ targets:
       - package: Firebase
         product: FirebaseStorage
 
+  LasenStockTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: LasenStockTests
+    dependencies:
+      - target: LasenStock
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: au.lasen.stock.tests
+
 schemes:
   LasenStock:
     build:
       targets:
         LasenStock: all
+        LasenStockTests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - LasenStockTests
+        - package: LasenCore/LasenCoreTests
     archive:
       config: Release

@@ -88,9 +88,7 @@ struct Item: Codable, Identifiable, Hashable {
 
     /// Search by name or any "also called" name, ignoring case and accents ("ot" finds "ớt").
     func matches(_ query: String) -> Bool {
-        let q = query.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return true }
-        return name.localizedStandardContains(q) || otherNames.contains { $0.localizedStandardContains(q) }
+        TextSearch.matches(query: query, name: name, otherNames: otherNames)
     }
 }
 
@@ -111,13 +109,12 @@ struct Recipe: Codable, Identifiable, Hashable {
     var isDish: Bool?
     var sortOrder: Int
     var ingredients: [RecipeIngredient]?
+    var deletedAt: Date?
 
     var ingredientList: [RecipeIngredient] { ingredients ?? [] }
 }
 
 /// Sort by the owner's order, then name (the old app's `ordCmp`).
 func ownerOrder<T>(_ a: T, _ b: T, order: (T) -> Int, name: (T) -> String) -> Bool {
-    let (oa, ob) = (order(a), order(b))
-    if oa != ob { return oa < ob }
-    return name(a).localizedStandardCompare(name(b)) == .orderedAscending
+    OwnerOrder.inIncreasingOrder((order(a), name(a)), (order(b), name(b)))
 }

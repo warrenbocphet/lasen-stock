@@ -27,15 +27,26 @@ final class RestaurantStore {
     var ref: DocumentReference { Backend.db.collection("restaurants").document(restaurantId) }
 
     func start() {
-        listen("categories") { [weak self] (v: [Category]) in self?.categories = v }
-        listen("items") { [weak self] (v: [Item]) in
-            self?.items = v.filter { $0.deletedAt == nil }
-            self?.isLoaded = true
-        }
-        listen("suppliers") { [weak self] (v: [Supplier]) in self?.suppliers = v }
-        listen("recipes") { [weak self] (v: [Recipe]) in self?.recipes = v }
-        listen("members") { [weak self] (v: [Member]) in self?.members = v }
+        listen("categories") { [weak self] (v: [Category]) in self?.receive(categories: v) }
+        listen("items") { [weak self] (v: [Item]) in self?.receive(items: v) }
+        listen("suppliers") { [weak self] (v: [Supplier]) in self?.receive(suppliers: v) }
+        listen("recipes") { [weak self] (v: [Recipe]) in self?.receive(recipes: v) }
+        listen("members") { [weak self] (v: [Member]) in self?.receive(members: v) }
     }
+
+    // MARK: - Incoming data (from listeners; tests call these directly)
+
+    func receive(categories: [Category]) { self.categories = categories }
+
+    /// Soft-deleted items are kept in the database for history but never shown.
+    func receive(items: [Item]) {
+        self.items = items.filter { $0.deletedAt == nil }
+        isLoaded = true
+    }
+
+    func receive(suppliers: [Supplier]) { self.suppliers = suppliers }
+    func receive(recipes: [Recipe]) { self.recipes = recipes.filter { $0.deletedAt == nil } }
+    func receive(members: [Member]) { self.members = members }
 
     func stop() {
         listeners.forEach { $0.remove() }
@@ -77,8 +88,13 @@ final class RestaurantStore {
 
     func recipes(in section: StockSection, matching query: String = "") -> [Recipe] {
         let q = query.trimmingCharacters(in: .whitespaces)
-        return recipes.filter { $0.section == section && (q.isEmpty || $0.name.localizedStandardContains(q)) }
+        return recipes.filter { $0.section == section && TextSearch.matches(query: q, name: $0.name) }
             .sorted { ownerOrder($0, $1, order: \.sortOrder, name: \.name) }
+    }
+
+    func supplier(_ id: String?) -> Supplier? {
+        guard let id else { return nil }
+        return suppliers.first { $0.id == id }
     }
 
     func item(_ id: String?) -> Item? {

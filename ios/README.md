@@ -28,10 +28,16 @@ Run on an iPhone simulator. Debug builds talk to the emulator at 127.0.0.1.
 Demo sign-ins (password `lasen-demo-2026`): `mai@demo.lasen.au` (Owner), `linh@demo.lasen.au`, `minh@…`, `thao@…` (Staff). `hung@…` is removed (shows "can't open the app"). Emulator UI: http://127.0.0.1:4000.
 
 ## Tests
+Every change ships with unit tests. Keep logic out of views so it can be tested:
+pure rules go in `LasenCore`, app logic (loading records, stores, error messages) is tested in `LasenStockTests`.
+
 ```sh
-cd ios/LasenCore && swift test                 # business rules
+cd ios/LasenCore && swift test                 # business rules only (fast, no simulator)
+cd ios && xcodebuild test -project LasenStock.xcodeproj -scheme LasenStock \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'   # business rules + app tests
 cd firebase/scripts && npm run test:rules      # security rules (emulator must be running)
 ```
+Integration tests (the app against the emulator) and UI tests come at the end of the build.
 
 ## Notes
 - Quantities and money are `Qty` (Decimal) in the app. Firestore stores numbers as doubles, so values are rounded to 4 decimal places when read.

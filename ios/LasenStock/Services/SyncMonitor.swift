@@ -20,9 +20,12 @@ final class SyncMonitor {
     @ObservationIgnored private var retryAction: (() -> Void)?
     @ObservationIgnored private let monitor = NWPathMonitor()
     @ObservationIgnored private static let pendingKey = "sync.pendingWrites"
+    @ObservationIgnored private let defaults: UserDefaults
 
-    init() {
-        pending = UserDefaults.standard.integer(forKey: Self.pendingKey)
+    /// `defaults` is where the waiting count is kept between launches (tests pass their own).
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        pending = defaults.integer(forKey: Self.pendingKey)
         monitor.pathUpdateHandler = { [weak self] path in
             let online = path.status == .satisfied
             Task { @MainActor in self?.isOnline = online }
@@ -76,6 +79,6 @@ final class SyncMonitor {
 
     private func setPending(_ n: Int) {
         pending = n
-        UserDefaults.standard.set(n, forKey: Self.pendingKey)
+        defaults.set(n, forKey: Self.pendingKey)
     }
 }

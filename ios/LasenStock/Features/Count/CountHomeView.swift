@@ -117,7 +117,7 @@ struct ItemSummaryRow: View {
 
     private var subtitle: String {
         var parts = [item.isCounted ? "Par \(item.parQty.formatted()) \(item.unit)" : "Not counted · \(item.unit)"]
-        if let supplier = store.suppliers.first(where: { $0.id == item.supplierId }) {
+        if let supplier = store.supplier(item.supplierId) {
             parts.append(supplier.name)
         }
         return parts.joined(separator: " · ")

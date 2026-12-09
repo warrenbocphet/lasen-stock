@@ -251,7 +251,7 @@ final class SessionStore {
         static let invalidActionCode = 17030
     }
 
-    static func notice(for error: Error) -> Notice {
+    nonisolated static func notice(for error: Error) -> Notice {
         switch (error as NSError).code {
         case AuthCodes.networkError: .noConnection
         case AuthCodes.userDisabled: .disabled
@@ -260,7 +260,7 @@ final class SessionStore {
         }
     }
 
-    static func message(for error: Error) -> String {
+    nonisolated static func message(for error: Error) -> String {
         switch (error as NSError).code {
         case AuthCodes.networkError: "No internet. Try again when you have Wi-Fi."
         case AuthCodes.wrongPassword, AuthCodes.invalidCredential: "Your current password is wrong."

@@ -14,13 +14,15 @@ final class AppRouter {
 
     /// Last FOH/BOH section, remembered per person (spec §10 "Section switch").
     var section: StockSection {
-        didSet { UserDefaults.standard.set(section.rawValue, forKey: sectionKey) }
+        didSet { defaults.set(section.rawValue, forKey: sectionKey) }
     }
 
     @ObservationIgnored private let sectionKey: String
+    @ObservationIgnored private let defaults: UserDefaults
 
-    init(uid: String) {
+    init(uid: String, defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         sectionKey = "section.\(uid)"
-        section = UserDefaults.standard.string(forKey: sectionKey).flatMap(StockSection.init(rawValue:)) ?? .boh
+        section = defaults.string(forKey: sectionKey).flatMap(StockSection.init(rawValue:)) ?? .boh
     }
 }

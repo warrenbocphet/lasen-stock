@@ -10,6 +10,15 @@ public enum StockSection: String, Codable, Sendable, CaseIterable, Identifiable 
     /// "FOH" / "BOH"
     public var code: String { rawValue.uppercased() }
 
+    /// Accepts "foh"/"boh" and the old web app's "FOH"/"BOH", so imported data never drops out of lists.
+    public init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        guard let s = StockSection(rawValue: raw.lowercased()) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Unknown section \(raw)"))
+        }
+        self = s
+    }
+
     /// "Floor · Bar" / "Kitchen · Storeroom"
     public var subtitle: String {
         switch self {
