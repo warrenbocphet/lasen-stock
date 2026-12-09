@@ -249,6 +249,7 @@ struct CountHomeView: View {
                 Text("Pre-filled = last closing + today's delivery. Change only what's different.")
                     .font(.footnote)
                     .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Button("Accept all") { writer.acceptPrefills(pending, date: date) }
                     .buttonStyle(SmallButtonStyle(background: Theme.app, foreground: Theme.onApp))

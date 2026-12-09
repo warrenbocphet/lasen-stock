@@ -57,6 +57,12 @@ struct MainTabView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .incomingPDF)) { _ in takeIncomingPDF() }
+        .onReceive(NotificationCenter.default.publisher(for: .openTab)) { n in
+            if let t = (n.userInfo?["tab"] as? String).flatMap(AppTab.init(rawValue:)),
+               t != .cost || session.permissions.canSeeCostTab {
+                router.tab = t
+            }
+        }
         .onChange(of: session.restaurant?.tradingCalendar) { _, cal in
             if let cal { orders.calendar = cal; orders.refresh(); prep.calendar = cal; prep.refresh() }
         }

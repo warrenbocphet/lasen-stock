@@ -403,15 +403,29 @@ struct MainScreenHeader<Accessory: View>: View {
                 Spacer()
                 PersonButton()
             }
-            HStack(alignment: .lastTextBaseline) {
-                Text(title)
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(Theme.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                accessory()
+            // Large text: the accessory moves under the title instead of being cut off.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .lastTextBaseline) {
+                    titleText
+                    Spacer()
+                    accessory().fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    titleText
+                    accessory()
+                }
             }
         }
+    }
+}
+
+extension MainScreenHeader {
+    fileprivate var titleText: some View {
+        Text(title)
+            .font(.largeTitle.bold())
+            .foregroundStyle(Theme.ink)
+            .accessibilityAddTraits(.isHeader)
+            .fixedSize()
     }
 }
 

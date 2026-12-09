@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct LasenStockApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var sync: SyncMonitor
     @State private var session: SessionStore
 

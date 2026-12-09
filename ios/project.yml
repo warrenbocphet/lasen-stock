@@ -40,6 +40,8 @@ targets:
         UILaunchScreen:
           UIColorName: bg
         UIRequiresFullScreen: true
+        UIBackgroundModes: [remote-notification]
+        FirebaseAppDelegateProxyEnabled: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
@@ -57,6 +59,10 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: au.lasen.stock
             CFBundleURLSchemes: [lasenstock]
+    entitlements:
+      path: LasenStock/LasenStock.entitlements
+      properties:
+        aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: au.lasen.stock
@@ -78,6 +84,8 @@ targets:
         product: FirebaseStorage
       - package: Firebase
         product: FirebaseFunctions
+      - package: Firebase
+        product: FirebaseMessaging
 
   LasenStockTests:
     type: bundle.unit-test

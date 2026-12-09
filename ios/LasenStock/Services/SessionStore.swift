@@ -173,6 +173,7 @@ final class SessionStore {
         self.store = store
         if let uid { writer = StockWriter(restaurantId: rid, uid: uid, sync: sync) }
         sync.reconcileAfterLaunch()
+        PushTokens.flush()
         phase = .ready
     }
 

@@ -65,6 +65,16 @@ test('only the owner changes restaurant settings, and only allowed fields', asyn
   await assertFails(updateDoc(doc(as('owner'), R), { isDemo: false }));
 });
 
+test('people can save their own push token, not someone else\'s', async () => {
+  await assertSucceeds(updateDoc(doc(as('staff'), `${R}/members/staff`), { fcmTokens: ['tok'] }));
+  await assertFails(updateDoc(doc(as('staff'), `${R}/members/owner`), { fcmTokens: ['tok'] }));
+});
+
+test('server-only collections are closed to everyone in the app', async () => {
+  await assertFails(getDoc(doc(as('owner'), 'serverSecrets/r1')));
+  await assertFails(getDoc(doc(as('owner'), 'serverState/x')));
+});
+
 test('people cannot change their own role', async () => {
   await assertFails(updateDoc(doc(as('staff'), `${R}/members/staff`), { role: 'owner' }));
   await assertSucceeds(updateDoc(doc(as('staff'), `${R}/members/staff`), { notificationPrefs: { orderCutoff: false } }));
