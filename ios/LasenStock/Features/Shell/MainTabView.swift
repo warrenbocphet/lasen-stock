@@ -5,10 +5,13 @@ import LasenCore
 /// Tabs are decided once per session and never change while the app is open.
 struct MainTabView: View {
     @Environment(SessionStore.self) private var session
+    @Environment(\.scenePhase) private var scenePhase
     @State private var router: AppRouter
+    @State private var orders: OrderModel
 
-    init(uid: String) {
+    init(uid: String, store: RestaurantStore, calendar: TradingDayCalendar) {
         _router = State(initialValue: AppRouter(uid: uid))
+        _orders = State(initialValue: OrderModel(store: store, calendar: calendar))
     }
 
     var body: some View {
@@ -27,6 +30,22 @@ struct MainTabView: View {
             SettingsView()
         }
         .environment(router)
+        .environment(orders)
+        .onAppear { orders.refresh() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { orders.refresh() } }
+        .onChange(of: session.restaurant?.tradingCalendar) { _, cal in
+            if let cal { orders.calendar = cal; orders.refresh() }
+        }
+        .task(id: orders.baseDate) { orders.loadBase() }
+        .task(id: orders.reminderSignature) {
+            // Debounce: counts arrive in bursts while people count.
+            try? await Task.sleep(for: .seconds(2))
+            guard orders.isLoaded else { return }
+            let plans = OrderReminders.plan(groups: orders.groups(), sends: orders.sends, now: Date(),
+                                            timeZone: orders.calendar.timeZone)
+            await OrderReminders.schedule(plans, enabled: session.member?.notificationPrefs?["orderCutoff"] ?? true)
+        }
+        .onDisappear { orders.stop() }
         #if DEBUG
         .onAppear {
             // Test hook for simulator screenshots: LASEN_TEST_TAB=kitchen etc.

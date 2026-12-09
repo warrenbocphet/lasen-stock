@@ -275,6 +275,16 @@ final class StockWriter {
                low ? ["lowAt": Date(), "lowBy": uid] : ["lowAt": NSNull(), "lowBy": NSNull()])
     }
 
+    // MARK: Orders
+
+    /// "Sent 3:36 pm · Linh" on a supplier card.
+    func markOrderSent(baseDate: LocalDate, supplierId: String?, channel: String) {
+        let key = "\(baseDate.iso)_\(supplierId ?? "none")"
+        update("the order", collection("orderSends").document(key),
+               ["tradingDate": baseDate.iso, "supplierId": supplierId ?? NSNull(), "channel": channel,
+                "sentBy": uid, "sentAt": Date()])
+    }
+
     // MARK: Suppliers
 
     func createSupplier(_ d: SupplierDraft, sortOrder: Int) {

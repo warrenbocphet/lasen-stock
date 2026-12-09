@@ -230,10 +230,15 @@ public struct DayCounts: Sendable {
     private var today: [String: CountEntry] = [:]        // "kind_itemId"
     private var closingsBefore: [String: [LocalDate: Qty]] = [:]
     private var deliveriesByItem: [String: [Delivery]] = [:]
+    /// Days (this one and the 7 before) with at least one closing number.
+    public private(set) var closingDays: Set<LocalDate> = []
 
     public init(date: LocalDate, entries: [CountEntry], deliveries: [Delivery]) {
         self.date = date
         let earliest = date.adding(days: -Stock.lookbackDays)
+        for e in entries where e.kind == .closing && e.isCounted && e.date >= earliest && e.date <= date {
+            closingDays.insert(e.date)
+        }
         for e in entries {
             if e.date == date {
                 today["\(e.kind.rawValue)_\(e.itemId)"] = e

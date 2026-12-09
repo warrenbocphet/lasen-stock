@@ -64,6 +64,11 @@ public struct TimeOfDay: Hashable, Codable, Sendable, Comparable {
         return String(format: "%d:%02d %@", h12, m, h24 < 12 ? "am" : "pm")
     }
 
+    /// "4 pm", "2:30 pm" (for notifications).
+    public var shortLabel: String {
+        minutes % 60 == 0 ? label.replacingOccurrences(of: ":00", with: "") : label
+    }
+
     public static func < (a: TimeOfDay, b: TimeOfDay) -> Bool { a.minutes < b.minutes }
 
     public init(from decoder: Decoder) throws {

@@ -1,4 +1,5 @@
 import SwiftUI
+import LasenCore
 
 /// Chooses between Sign in, loading and the main app.
 struct RootView: View {
@@ -16,7 +17,7 @@ struct RootView: View {
                 LoadFailedView(message: message)
             case .ready:
                 if let store = session.store, let writer = session.writer, let uid = session.uid {
-                    MainTabView(uid: uid)
+                    MainTabView(uid: uid, store: store, calendar: session.restaurant?.tradingCalendar ?? TradingDayCalendar())
                         .environment(store)
                         .environment(writer)
                         .id(uid)

@@ -44,6 +44,7 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: Take photos of delivery invoices and items.
+        LSApplicationQueriesSchemes: [whatsapp]
         # Dev-only link scheme for "Set your password" (lasenstock://set-password?oobCode=…).
         # Real invite emails will use a universal link once hosting is set up.
         CFBundleURLTypes:

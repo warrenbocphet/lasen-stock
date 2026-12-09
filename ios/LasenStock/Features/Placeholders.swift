@@ -4,13 +4,6 @@ import FirebaseFirestore
 // Tabs whose features arrive in later milestones (SPEC §15).
 // Each shows the real header so navigation, sync status and Settings can be tested now.
 
-struct OrderHomeView: View {
-    var body: some View {
-        ComingLaterScreen(title: "Order", systemImage: "cart",
-                          message: "The order list, grouped by supplier with Send and Copy, comes in milestone 4.")
-    }
-}
-
 struct PrepHomeView: View {
     var body: some View {
         ComingLaterScreen(title: "Prep", systemImage: "list.bullet.clipboard",

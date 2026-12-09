@@ -72,7 +72,7 @@ service cloud.firestore {
         allow read, write: if isActive(rid) && coll in [
           'categories', 'suppliers', 'items', 'recipes',
           'counts', 'countHistory', 'countSessions', 'deliveries',
-          'prepTasks', 'prepIssues',
+          'orderSends', 'prepTasks', 'prepIssues',
           'invoices', 'invoiceLines', 'invoiceMatches'
         ];
       }
