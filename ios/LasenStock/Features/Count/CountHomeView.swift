@@ -8,6 +8,7 @@ struct CountHomeView: View {
     @Environment(StockWriter.self) private var writer
     @Environment(AppRouter.self) private var router
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(PrepModel.self) private var prep
 
     @SceneStorage("count.kind") private var kind: CountKind = .closing
     @State private var pickedDate: LocalDate?
@@ -131,6 +132,21 @@ struct CountHomeView: View {
                     .accessibilityLabel("Day: \(date.short). Change day")
                 }
                 if date != today { notTodayBanner }
+                if kind == .opening && date == today && prep.waiting(in: section) > 0 {
+                    Button { router.tab = .prep } label: {
+                        HStack {
+                            Image(systemName: "list.bullet.clipboard")
+                            Text("\(prep.waiting(in: section)) prep tasks waiting")
+                            Spacer()
+                            Text("Open Prep ›").fontWeight(.semibold)
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.app)
+                        .padding(12)
+                        .background(Theme.appSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
                 Picker("Count", selection: $kind) {
                     ForEach(CountKind.allCases) { Text($0.title).tag($0) }
                 }

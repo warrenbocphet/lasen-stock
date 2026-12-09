@@ -4,13 +4,6 @@ import FirebaseFirestore
 // Tabs whose features arrive in later milestones (SPEC §15).
 // Each shows the real header so navigation, sync status and Settings can be tested now.
 
-struct PrepHomeView: View {
-    var body: some View {
-        ComingLaterScreen(title: "Prep", systemImage: "list.bullet.clipboard",
-                          message: "Today's prep and Plan for tomorrow come in milestone 5.")
-    }
-}
-
 /// Owner only. For now it proves the Owner can read prices (Staff never can: see firestore.rules).
 struct CostHomeView: View {
     @Environment(RestaurantStore.self) private var store

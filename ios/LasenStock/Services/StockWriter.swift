@@ -41,6 +41,26 @@ enum Payload {
         ["name": name.collapsingSpaces()]
     }
 
+    static func recipe(_ d: RecipeDraft) -> [String: Any] {
+        [
+            "name": d.name.collapsingSpaces(),
+            "yieldItemId": d.yieldItemId ?? NSNull(),
+            "yieldQty": d.yieldQty?.doubleValue ?? NSNull(),
+            "yieldIsEstimate": d.yieldIsEstimate,
+            "notes": d.notes.trimmingCharacters(in: .whitespacesAndNewlines),
+            "ingredients": d.filledIngredients.compactMap { i -> [String: Any]? in
+                guard let id = i.itemId, let q = i.qty else { return nil }
+                return ["itemId": id, "qty": q.doubleValue]
+            },
+        ]
+    }
+
+    static func prepRecipeTask(date: LocalDate, recipe: Recipe, batches: Qty, by: String, at: Date) -> [String: Any] {
+        ["tradingDate": date.iso, "section": recipe.section.rawValue, "recipeId": recipe.id ?? NSNull(),
+         "batches": batches.doubleValue, "title": recipe.name, "sortOrder": recipe.sortOrder,
+         "plannedBy": by, "plannedAt": at, "status": PrepTaskStatus.todo.rawValue]
+    }
+
     static func change(_ c: CountChange?) -> Any {
         guard let c else { return NSNull() }
         return ["from": c.from?.doubleValue ?? NSNull(), "to": c.to?.doubleValue ?? NSNull(), "by": c.by, "at": c.at]
@@ -273,6 +293,95 @@ final class StockWriter {
         guard let id = item.id else { return }
         update("\(item.name)", collection("items").document(id),
                low ? ["lowAt": Date(), "lowBy": uid] : ["lowAt": NSNull(), "lowBy": NSNull()])
+    }
+
+    // MARK: Recipes
+
+    func createRecipe(_ d: RecipeDraft, section: StockSection, sortOrder: Int) {
+        var p = Payload.recipe(d)
+        p["section"] = section.rawValue
+        p["sortOrder"] = sortOrder
+        p["isDish"] = false
+        create("the new recipe", collection("recipes").document("rc_" + newId(in: "recipes")), p)
+    }
+
+    func updateRecipe(_ r: Recipe, _ d: RecipeDraft) {
+        guard let id = r.id else { return }
+        update(d.name.collapsingSpaces(), collection("recipes").document(id), Payload.recipe(d))
+    }
+
+    func deleteRecipe(_ r: Recipe) {
+        guard let id = r.id else { return }
+        update("deleting \(r.name)", collection("recipes").document(id), deleted)
+    }
+
+    func reorderRecipes(_ ordered: [Recipe]) {
+        let current = Dictionary(ordered.compactMap { r in r.id.map { ($0, r.sortOrder) } }, uniquingKeysWith: { a, _ in a })
+        let changes = Reorder.sortOrderChanges(orderedIds: ordered.compactMap(\.id), current: current)
+        batch("the new order", changes.map { (collection("recipes").document($0.key), ["sortOrder": $0.value]) })
+    }
+
+    // MARK: Prep
+
+    nonisolated static func prepTaskId(date: LocalDate, recipeId: String) -> String { "\(date.iso)_\(recipeId)" }
+
+    /// Plans batches of a recipe for a day. 0 removes it from the plan.
+    func planRecipe(_ r: Recipe, date: LocalDate, batches: Qty) {
+        guard let rid = r.id else { return }
+        let ref = collection("prepTasks").document(Self.prepTaskId(date: date, recipeId: rid))
+        if batches <= .zero {
+            sync.write("removing \(r.name)") { done in ref.delete(completion: done) }
+        } else {
+            update("the prep plan", ref, Payload.prepRecipeTask(date: date, recipe: r, batches: batches, by: uid, at: Date()))
+        }
+    }
+
+    func addCustomTask(_ text: String, date: LocalDate, section: StockSection, sortOrder: Int) {
+        create("the task", collection("prepTasks").document(),
+               ["tradingDate": date.iso, "section": section.rawValue, "customText": text.collapsingSpaces(),
+                "title": text.collapsingSpaces(), "sortOrder": sortOrder, "plannedBy": uid, "plannedAt": Date(),
+                "status": PrepTaskStatus.todo.rawValue])
+    }
+
+    func removeTask(_ t: PrepTaskDoc) {
+        guard let id = t.id else { return }
+        let ref = collection("prepTasks").document(id)
+        sync.write("removing the task") { done in ref.delete(completion: done) }
+    }
+
+    /// Tick done (records who and when) or untick.
+    func setTaskDone(_ t: PrepTaskDoc, _ done: Bool) {
+        guard let id = t.id else { return }
+        update("the prep task", collection("prepTasks").document(id),
+               done ? ["status": PrepTaskStatus.done.rawValue, "doneBy": uid, "doneAt": Date(), "skipReason": NSNull()]
+                    : ["status": PrepTaskStatus.todo.rawValue, "doneBy": NSNull(), "doneAt": NSNull(), "skipReason": NSNull()])
+    }
+
+    func skipTask(_ t: PrepTaskDoc, reason: String) {
+        guard let id = t.id else { return }
+        update("the prep task", collection("prepTasks").document(id),
+               ["status": PrepTaskStatus.skipped.rawValue, "skipReason": reason.collapsingSpaces(),
+                "doneBy": uid, "doneAt": Date()])
+    }
+
+    /// Returns the new issue's id (for attaching a photo).
+    @discardableResult
+    func raiseIssue(task: PrepTaskDoc, type: PrepIssueType, note: String, photoPath: String?) -> String {
+        let ref = collection("prepIssues").document()
+        create("the issue", ref,
+               ["taskId": task.id ?? NSNull(), "taskTitle": task.title ?? task.customText ?? "Prep task",
+                "tradingDate": task.tradingDate.iso, "type": type.rawValue, "note": note.trimmingCharacters(in: .whitespacesAndNewlines),
+                "photoPath": photoPath ?? NSNull(), "raisedBy": uid, "raisedAt": Date(), "resolvedBy": NSNull(), "resolvedAt": NSNull()])
+        return ref.documentID
+    }
+
+    func setIssuePhoto(issueId: String, path: String) {
+        update("the photo", collection("prepIssues").document(issueId), ["photoPath": path])
+    }
+
+    func resolveIssue(_ i: PrepIssueDoc) {
+        guard let id = i.id else { return }
+        update("the issue", collection("prepIssues").document(id), ["resolvedBy": uid, "resolvedAt": Date()])
     }
 
     // MARK: Orders

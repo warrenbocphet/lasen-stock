@@ -8,10 +8,12 @@ struct MainTabView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var router: AppRouter
     @State private var orders: OrderModel
+    @State private var prep: PrepModel
 
     init(uid: String, store: RestaurantStore, calendar: TradingDayCalendar) {
         _router = State(initialValue: AppRouter(uid: uid))
         _orders = State(initialValue: OrderModel(store: store, calendar: calendar))
+        _prep = State(initialValue: PrepModel(store: store, calendar: calendar))
     }
 
     var body: some View {
@@ -31,10 +33,11 @@ struct MainTabView: View {
         }
         .environment(router)
         .environment(orders)
-        .onAppear { orders.refresh() }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { orders.refresh() } }
+        .environment(prep)
+        .onAppear { orders.refresh(); prep.refresh() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { orders.refresh(); prep.refresh() } }
         .onChange(of: session.restaurant?.tradingCalendar) { _, cal in
-            if let cal { orders.calendar = cal; orders.refresh() }
+            if let cal { orders.calendar = cal; orders.refresh(); prep.calendar = cal; prep.refresh() }
         }
         .task(id: orders.baseDate) { orders.loadBase() }
         .task(id: orders.reminderSignature) {
@@ -45,7 +48,7 @@ struct MainTabView: View {
                                             timeZone: orders.calendar.timeZone)
             await OrderReminders.schedule(plans, enabled: session.member?.notificationPrefs?["orderCutoff"] ?? true)
         }
-        .onDisappear { orders.stop() }
+        .onDisappear { orders.stop(); prep.stop() }
         #if DEBUG
         .onAppear {
             // Test hook for simulator screenshots: LASEN_TEST_TAB=kitchen etc.

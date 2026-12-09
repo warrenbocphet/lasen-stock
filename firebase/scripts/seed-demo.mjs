@@ -97,6 +97,13 @@ async function main() {
     itemId: 'i_onion', tradingDate: today, qty: 10, supplierName: 'Fresh Veg Co', invoiceId: null,
     confirmedAt: new Date(Date.now() - 3600 * 1000), undoneAt: null,
   });
+  const plannedAt = new Date(Date.now() - 12 * 3600 * 1000);
+  const prepTask = (id, data) => history.set(r.collection('prepTasks').doc(id), {
+    tradingDate: today, section: 'boh', plannedBy: uids.minh, plannedAt, status: 'todo', ...data });
+  prepTask(`${today}_rc_beefpho`, { recipeId: 'rc_beefpho', batches: 1.5, title: 'Beef Pho stock', sortOrder: 0 });
+  prepTask(`${today}_rc_chillipaste`, { recipeId: 'rc_chillipaste', batches: 0.5, title: 'Chilli Paste', sortOrder: 2 });
+  prepTask(`${today}_custom_defrost`, { customText: 'Defrost beef brisket', title: 'Defrost beef brisket', sortOrder: 9,
+    status: 'done', doneBy: uids.linh, doneAt: new Date() });
   await history.commit();
 
   console.log(`Seeded restaurant "${RESTAURANT_ID}": ${items.length} items, ${categories.length} categories, ` +

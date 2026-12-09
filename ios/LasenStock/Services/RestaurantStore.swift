@@ -15,6 +15,8 @@ final class RestaurantStore {
     private(set) var suppliers: [Supplier] = []
     private(set) var recipes: [Recipe] = []
     private(set) var members: [Member] = []
+    /// Prep issues not resolved yet (Owner day status, issues list).
+    private(set) var openIssues: [PrepIssueDoc] = []
     /// False until the first items snapshot arrives (shows skeleton rows meanwhile).
     private(set) var isLoaded = false
 
@@ -32,6 +34,28 @@ final class RestaurantStore {
         listen("suppliers") { [weak self] (v: [Supplier]) in self?.receive(suppliers: v) }
         listen("recipes") { [weak self] (v: [Recipe]) in self?.receive(recipes: v) }
         listen("members") { [weak self] (v: [Member]) in self?.receive(members: v) }
+        let issues = ref.collection("prepIssues").whereField("resolvedAt", isEqualTo: NSNull())
+            .addSnapshotListener { [weak self] snap, _ in
+                let v = snap?.documents.compactMap { try? $0.data(as: PrepIssueDoc.self) } ?? []
+                Task { @MainActor in self?.receive(issues: v) }
+            }
+        listeners.append(issues)
+    }
+
+    func receive(issues: [PrepIssueDoc]) {
+        openIssues = issues.sorted { ($0.raisedAt ?? .distantPast) > ($1.raisedAt ?? .distantPast) }
+    }
+
+    /// All recipes as the rules see them.
+    var recipeBook: RecipeBook { RecipeBook(recipes.map(\.spec)) }
+
+    func recipe(_ id: String?) -> Recipe? {
+        guard let id else { return nil }
+        return recipes.first { $0.id == id }
+    }
+
+    func otherRecipeNames(in section: StockSection, excluding id: String?) -> [String] {
+        recipes.filter { $0.section == section && $0.id != id }.map(\.name)
     }
 
     // MARK: - Incoming data (from listeners; tests call these directly)

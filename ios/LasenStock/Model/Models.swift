@@ -135,6 +135,16 @@ struct Recipe: Codable, Identifiable, Hashable {
     var deletedAt: Date?
 
     var ingredientList: [RecipeIngredient] { ingredients ?? [] }
+
+    var spec: RecipeSpec {
+        RecipeSpec(id: id ?? "", name: name, section: section, sortOrder: sortOrder, yieldItemId: yieldItemId,
+                   yieldQty: yieldQty, ingredients: ingredientList.map { RecipeIngredientSpec(itemId: $0.itemId, qty: $0.qty) })
+    }
+
+    var draft: RecipeDraft {
+        RecipeDraft(name: name, yieldItemId: yieldItemId, yieldQty: yieldQty, yieldIsEstimate: yieldIsEstimate ?? false,
+                    notes: notes ?? "", ingredients: ingredientList.map { .init(itemId: $0.itemId, qty: $0.qty) })
+    }
 }
 
 /// Sort by the owner's order, then name (the old app's `ordCmp`).
@@ -178,4 +188,41 @@ struct DeliveryDoc: Codable {
         Delivery(itemId: itemId, date: tradingDate, qty: qty, supplierName: supplierName,
                  confirmedAt: confirmedAt ?? .distantPast)
     }
+}
+
+/// prepTasks/{date}_{recipeId} (recipe batches) or an auto id (custom tasks).
+struct PrepTaskDoc: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+    var tradingDate: LocalDate
+    var section: StockSection
+    var recipeId: String?
+    var batches: Qty?
+    var customText: String?
+    /// Recipe name when planned, so the task still reads well if the recipe is renamed or deleted.
+    var title: String?
+    var sortOrder: Int?
+    var plannedBy: String?
+    var plannedAt: Date?
+    var status: PrepTaskStatus?
+    var doneBy: String?
+    var doneAt: Date?
+    var skipReason: String?
+
+    var state: PrepTaskStatus { status ?? .todo }
+    var isRecipe: Bool { recipeId != nil }
+}
+
+/// prepIssues/{id}: "Raise issue" on a prep task. Owners are notified and resolve it.
+struct PrepIssueDoc: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+    var taskId: String?
+    var taskTitle: String
+    var tradingDate: LocalDate
+    var type: PrepIssueType
+    var note: String?
+    var photoPath: String?
+    var raisedBy: String?
+    var raisedAt: Date?
+    var resolvedBy: String?
+    var resolvedAt: Date?
 }
