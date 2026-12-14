@@ -66,6 +66,20 @@ struct InviteLinkTests {
         #expect(session.pendingPasswordCode == "XYZ")
     }
 
+    @Test func liveProjectLinkOpensSetPassword() {
+        // The link in Firebase's email, opened as a universal link on the iPhone.
+        session.handle(url: URL(string: "https://lasen-superapp.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=LIVE1&apiKey=k&lang=en")!)
+        #expect(session.pendingPasswordCode == "LIVE1")
+    }
+
+    @Test func otherFirebaseActionsAreIgnored() {
+        // Email-verify or email-change codes must never reach the "Set your password" screen.
+        session.handle(url: URL(string: "https://lasen-superapp.firebaseapp.com/__/auth/action?mode=verifyEmail&oobCode=V1&apiKey=k")!)
+        #expect(session.pendingPasswordCode == nil)
+        session.handle(url: URL(string: "https://lasen-superapp.firebaseapp.com/__/auth/action?mode=recoverEmail&oobCode=R1&apiKey=k")!)
+        #expect(session.pendingPasswordCode == nil)
+    }
+
     @Test func linksWithoutACodeAreIgnored() {
         session.handle(url: URL(string: "lasenstock://set-password")!)
         #expect(session.pendingPasswordCode == nil)

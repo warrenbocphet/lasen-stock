@@ -322,10 +322,13 @@ final class SessionStore {
         try? await Auth.auth().verifyPasswordResetCode(code)
     }
 
-    /// Handles lasenstock://set-password?oobCode=… and Firebase action links carrying an oobCode.
+    /// Handles lasenstock://set-password?oobCode=… and Firebase's password email link
+    /// (https://lasen-superapp.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=…, opened as a universal link).
+    /// Other Firebase actions (verify or recover email) are ignored.
     func handle(url: URL) {
         guard let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
               let code = items.first(where: { $0.name == "oobCode" })?.value else { return }
+        if let mode = items.first(where: { $0.name == "mode" })?.value, mode != "resetPassword" { return }
         pendingPasswordCode = code
     }
 

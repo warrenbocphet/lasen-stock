@@ -65,6 +65,13 @@ targets:
         aps-environment: development
         # App Check: Apple App Attest proves requests come from the genuine app.
         com.apple.developer.devicecheck.appattest-environment: production
+        # Firebase's password email links (firebaseapp.com/__/auth/action) open the app's "Set your password"
+        # screen, and passwords saved for these sites are offered in sign-in (Password AutoFill).
+        # The matching file is firebase/hosting/.well-known/apple-app-site-association.
+        com.apple.developer.associated-domains:
+          - applinks:lasen-superapp.firebaseapp.com
+          - webcredentials:lasen-superapp.firebaseapp.com
+          - webcredentials:lasen-superapp.web.app
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: au.lasen.stock

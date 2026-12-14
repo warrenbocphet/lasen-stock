@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["43QHU5F5NK.au.lasen.stock"],
+        "components": [
+          { "/": "/__/auth/action", "?": { "mode": "resetPassword" }, "comment": "Firebase's set-password email link opens the app" }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": ["43QHU5F5NK.au.lasen.stock"]
+  }
+}

@@ -18,6 +18,8 @@ enum Backend {
         options.apiKey = "AIzaSyEmulatorOnlyNotARealKey0000000000"
         options.storageBucket = "demo-lasen.appspot.com"
         options.bundleID = Bundle.main.bundleIdentifier ?? "au.lasen.stock"
+        // The emulator has no App Check; without this, Firebase would try Apple's DeviceCheck by default.
+        AppCheck.setAppCheckProviderFactory(NoAppCheckFactory())
         FirebaseApp.configure(options: options)
 
         // The simulator reaches the Mac at 127.0.0.1. Override with EMULATOR_HOST for a device on the same Wi-Fi.
@@ -69,4 +71,9 @@ final class AppAttestFactory: NSObject, AppCheckProviderFactory {
     func createProvider(with app: FirebaseApp) -> AppCheckProvider? {
         AppAttestProvider(app: app)
     }
+}
+
+/// Emulator builds: no App Check provider at all.
+final class NoAppCheckFactory: NSObject, AppCheckProviderFactory {
+    func createProvider(with app: FirebaseApp) -> AppCheckProvider? { nil }
 }

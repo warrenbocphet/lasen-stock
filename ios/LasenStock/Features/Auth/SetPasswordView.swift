@@ -29,6 +29,15 @@ struct SetPasswordView: View {
                         .foregroundStyle(Theme.muted)
 
                     VStack(spacing: 0) {
+                        // The email as username lets iOS save the new password for this app (Password AutoFill).
+                        row("Email") {
+                            TextField("Email", text: Binding(get: { email ?? "" }, set: { _ in }))
+                                .textContentType(.username)
+                                .keyboardType(.emailAddress)
+                                .textInputAutocapitalization(.never)
+                                .foregroundStyle(Theme.muted)
+                        }
+                        Rectangle().fill(Theme.line).frame(height: 1)
                         row("Password") { SecureField("At least 8 characters", text: $password).textContentType(.newPassword) }
                         Rectangle().fill(Theme.line).frame(height: 1)
                         row("Type it again") { SecureField("Same password", text: $again).textContentType(.newPassword) }

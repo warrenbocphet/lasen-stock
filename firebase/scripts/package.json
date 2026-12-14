@@ -7,7 +7,8 @@
     "seed": "node seed-demo.mjs",
     "test:rules": "node --test rules.test.mjs",
     "test:integration": "node --test integration.test.mjs",
-    "test:import": "node --test import.test.mjs"
+    "test:import": "node --test import.test.mjs",
+    "test:hosting": "node --test hosting.test.mjs"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0"
