@@ -45,5 +45,12 @@
     "providers": {
       "emailPassword": true
     }
+  },
+  "hosting": {
+    "public": "hosting",
+    "ignore": [
+      "firebase.json",
+      "**/.*"
+    ]
   }
 }
