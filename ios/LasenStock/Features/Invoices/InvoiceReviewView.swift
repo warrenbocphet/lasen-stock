@@ -269,17 +269,18 @@ struct InvoiceReviewView: View {
                 if session.permissions.canUndoInvoice && inv.status == .confirmed {
                     Button("Undo this invoice", role: .destructive) { confirmUndo = true }
                         .buttonStyle(.mainSecondary)
+                        // Attached to its button: on iOS 26 the dialog is a popover pointing at this view.
+                        .confirmationDialog("Undo this invoice?", isPresented: $confirmUndo, titleVisibility: .visible) {
+                            Button("Undo this invoice", role: .destructive) {
+                                writer.undoInvoice(inv, lines: model.lines, priceChanges: model.priceChanges)
+                            }
+                        } message: {
+                            Text(undoText(inv))
+                        }
                 }
             }
             .screenPadding()
             .padding(.vertical, 12)
-        }
-        .confirmationDialog("Undo this invoice?", isPresented: $confirmUndo, titleVisibility: .visible) {
-            Button("Undo this invoice", role: .destructive) {
-                writer.undoInvoice(inv, lines: model.lines, priceChanges: model.priceChanges)
-            }
-        } message: {
-            Text(undoText(inv))
         }
     }
 

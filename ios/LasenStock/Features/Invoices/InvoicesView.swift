@@ -98,18 +98,19 @@ struct InvoicesView: View {
                     Label("Scan a delivery invoice", systemImage: "doc.viewfinder")
                 }
                 .buttonStyle(.main)
+                // Attached to its button: on iOS 26 the dialog is a popover pointing at this view.
+                .confirmationDialog("Scan a delivery invoice", isPresented: $showOptions) {
+                    if VNDocumentCameraViewController.isSupported {
+                        Button("Scan document (several pages)") { start(.scanner) }
+                    }
+                    Button("Choose from Photos") { start(.photos) }
+                    Button("Open a PDF invoice") { start(.pdf) }
+                }
                 .padding(.horizontal, Theme.margin)
             }
             .navigationTitle("Today's invoices")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Back") { dismiss() } } }
-            .confirmationDialog("Scan a delivery invoice", isPresented: $showOptions) {
-                if VNDocumentCameraViewController.isSupported {
-                    Button("Scan document (several pages)") { start(.scanner) }
-                }
-                Button("Choose from Photos") { start(.photos) }
-                Button("Open a PDF invoice") { start(.pdf) }
-            }
             .sheet(isPresented: $showNotice) {
                 AINoticeView {
                     session.acceptAINotice()

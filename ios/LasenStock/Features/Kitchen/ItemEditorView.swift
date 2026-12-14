@@ -62,9 +62,37 @@ struct ItemEditorView: View {
         finalDraft.problems(otherNames: store.otherItemNames(in: section, excluding: existing?.id))
     }
 
+    /// Delete button with its confirmation attached (iOS 26 shows the confirmation as a popover pointing at it).
+    @ViewBuilder private var deleteSection: some View {
+        if existing != nil && session.permissions.canEditItems {
+            Section {
+                Button("Delete item", role: .destructive) { confirmDelete = true }
+                    // Attached to its button: on iOS 26 the dialog is a popover pointing at this view.
+                    .confirmationDialog("Delete \(existing?.name ?? "item")?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                        Button("Delete item", role: .destructive) {
+                            if let existing { writer.deleteItem(existing) }
+                            dismiss()
+                        }
+                    } message: {
+                        Text("It disappears from counts, orders and recipes. Past counts and costs stay.")
+                    }
+            }
+        }
+    }
+
+    /// Test hook (LASEN_TEST_CONFIRM_DELETE): show Delete first so the confirmation is on screen for screenshots.
+    private var testDeleteFirst: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["LASEN_TEST_CONFIRM_DELETE"] != nil
+        #else
+        false
+        #endif
+    }
+
     var body: some View {
         NavigationStack {
             Form {
+                if testDeleteFirst { deleteSection }
                 photoSection
                 Section {
                     TextField("Name", text: $draft.name)
@@ -110,11 +138,7 @@ struct ItemEditorView: View {
                     }
                 }
 
-                if existing != nil && session.permissions.canEditItems {
-                    Section {
-                        Button("Delete item", role: .destructive) { confirmDelete = true }
-                    }
-                }
+                if !testDeleteFirst { deleteSection }
             }
             .navigationTitle(existing == nil ? "New item" : "Item")
             .navigationBarTitleDisplayMode(.inline)
@@ -124,14 +148,6 @@ struct ItemEditorView: View {
                     Button("Save") { save() }
                         .disabled(!session.permissions.canEditItems)
                 }
-            }
-            .confirmationDialog("Delete \(existing?.name ?? "item")?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete item", role: .destructive) {
-                    if let existing { writer.deleteItem(existing) }
-                    dismiss()
-                }
-            } message: {
-                Text("It disappears from counts, orders and recipes. Past counts and costs stay.")
             }
             .fullScreenCover(isPresented: $showCamera) {
                 CameraPicker { photo = .new($0) }.ignoresSafeArea()
@@ -146,6 +162,14 @@ struct ItemEditorView: View {
                 }
             }
             .onAppear(perform: load)
+            #if DEBUG
+            .task {
+                // Test hook: LASEN_TEST_CONFIRM_DELETE=1 shows the delete confirmation.
+                guard ProcessInfo.processInfo.environment["LASEN_TEST_CONFIRM_DELETE"] != nil else { return }
+                try? await Task.sleep(for: .seconds(1))
+                confirmDelete = true
+            }
+            #endif
         }
     }
 

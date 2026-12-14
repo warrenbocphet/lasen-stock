@@ -66,6 +66,14 @@ struct ItemsSetupView: View {
         .sheet(item: $editing) { target in
             ItemEditorView(target: target)
         }
+        #if DEBUG
+        .task {
+            // Test hook for simulator screenshots: LASEN_TEST_EDIT_ITEM=<item id> opens that item.
+            guard let id = ProcessInfo.processInfo.environment["LASEN_TEST_EDIT_ITEM"] else { return }
+            for _ in 0..<40 where store.item(id) == nil { try? await Task.sleep(for: .milliseconds(250)) }
+            if let item = store.item(id) { editing = .edit(item) }
+        }
+        #endif
         .sheet(item: $deleting) { category in
             DeleteCategorySheet(category: category)
         }

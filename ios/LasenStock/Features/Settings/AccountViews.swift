@@ -151,6 +151,12 @@ struct PersonDetailView: View {
                     }
                     Section {
                         Button("Remove access", role: .destructive) { confirmRemove = true }.disabled(removeReason != nil || busy)
+                            // Attached to its button: on iOS 26 the dialog is a popover pointing at this view.
+                            .confirmationDialog("Remove \(m.name)'s access?", isPresented: $confirmRemove, titleVisibility: .visible) {
+                                Button("Remove access", role: .destructive) { call("removeAccess", ["uid": memberId], done: "Access removed.") }
+                            } message: {
+                                Text("They will be signed out and can't open the app any more. Their past counts and prep ticks stay.")
+                            }
                         if let removeReason { Text(removeReason).font(.footnote).foregroundStyle(Theme.muted) }
                     }
                 } else if m.deletedAt == nil {
@@ -162,11 +168,6 @@ struct PersonDetailView: View {
             }
             .navigationTitle(m.name)
             .navigationBarTitleDisplayMode(.inline)
-            .confirmationDialog("Remove \(m.name)'s access?", isPresented: $confirmRemove, titleVisibility: .visible) {
-                Button("Remove access", role: .destructive) { call("removeAccess", ["uid": memberId], done: "Access removed.") }
-            } message: {
-                Text("They will be signed out and can't open the app any more. Their past counts and prep ticks stay.")
-            }
         }
     }
 

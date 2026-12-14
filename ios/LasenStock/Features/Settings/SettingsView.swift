@@ -39,6 +39,17 @@ struct SettingsView: View {
                     Button(session.sharedDevice == nil ? "Sign out" : "Lock now", role: .destructive) {
                         if session.sharedDevice == nil { confirmSignOut = true } else { dismiss(); session.signOut() }
                     }
+                            // Attached to its button: on iOS 26 the dialog is a popover pointing at this view.
+                            .confirmationDialog("Sign out?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+                                Button("Sign out", role: .destructive) {
+                                    dismiss()
+                                    session.signOut()
+                                }
+                            } message: {
+                                Text(sync.pending > 0
+                                     ? "\(sync.pending) changes are still waiting to sync. Connect to the internet first, or they may be lost."
+                                     : "You can sign in again with your email and password.")
+                            }
                 }
                 if session.sharedDevice == nil {
                     Section {
@@ -61,25 +72,6 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
-            .confirmationDialog("Sign out?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-                Button("Sign out", role: .destructive) {
-                    dismiss()
-                    session.signOut()
-                }
-            } message: {
-                Text(sync.pending > 0
-                     ? "\(sync.pending) changes are still waiting to sync. Connect to the internet first, or they may be lost."
-                     : "You can sign in again with your email and password.")
-            }
-            .confirmationDialog("Turn on shared device mode?", isPresented: $confirmShared, titleVisibility: .visible) {
-                Button("Turn on and lock") {
-                    Task {
-                        do { try await session.enableSharedDevice() } catch { sharedError = (error as NSError).localizedDescription }
-                    }
-                }
-            } message: {
-                Text("This phone signs you out and locks. Staff unlock it with their 4-digit PIN. Cost and owner settings are never shown on it.")
             }
             .fullScreenCover(isPresented: $deleting) { DeleteAccountView() }
         }
@@ -127,6 +119,16 @@ struct SettingsView: View {
             }
             Toggle("Shared device mode", isOn: Binding(get: { session.sharedDevice != nil }, set: { if $0 { confirmShared = true } }))
                 .tint(Theme.ok)
+                // Attached to its button: on iOS 26 the dialog is a popover pointing at this view.
+                .confirmationDialog("Turn on shared device mode?", isPresented: $confirmShared, titleVisibility: .visible) {
+                    Button("Turn on and lock") {
+                        Task {
+                            do { try await session.enableSharedDevice() } catch { sharedError = (error as NSError).localizedDescription }
+                        }
+                    }
+                } message: {
+                    Text("This phone signs you out and locks. Staff unlock it with their 4-digit PIN. Cost and owner settings are never shown on it.")
+                }
             if let sharedError { Text(sharedError).font(.footnote).foregroundStyle(Theme.bad) }
         } header: {
             Text("Restaurant")
@@ -239,6 +241,12 @@ struct SquareSettingsSection: View {
                 Button("Sync now") { Task { await run { _ = try await Backend.call("squareSyncNow"); return "Synced." } } }
                     .disabled(busy || r?.squareLocationId == nil)
                 Button("Disconnect", role: .destructive) { confirmDisconnect = true }
+                // Attached to its button: on iOS 26 the dialog is a popover pointing at this view.
+                .confirmationDialog("Disconnect Square?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
+                    Button("Disconnect", role: .destructive) { Task { await run { _ = try await Backend.call("squareDisconnect"); return "Disconnected." } } }
+                } message: {
+                    Text("Sales stop coming in. Past sales stay.")
+                }
             } else {
                 Text("Square not connected").foregroundStyle(Theme.muted)
                 Button("Connect Square") {
@@ -257,11 +265,6 @@ struct SquareSettingsSection: View {
             Text("Square")
         } footer: {
             Text("Sales come in ex GST for food cost % and Expected vs actual. Only the LASEN location is used.")
-        }
-        .confirmationDialog("Disconnect Square?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
-            Button("Disconnect", role: .destructive) { Task { await run { _ = try await Backend.call("squareDisconnect"); return "Disconnected." } } }
-        } message: {
-            Text("Sales stop coming in. Past sales stay.")
         }
     }
 

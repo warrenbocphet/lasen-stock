@@ -366,7 +366,18 @@ struct RecipeEditorView: View {
                     Section { Label(first.message, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.bad) }
                 }
                 if recipe != nil {
-                    Section { Button("Delete recipe", role: .destructive) { confirmDelete = true } }
+                    Section {
+                        Button("Delete recipe", role: .destructive) { confirmDelete = true }
+                            // Attached to its button: on iOS 26 the dialog is a popover pointing at this view.
+                            .confirmationDialog("Delete \(recipe?.name ?? "recipe")?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                                Button("Delete recipe", role: .destructive) {
+                                    if let recipe { writer.deleteRecipe(recipe) }
+                                    dismiss()
+                                }
+                            } message: {
+                                Text("It disappears from Recipes and Prep. Past prep stays.")
+                            }
+                    }
                 }
             }
             .navigationTitle(recipe == nil ? "New \(section.code) recipe" : "Edit recipe")
@@ -374,14 +385,6 @@ struct RecipeEditorView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button("Save") { save() } }
-            }
-            .confirmationDialog("Delete \(recipe?.name ?? "recipe")?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete recipe", role: .destructive) {
-                    if let recipe { writer.deleteRecipe(recipe) }
-                    dismiss()
-                }
-            } message: {
-                Text("It disappears from Recipes and Prep. Past prep stays.")
             }
             .onAppear {
                 guard !loaded else { return }

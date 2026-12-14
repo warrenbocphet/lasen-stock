@@ -111,7 +111,18 @@ struct SupplierEditorView: View {
                 Section { Label(first.message, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.bad) }
             }
             if supplier != nil, session.permissions.canEditItems {
-                Section { Button("Delete supplier", role: .destructive) { confirmDelete = true } }
+                Section {
+                    Button("Delete supplier", role: .destructive) { confirmDelete = true }
+                        // Attached to its button: on iOS 26 the dialog is a popover pointing at this view.
+                        .confirmationDialog("Delete \(supplier?.name ?? "supplier")?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                            Button("Delete supplier", role: .destructive) {
+                                if let supplier { writer.deleteSupplier(supplier, items: items) }
+                                dismiss()
+                            }
+                        } message: {
+                            Text(items.isEmpty ? "No items use this supplier." : "\(items.count) items will have no supplier.")
+                        }
+                }
             }
         }
         .navigationTitle(supplier == nil ? "New supplier" : "Supplier")
@@ -124,14 +135,6 @@ struct SupplierEditorView: View {
                 Button("Save") { save() }
                     .disabled(!problems.isEmpty || !session.permissions.canEditItems)
             }
-        }
-        .confirmationDialog("Delete \(supplier?.name ?? "supplier")?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete supplier", role: .destructive) {
-                if let supplier { writer.deleteSupplier(supplier, items: items) }
-                dismiss()
-            }
-        } message: {
-            Text(items.isEmpty ? "No items use this supplier." : "\(items.count) items will have no supplier.")
         }
         .onAppear {
             guard !loaded else { return }
