@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-lasen"
+    "default": "demo-lasen",
+    "prod": "lasen-superapp"
   }
 }
