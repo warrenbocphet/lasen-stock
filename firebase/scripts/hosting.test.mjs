@@ -20,3 +20,8 @@ test("only Firebase's set-password link opens the app", () => {
   assert.deepEqual(d.components.map(({ comment, ...c }) => c), [{ '/': '/__/auth/action', '?': { mode: 'resetPassword' } }]);
   assert.match(yml, /applinks:lasen-superapp\.firebaseapp\.com/);
 });
+
+test('only Simulator builds use the local emulator; a real iPhone always uses the live project', () => {
+  assert.match(yml, /"SWIFT_ACTIVE_COMPILATION_CONDITIONS\[sdk=iphonesimulator\*\]": DEBUG USE_EMULATOR/);
+  assert.doesNotMatch(yml, /^\s*SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG USE_EMULATOR/m);
+});

@@ -81,8 +81,10 @@ targets:
         OTHER_LDFLAGS: [-ObjC]
       configs:
         Debug:
-          # Debug builds talk to the local Firebase emulator.
-          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG USE_EMULATOR
+          # Debug builds in the Simulator talk to the local Firebase emulator. On a real iPhone the
+          # emulator (127.0.0.1) isn't reachable, so Debug builds there use the live project like Release.
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+          "SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphonesimulator*]": DEBUG USE_EMULATOR
     dependencies:
       - package: LasenCore
       - package: Firebase

@@ -23,7 +23,7 @@ cd firebase/scripts && npm install && npm run seed
 # 3. Generate the project and open it
 cd ios && xcodegen && open LasenStock.xcodeproj
 ```
-Run on an iPhone simulator. Debug builds talk to the emulator at 127.0.0.1.
+Run on an iPhone simulator. Debug builds in the Simulator talk to the emulator at 127.0.0.1; on a real iPhone every build (Debug or Release) uses the live project `lasen-superapp`.
 
 Demo PINs for shared-device mode: Mai 2468, Linh 2580, Minh 1357.
 Demo sign-ins (password `lasen-demo-2026`): `mai@demo.lasen.au` (Owner), `linh@demo.lasen.au`, `minh@…`, `thao@…` (Staff). `hung@…` is removed (shows "can't open the app"). Emulator UI: http://127.0.0.1:4000.

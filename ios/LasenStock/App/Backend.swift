@@ -7,7 +7,7 @@ import FirebaseFunctions
 import FirebaseAppCheck
 
 /// Connects the app to Firebase.
-/// Debug builds (USE_EMULATOR) talk to the local emulator started with
+/// Debug builds in the Simulator (USE_EMULATOR) talk to the local emulator started with
 /// `cd firebase && firebase emulators:start`, using the fake project "demo-lasen".
 /// Release builds use the real project (lasen-superapp) from GoogleService-Info.plist, with App Check.
 enum Backend {
@@ -22,7 +22,7 @@ enum Backend {
         AppCheck.setAppCheckProviderFactory(NoAppCheckFactory())
         FirebaseApp.configure(options: options)
 
-        // The simulator reaches the Mac at 127.0.0.1. Override with EMULATOR_HOST for a device on the same Wi-Fi.
+        // The simulator reaches the Mac at 127.0.0.1 (EMULATOR_HOST overrides it).
         let host = ProcessInfo.processInfo.environment["EMULATOR_HOST"] ?? "127.0.0.1"
         Auth.auth().useEmulator(withHost: host, port: 9099)
         let settings = FirestoreSettings()
