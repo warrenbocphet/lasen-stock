@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import FirebaseAuth
 import FirebaseFirestore
+import FirebaseFunctions
 import LasenCore
 
 /// A short message shown on the Sign in screen.
@@ -17,6 +18,8 @@ struct Notice: Equatable {
     static let noRestaurant = Notice(text: "This account isn’t linked to a restaurant yet. Ask the owner to add you.", tone: .bad)
     static let needEmail = Notice(text: "Type your email first, then tap Forgot password.", tone: .neutral)
     static func resetSent(_ email: String) -> Notice { Notice(text: "We sent a reset link to \(email).", tone: .good) }
+    static let invalidEmail = Notice(text: "That email doesn’t look right. Check it and tap Forgot password again.", tone: .bad)
+    static let sendFailed = Notice(text: "Couldn’t send the email. Check the internet and try again.", tone: .neutral)
 }
 
 /// Who is signed in, which restaurant they belong to, and what they may do.
@@ -201,17 +204,22 @@ final class SessionStore {
         }
     }
 
+    /// "Forgot password?": the server emails a reset link from the restaurant's Gmail.
+    /// It answers the same whether or not the email has an account.
     func sendPasswordReset(email: String) async {
         let email = email.trimmingCharacters(in: .whitespaces)
         guard !email.isEmpty else { notice = .needEmail; return }
         do {
-            try await Auth.auth().sendPasswordReset(withEmail: email)
+            _ = try await Backend.call("requestPasswordEmail", ["email": email])
             notice = .resetSent(email)
         } catch {
-            let code = (error as NSError).code
-            // Don't reveal whether an email has an account.
-            notice = code == AuthCodes.userNotFound ? .resetSent(email) : Self.notice(for: error)
+            notice = Self.resetNotice(for: error)
         }
+    }
+
+    nonisolated static func resetNotice(for error: Error) -> Notice {
+        let ns = error as NSError
+        return ns.domain == FunctionsErrorDomain && ns.code == FunctionsErrorCode.invalidArgument.rawValue ? .invalidEmail : .sendFailed
     }
 
     func signOut() {

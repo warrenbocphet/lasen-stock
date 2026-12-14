@@ -4,6 +4,7 @@ import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { randomBytes } from "node:crypto";
+import { sendPasswordEmail, GMAIL_APP_PASSWORD } from "../mail/send";
 import { removeBlocked, roleChangeBlocked, deleteBlocked, pinProblem, hashSecret, verifySecret, pinLockedUntil, type Member } from "./rules";
 
 const db = () => getFirestore();
@@ -31,8 +32,8 @@ async function members(rid: string): Promise<Member[]> {
 
 const fail = (reason: string | null) => { if (reason) throw new HttpsError("failed-precondition", reason); };
 
-/** Adds a person. The app then sends the "Set your password" email (Firebase's reset email). */
-export const inviteStaff = onCall(async (req) => {
+/** Adds a person and emails them a "Set your password" link from the restaurant's Gmail. */
+export const inviteStaff = onCall({ secrets: [GMAIL_APP_PASSWORD] }, async (req) => {
   const { rid, uid: by } = await owner(req);
   const { name, email, role } = req.data as { name?: string; email?: string; role?: string };
   const cleanName = (name ?? "").trim().replace(/\s+/g, " ");
@@ -57,7 +58,27 @@ export const inviteStaff = onCall(async (req) => {
   }, { merge: true });
   batch.set(db().doc(`userIndex/${user.uid}`), { restaurantId: rid });
   await batch.commit();
-  return { uid: user.uid, email: cleanEmail };
+  const emailSent = await sendPasswordEmail({ uid: user.uid, email: cleanEmail, name: cleanName, rid, kind: "invite" });
+  return { uid: user.uid, email: cleanEmail, emailSent };
+});
+
+/**
+ * "Forgot password?" on the sign-in screen, and the Owner's "Resend invite" / "Send password reset".
+ * Works signed out. Always answers the same way, so it never reveals whether an email has an account.
+ * Invited people get the invite wording; removed or disabled accounts get nothing. Max 1 a minute, 5 a day per person.
+ */
+export const requestPasswordEmail = onCall({ secrets: [GMAIL_APP_PASSWORD] }, async (req) => {
+  const email = String((req.data as { email?: string })?.email ?? "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpsError("invalid-argument", "Type a valid email.");
+  const user = await getAuth().getUserByEmail(email).catch(() => null);
+  if (user && !user.disabled) {
+    const rid = (await db().doc(`userIndex/${user.uid}`).get()).data()?.restaurantId as string | undefined;
+    const m = rid ? (await db().doc(`restaurants/${rid}/members/${user.uid}`).get()).data() : undefined;
+    if (rid && m && m.status !== "removed") {
+      await sendPasswordEmail({ uid: user.uid, email, name: m.name, rid, kind: m.status === "invited" ? "invite" : "reset" });
+    }
+  }
+  return { ok: true };
 });
 
 export const setRole = onCall(async (req) => {

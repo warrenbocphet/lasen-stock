@@ -114,26 +114,61 @@ test('first Owner: created as invited Owner, rerun is safe, email from another r
   const { createOwner } = await import('./create-owner.mjs');
   const { getAuth } = await import('firebase-admin/auth');
   const auth = getAuth();
-  const rid = 'setup_test';
+  const run = Date.now();
+  const rid = `setup_test_${run}`;
+  const first = `first${run}@owner.test`;
   await db.doc(`restaurants/${rid}`).set({ name: 'Setup test', isDemo: false });
-  await assert.rejects(createOwner({ db, auth, rid: 'no_such_place', email: 'first@owner.test' }), /Run the importer first/);
+  await assert.rejects(createOwner({ db, auth, rid: 'no_such_place', email: first }), /Run the importer first/);
   await assert.rejects(createOwner({ db, auth, rid, email: 'not-an-email' }), /valid --email/);
 
-  const { uid } = await createOwner({ db, auth, rid, email: ' First@Owner.test ', name: 'Lan' });
+  const { uid } = await createOwner({ db, auth, rid, email: ` ${first.toUpperCase()} `, name: 'Lan' });
   const m = (await db.doc(`restaurants/${rid}/members/${uid}`).get()).data();
   assert.equal(m.role, 'owner');
   assert.equal(m.status, 'invited');
-  assert.equal(m.email, 'first@owner.test');
+  assert.equal(m.email, first);
   assert.equal((await db.doc(`userIndex/${uid}`).get()).data().restaurantId, rid);
 
   // Rerun after they've signed in keeps them active and keeps their name and settings.
   await db.doc(`restaurants/${rid}/members/${uid}`).update({ status: 'active', notificationPrefs: { invoiceReady: false } });
-  const again = await createOwner({ db, auth, rid, email: 'first@owner.test', name: 'Other' });
+  const again = await createOwner({ db, auth, rid, email: first, name: 'Other' });
   assert.equal(again.uid, uid);
   const m2 = (await db.doc(`restaurants/${rid}/members/${uid}`).get()).data();
   assert.equal(m2.status, 'active');
   assert.equal(m2.name, 'Lan');
   assert.deepEqual(m2.notificationPrefs, { invoiceReady: false });
 
-  await assert.rejects(createOwner({ db, auth, rid: 'demo', email: 'first@owner.test' }), /another restaurant/);
+  await assert.rejects(createOwner({ db, auth, rid: 'demo', email: first }), /another restaurant/);
+});
+
+test('emails: invite sends a set-password email; forgot password never reveals accounts and is rate-limited', async () => {
+  const outbox = async (to) => (await db.collection('devOutbox').where('to', '==', to).get()).docs.map((d) => d.data());
+  const email = `ngoc${Date.now()}@demo.lasen.au`;
+  const res = await call('inviteStaff', { name: 'Ngọc Anh', email, role: 'staff' }, mai);
+  assert.equal(res.emailSent, true);
+  let mails = await outbox(email);
+  assert.equal(mails.length, 1);
+  assert.equal(mails[0].kind, 'invite');
+  assert.match(mails[0].subject, /invited to LASEN \(Demo\) Stock Control/);
+  assert.match(mails[0].text, /^Hi Ngọc,/);
+  assert.match(mails[0].text, /[?&]mode=resetPassword(&|$)/m);
+  assert.match(mails[0].text, /[?&]oobCode=[\w-]+/);
+
+  // Signed out "Forgot password?": same answer whether or not the email has an account.
+  assert.deepEqual(await call('requestPasswordEmail', { email: `nobody${Date.now()}@demo.lasen.au` }), { ok: true });
+  assert.deepEqual(await call('requestPasswordEmail', { email }), { ok: true });
+  assert.equal((await outbox(email)).length, 1, 'second email within a minute is held back');
+  await assert.rejects(call('requestPasswordEmail', { email: 'not an email' }), { status: 'INVALID_ARGUMENT' });
+
+  // Removed people get nothing.
+  await db.doc(`serverState/mail_${res.uid}`).delete();
+  await call('removeAccess', { uid: res.uid }, mai);
+  assert.deepEqual(await call('requestPasswordEmail', { email }), { ok: true });
+  assert.equal((await outbox(email)).length, 1);
+
+  // Restored and still invited: the email uses the invite wording again.
+  await call('restoreAccess', { uid: res.uid }, mai);
+  await call('requestPasswordEmail', { email: email.toUpperCase() });
+  mails = await outbox(email);
+  assert.equal(mails.length, 2);
+  assert.ok(mails.every((m) => m.kind === 'invite'));
 });

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import FirebaseFunctions
 import LasenCore
 @testable import LasenStock
 
@@ -50,5 +51,22 @@ struct SettingsHelperTests {
     @Test func tradingDayTimeRoundTrip() {
         #expect(SettingsView.minutes(SettingsView.date(minutes: 240)) == 240)
         #expect(SettingsView.minutes(SettingsView.date(minutes: 330)) == 330)
+    }
+}
+
+@Suite("Account emails (sent by the server)")
+struct AccountEmailTests {
+    @Test func inviteMessageSaysWhetherTheEmailWent() {
+        #expect(AddStaffView.inviteResult(email: "linh@x.com", emailSent: true) == "Invite sent to linh@x.com")
+        #expect(AddStaffView.inviteResult(email: "linh@x.com", emailSent: false)
+                == "linh@x.com was added, but the email didn’t send. Open their name and tap Resend invite.")
+    }
+
+    @Test func forgotPasswordErrors() {
+        let bad = NSError(domain: FunctionsErrorDomain, code: FunctionsErrorCode.invalidArgument.rawValue)
+        #expect(SessionStore.resetNotice(for: bad) == .invalidEmail)
+        let offline = NSError(domain: FunctionsErrorDomain, code: FunctionsErrorCode.unavailable.rawValue)
+        #expect(SessionStore.resetNotice(for: offline) == .sendFailed)
+        #expect(SessionStore.resetNotice(for: NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet)) == .sendFailed)
     }
 }

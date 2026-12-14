@@ -28,7 +28,7 @@ struct StaffAccountsView: View {
                 Button { adding = true } label: { Label("Add staff", systemImage: "person.badge.plus") }
             }
         }
-        .sheet(isPresented: $adding) { AddStaffView { toast = "Invite sent to \($0)" } }
+        .sheet(isPresented: $adding) { AddStaffView { toast = $0 } }
         .overlay(alignment: .bottom) {
             if let toast {
                 Text(toast).font(.subheadline.weight(.semibold))
@@ -67,6 +67,7 @@ struct MemberRow: View {
 /// Add staff: name, email, role → invite email ("Set your password").
 struct AddStaffView: View {
     @Environment(\.dismiss) private var dismiss
+    /// Called with the message to show after inviting.
     let sent: (String) -> Void
     @State private var name = ""
     @State private var email = ""
@@ -99,15 +100,19 @@ struct AddStaffView: View {
         }
     }
 
+    nonisolated static func inviteResult(email: String, emailSent: Bool) -> String {
+        emailSent ? "Invite sent to \(email)"
+                  : "\(email) was added, but the email didn’t send. Open their name and tap Resend invite."
+    }
+
     private func invite() async {
         busy = true
         defer { busy = false }
         do {
             let res = try await Backend.call("inviteStaff", ["name": name.collapsingSpaces(), "email": email.trimmingCharacters(in: .whitespaces), "role": role.rawValue])
             let e = res["email"] as? String ?? email
-            // Firebase sends the email; its link lets them choose a password.
-            try await Auth.auth().sendPasswordReset(withEmail: e)
-            sent(e)
+            // The server emails the "Set your password" link from the restaurant's Gmail.
+            sent(Self.inviteResult(email: e, emailSent: res["emailSent"] as? Bool ?? false))
             dismiss()
         } catch {
             self.error = (error as NSError).localizedDescription
@@ -176,7 +181,12 @@ struct PersonDetailView: View {
     private func reset(_ m: Member, _ done: String) {
         guard let email = m.email else { return }
         Task {
-            do { try await Auth.auth().sendPasswordReset(withEmail: email); message = done } catch { message = SessionStore.message(for: error) }
+            do {
+                _ = try await Backend.call("requestPasswordEmail", ["email": email])
+                message = done
+            } catch {
+                message = SessionStore.resetNotice(for: error).text
+            }
         }
     }
 }

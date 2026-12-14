@@ -175,4 +175,4 @@ export { squareConnectUrl, squareOAuthCallback, squareLocations, squareSetLocati
   squareSyncNow, squareDailySync, missingCloseReminder } from "./square/functions";
 
 export { inviteStaff, setRole, removeAccess, restoreAccess, deleteMyAccount, setMyPin,
-  enableSharedDevice, disableSharedDevice, unlockWithPin } from "./accounts/functions";
+  enableSharedDevice, disableSharedDevice, unlockWithPin, requestPasswordEmail } from "./accounts/functions";

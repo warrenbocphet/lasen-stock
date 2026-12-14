@@ -25,7 +25,7 @@ async function callWithoutAppCheck(fn: unknown): Promise<number> {
 }
 
 test("callable functions reject requests that don't come from the genuine app (App Check)", async () => {
-  for (const name of ["inviteStaff", "unlockWithPin", "setMyPin", "squareConnectUrl", "squareSyncNow"] as const) {
+  for (const name of ["inviteStaff", "unlockWithPin", "setMyPin", "squareConnectUrl", "squareSyncNow", "requestPasswordEmail"] as const) {
     assert.equal(await callWithoutAppCheck(fns[name]), 401, name);
   }
 });
