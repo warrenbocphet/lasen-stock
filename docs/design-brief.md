@@ -197,7 +197,7 @@ Three sub-views:
 **Food cost**
 - Opens on **week to date**: big number, e.g. **$6,284.50 · 30.8% of sales**, with a daily breakdown below; tap a day for that day's detail.
 - Breakdown: Kitchen (BOH) $ and %, Bar/FOH $ and %, Packaging $ (reported separately), total incl. packaging %.
-- Sales come from **Square** automatically once connected (ex GST, LA'SEN location only). Manual "Sales today (ex GST)" entry stays as a fallback.
+- Sales come from **Square** automatically once connected (ex GST, LASEN location only). Manual "Sales today (ex GST)" entry stays as a fallback.
 - Warnings: items with no price, items with negative usage (stock went up: check invoices), priced items not counted on this date.
 - List "Usage × price", sorted by value: item, "BOH · 2.5 kg × $14.20", value. Negative usage in red.
 - A date picker to look at other days. A simple trend chart over the last 7/30 days would be a welcome addition (optional).

@@ -1,6 +1,6 @@
 // Imports the old claude.ai web app's export into a restaurant.
 //
-//   node import-web-export.mjs --dir ../../data --restaurant lasen --name "LA'SEN" [--replace]
+//   node import-web-export.mjs --dir ../../data --restaurant lasen --name "LASEN" [--replace]
 //
 // Emulator by default. For the real project add:  --project <firebase-project-id>
 // (with GOOGLE_APPLICATION_CREDENTIALS pointing at a service account key).
@@ -46,7 +46,7 @@ if (!existing.empty && !args.replace) {
 const now = FieldValue.serverTimestamp();
 const audit = { createdAt: now, createdBy: 'import', updatedAt: now, updatedBy: 'import' };
 const writes = [];
-writes.push([r, { name: args.name ?? "LA'SEN", isDemo: false, timeZone: 'Australia/Melbourne', tradingDayStartMinutes: 240,
+writes.push([r, { name: args.name ?? "LASEN", isDemo: false, timeZone: 'Australia/Melbourne', tradingDayStartMinutes: 240,
   priceAlertPct: 5, foodCostTargetPct: 31, ...audit }]);
 for (const [id, d] of Object.entries(cats)) writes.push([r.collection('categories').doc(id), { ...mapCategory(id, d), ...audit }]);
 for (const [id, d] of Object.entries(items)) writes.push([r.collection('items').doc(id), { ...mapItem(id, d), ...audit }]);

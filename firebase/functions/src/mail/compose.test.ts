@@ -5,25 +5,26 @@ import { passwordEmail, allowSend } from "./compose";
 const link = "https://lasen-superapp.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=abc&apiKey=k&lang=en";
 
 test("invite email: restaurant name, first name, link in text and button", () => {
-  const m = passwordEmail({ kind: "invite", name: "Linh  Tran", restaurant: "LA'SEN", link });
-  assert.equal(m.subject, "You're invited to LA'SEN Stock Control");
+  const m = passwordEmail({ kind: "invite", name: "Linh  Tran", restaurant: "LASEN", link });
+  assert.equal(m.subject, "You're invited to LASEN Stock Control");
   assert.match(m.text, /^Hi Linh,/);
   assert.ok(m.text.includes(`Set your password: ${link}`));
-  assert.ok(m.html.includes("LA&#39;SEN Stock Control"));
+  assert.ok(m.html.includes("LASEN Stock Control"));
   assert.ok(m.html.includes(link.replace(/&/g, "&amp;")));
   assert.doesNotMatch(m.text, /ignore this email/);
 });
 
 test("reset email says it can be ignored; names are escaped in HTML", () => {
-  const m = passwordEmail({ kind: "reset", name: "<b>Mai</b>", restaurant: "LA'SEN", link });
-  assert.equal(m.subject, "Reset your LA'SEN Stock Control password");
+  const m = passwordEmail({ kind: "reset", name: "<b>Mai</b>", restaurant: "Phở & Co's", link });
+  assert.equal(m.subject, "Reset your Phở & Co's Stock Control password");
+  assert.ok(m.html.includes("Phở &amp; Co&#39;s Stock Control"));
   assert.match(m.text, /ignore this email/);
   assert.ok(!m.html.includes("<b>Mai</b>"));
   assert.ok(m.html.includes("&lt;b&gt;Mai&lt;/b&gt;"));
 });
 
 test("no name falls back to 'there'", () => {
-  assert.match(passwordEmail({ kind: "reset", restaurant: "LA'SEN", link }).text, /^Hi there,/);
+  assert.match(passwordEmail({ kind: "reset", restaurant: "LASEN", link }).text, /^Hi there,/);
 });
 
 test("at most one email a minute and five a day per person", () => {

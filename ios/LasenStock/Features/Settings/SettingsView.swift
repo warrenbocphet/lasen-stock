@@ -256,7 +256,7 @@ struct SquareSettingsSection: View {
         } header: {
             Text("Square")
         } footer: {
-            Text("Sales come in ex GST for food cost % and Expected vs actual. Only LA'SEN's location is used.")
+            Text("Sales come in ex GST for food cost % and Expected vs actual. Only the LASEN location is used.")
         }
         .confirmationDialog("Disconnect Square?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
             Button("Disconnect", role: .destructive) { Task { await run { _ = try await Backend.call("squareDisconnect"); return "Disconnected." } } }

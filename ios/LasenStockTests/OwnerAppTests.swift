@@ -9,7 +9,7 @@ private let mon = LocalDate(iso: "2026-12-07")!
 struct OwnerDecodingTests {
     @Test func restaurantSquareFields() throws {
         let r = try Fixture.decode(Restaurant.self, ["name": "LASEN", "squareConnectedAt": Date(), "squareLocationId": "LQ85",
-                                                    "squareLocationName": "LA'SEN", "foodCostTargetPct": 30])
+                                                    "squareLocationName": "LASEN", "foodCostTargetPct": 30])
         #expect(r.squareConnected)
         #expect(r.foodCostTargetPct == 30)
         #expect(!(try Fixture.decode(Restaurant.self, ["name": "X"])).squareConnected)

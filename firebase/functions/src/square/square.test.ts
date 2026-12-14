@@ -26,7 +26,7 @@ test("date helpers", () => {
   assert.equal(shortDate("2026-12-07"), "Mon 7 Dec");
 });
 
-// Shapes from a real LA'SEN order (amounts in cents, GST inclusive), customer details removed.
+// Shapes from a real LASEN order (amounts in cents, GST inclusive), customer details removed.
 const orders: SquareOrder[] = [
   { location_id: "L1", state: "COMPLETED",
     line_items: [{ catalog_object_id: "V_PORK", name: "Charcoal Grilled Pork Chop with Broken Rice", variation_name: "Regular", quantity: "1" }],
