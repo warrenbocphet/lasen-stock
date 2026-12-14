@@ -4,11 +4,12 @@ import FirebaseAuth
 import FirebaseFirestore
 import FirebaseStorage
 import FirebaseFunctions
+import FirebaseAppCheck
 
 /// Connects the app to Firebase.
 /// Debug builds (USE_EMULATOR) talk to the local emulator started with
 /// `cd firebase && firebase emulators:start`, using the fake project "demo-lasen".
-/// Release builds use the real project from GoogleService-Info.plist (added later).
+/// Release builds use the real project (lasen-superapp) from GoogleService-Info.plist, with App Check.
 enum Backend {
     static func configure() {
         #if USE_EMULATOR
@@ -30,6 +31,8 @@ enum Backend {
         Storage.storage().useEmulator(withHost: host, port: 9199)
         functions.useEmulator(withHost: host, port: 5001)
         #else
+        // Must be set before configure(): every Firebase request then carries an App Check token.
+        AppCheck.setAppCheckProviderFactory(AppAttestFactory())
         FirebaseApp.configure()
         let settings = FirestoreSettings()
         // Every tap is saved on the phone first and synced later (spec §7).
@@ -58,5 +61,12 @@ enum AppInfo {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
         return "\(v) (\(b))"
+    }
+}
+
+/// Apple App Attest for App Check (Release builds only; the simulator and emulator don't use it).
+final class AppAttestFactory: NSObject, AppCheckProviderFactory {
+    func createProvider(with app: FirebaseApp) -> AppCheckProvider? {
+        AppAttestProvider(app: app)
     }
 }

@@ -11,7 +11,10 @@ import { readWithClaude, fakeRead, buildPrompt, type Page } from "./invoice/read
 import { notify } from "./push";
 
 initializeApp();
-setGlobalOptions({ region: "australia-southeast1" });
+// Callable functions only accept requests from the genuine app (App Check with Apple App Attest).
+// The emulator has no App Check, so it is off there. The invoice trigger is protected by App Check
+// enforcement on Firestore/Storage instead (Firebase console), since triggers have no caller.
+setGlobalOptions({ region: "australia-southeast1", enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true" });
 
 /** Set with `firebase functions:secrets:set ANTHROPIC_API_KEY`. Only the server ever sees it. */
 const ANTHROPIC_API_KEY = defineSecret("ANTHROPIC_API_KEY");

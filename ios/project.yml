@@ -63,6 +63,8 @@ targets:
       path: LasenStock/LasenStock.entitlements
       properties:
         aps-environment: development
+        # App Check: Apple App Attest proves requests come from the genuine app.
+        com.apple.developer.devicecheck.appattest-environment: production
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: au.lasen.stock
@@ -86,6 +88,8 @@ targets:
         product: FirebaseFunctions
       - package: Firebase
         product: FirebaseMessaging
+      - package: Firebase
+        product: FirebaseAppCheck
 
   LasenStockTests:
     type: bundle.unit-test
