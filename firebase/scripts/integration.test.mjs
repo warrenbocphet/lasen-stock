@@ -109,3 +109,31 @@ test('PINs: simple and taken PINs are refused', async () => {
 test('importer refuses to overwrite a restaurant that has items', () => {
   assert.throws(() => execFileSync('node', ['import-web-export.mjs', '--dir', '../../data', '--restaurant', 'demo'], { stdio: 'pipe' }));
 });
+
+test('first Owner: created as invited Owner, rerun is safe, email from another restaurant is refused', async () => {
+  const { createOwner } = await import('./create-owner.mjs');
+  const { getAuth } = await import('firebase-admin/auth');
+  const auth = getAuth();
+  const rid = 'setup_test';
+  await db.doc(`restaurants/${rid}`).set({ name: 'Setup test', isDemo: false });
+  await assert.rejects(createOwner({ db, auth, rid: 'no_such_place', email: 'first@owner.test' }), /Run the importer first/);
+  await assert.rejects(createOwner({ db, auth, rid, email: 'not-an-email' }), /valid --email/);
+
+  const { uid } = await createOwner({ db, auth, rid, email: ' First@Owner.test ', name: 'Lan' });
+  const m = (await db.doc(`restaurants/${rid}/members/${uid}`).get()).data();
+  assert.equal(m.role, 'owner');
+  assert.equal(m.status, 'invited');
+  assert.equal(m.email, 'first@owner.test');
+  assert.equal((await db.doc(`userIndex/${uid}`).get()).data().restaurantId, rid);
+
+  // Rerun after they've signed in keeps them active and keeps their name and settings.
+  await db.doc(`restaurants/${rid}/members/${uid}`).update({ status: 'active', notificationPrefs: { invoiceReady: false } });
+  const again = await createOwner({ db, auth, rid, email: 'first@owner.test', name: 'Other' });
+  assert.equal(again.uid, uid);
+  const m2 = (await db.doc(`restaurants/${rid}/members/${uid}`).get()).data();
+  assert.equal(m2.status, 'active');
+  assert.equal(m2.name, 'Lan');
+  assert.deepEqual(m2.notificationPrefs, { invoiceReady: false });
+
+  await assert.rejects(createOwner({ db, auth, rid: 'demo', email: 'first@owner.test' }), /another restaurant/);
+});
